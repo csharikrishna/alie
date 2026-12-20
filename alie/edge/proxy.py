@@ -267,6 +267,33 @@ class OllamaProvider:
         models = await self.loaded_models()
         return models.get(model)
 
+    async def ensure_context_length(self, model: str, target_ctx: int) -> int | None:
+        """Ask Ollama to reload ``model`` at ``target_ctx`` (no token generation).
+
+        Returns the verified ``context_length`` from ``/api/ps`` after reload,
+        or ``None`` if the reload failed or could not be confirmed.
+        """
+        timeout = httpx.Timeout(timeout=min(60.0, self._config.request_timeout_s))
+        try:
+            resp = await self._client.post(
+                f"{self._root_url}/api/generate",
+                json={
+                    "model": model,
+                    "prompt": "",
+                    "stream": False,
+                    "keep_alive": "30m",
+                    "options": {"num_ctx": target_ctx},
+                },
+                headers=self._build_headers(),
+                timeout=timeout,
+            )
+            if resp.status_code != 200:
+                return None
+        except httpx.HTTPError:
+            return None
+        models = await self.loaded_models(force=True)
+        return models.get(model)
+
     async def list_models(self) -> UpstreamResponse:
         try:
             resp = await self._client.get(

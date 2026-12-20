@@ -614,15 +614,21 @@ def create_edge_app(
             return _error_response(400, "Estimated context limit exceeded. Compact the session or reduce tool/file context.", "context_length_exceeded")
 
         # Safeguard: detect Ollama Desktop silently reloading a smaller context
-        # (e.g. 8192 instead of 16384) before OpenCode Web starts an infinite
-        # auto-compaction loop on HTTP 400.
+        # (e.g. 8192 instead of 16384), attempt one automatic HTTP reload at
+        # config.context_window, and fail with 503 if it still mismatches so
+        # OpenCode Web never enters an infinite auto-compaction loop on HTTP 400.
         ctx_fn = getattr(edge_provider, "loaded_context_length", None)
         if callable(ctx_fn) and model:
             loaded_ctx = await ctx_fn(model)
             if isinstance(loaded_ctx, int) and 0 < loaded_ctx < config.context_window:
-                # Allow tiny requests (e.g. quick ping) only if they comfortably fit;
-                # reject oversized ones with 503 so clients never loop auto-compaction.
-                if forwarded_estimate + output + config.context_safety_tokens > loaded_ctx:
+                heal_fn = getattr(edge_provider, "ensure_context_length", None)
+                if callable(heal_fn):
+                    healed_ctx = await heal_fn(model, config.context_window)
+                    if isinstance(healed_ctx, int) and healed_ctx >= config.context_window:
+                        loaded_ctx = healed_ctx
+                if loaded_ctx < config.context_window and (
+                    forwarded_estimate + output + config.context_safety_tokens > loaded_ctx
+                ):
                     metrics.requests_rejected += 1
                     metrics.record({
                         "request_id": request_id,
