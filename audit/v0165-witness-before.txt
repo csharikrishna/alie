@@ -1,0 +1,276 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+________________ test_invalid_json_is_contract_error[{invalid] _________________
+
+bad = b'{invalid'
+
+    @pytest.mark.parametrize('bad',[b'{invalid',None])
+    def test_invalid_json_is_contract_error(bad):
+>       with pytest.raises(ContractError):strict_json(bad)
+                                          ^^^^^^^^^^^^^^^^
+
+tests/witness_v0165.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/common.py:22: in strict_json
+    value = json.loads(data, object_pairs_hook=pairs, parse_constant=bad)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/json/__init__.py:359: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7f69a88db9d0>, s = '{invalid'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+>           obj, end = self.scan_once(s, idx)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E           json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+/usr/lib/python3.13/json/decoder.py:361: JSONDecodeError
+__________________ test_invalid_json_is_contract_error[None] ___________________
+
+bad = None
+
+    @pytest.mark.parametrize('bad',[b'{invalid',None])
+    def test_invalid_json_is_contract_error(bad):
+>       with pytest.raises(ContractError):strict_json(bad)
+                                          ^^^^^^^^^^^^^^^^
+
+tests/witness_v0165.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/common.py:22: in strict_json
+    value = json.loads(data, object_pairs_hook=pairs, parse_constant=bad)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = None, cls = None, object_hook = None, parse_float = None, parse_int = None
+parse_constant = <function strict_json.<locals>.bad at 0x7f69a62ab4c0>
+object_pairs_hook = <function strict_json.<locals>.pairs at 0x7f69a62aba60>
+kw = {}
+
+    def loads(s, *, cls=None, object_hook=None, parse_float=None,
+            parse_int=None, parse_constant=None, object_pairs_hook=None, **kw):
+        """Deserialize ``s`` (a ``str``, ``bytes`` or ``bytearray`` instance
+        containing a JSON document) to a Python object.
+    
+        ``object_hook`` is an optional function that will be called with the
+        result of any object literal decode (a ``dict``). The return value of
+        ``object_hook`` will be used instead of the ``dict``. This feature
+        can be used to implement custom decoders (e.g. JSON-RPC class hinting).
+    
+        ``object_pairs_hook`` is an optional function that will be called with the
+        result of any object literal decoded with an ordered list of pairs.  The
+        return value of ``object_pairs_hook`` will be used instead of the ``dict``.
+        This feature can be used to implement custom decoders.  If ``object_hook``
+        is also defined, the ``object_pairs_hook`` takes priority.
+    
+        ``parse_float``, if specified, will be called with the string
+        of every JSON float to be decoded. By default this is equivalent to
+        float(num_str). This can be used to use another datatype or parser
+        for JSON floats (e.g. decimal.Decimal).
+    
+        ``parse_int``, if specified, will be called with the string
+        of every JSON int to be decoded. By default this is equivalent to
+        int(num_str). This can be used to use another datatype or parser
+        for JSON integers (e.g. float).
+    
+        ``parse_constant``, if specified, will be called with one of the
+        following strings: -Infinity, Infinity, NaN.
+        This can be used to raise an exception if invalid JSON numbers
+        are encountered.
+    
+        To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+        kwarg; otherwise ``JSONDecoder`` is used.
+        """
+        if isinstance(s, str):
+            if s.startswith('\ufeff'):
+                raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+                                      s, 0)
+        else:
+            if not isinstance(s, (bytes, bytearray)):
+>               raise TypeError(f'the JSON object must be str, bytes or bytearray, '
+                                f'not {s.__class__.__name__}')
+E               TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+
+/usr/lib/python3.13/json/__init__.py:339: TypeError
+_______________________ test_invalid_json_file_encoding ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_invalid_json_file_encodin0')
+
+    def test_invalid_json_file_encoding(tmp_path):
+        p=tmp_path/'invalid.json';p.write_bytes(b'\xff')
+>       with pytest.raises(ContractError):knowledge_cli.read_json_bounded(p)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/witness_v0165.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/knowledge_cli.py:22: in read_json_bounded
+    return strict_json(b)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'\xff'
+
+    def strict_json(data: str | bytes):
+        def pairs(items):
+            result = {}
+            for key, value in items:
+                if key in result:
+                    raise ContractError('duplicate JSON key')
+                result[key] = value
+            return result
+        def bad(_):
+            raise ContractError('non-finite JSON number')
+        import math
+        if isinstance(data, bytes):
+>           data = data.decode("utf-8", errors="strict")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+alie/common.py:20: UnicodeDecodeError
+___________________________ test_linked_json_refused ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_linked_json_refused0')
+
+    def test_linked_json_refused(tmp_path):
+        src=tmp_path/'real.json';src.write_text('{}');alias=tmp_path/'alias.json';linked(src,alias)
+>       with pytest.raises(ContractError):knowledge_cli.read_json_bounded(alias)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/witness_v0165.py:44: Failed
+_______________________ test_linked_local_source_refused _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_linked_local_source_refus0')
+
+    def test_linked_local_source_refused(tmp_path):
+        src=tmp_path/'private.txt';src.write_text('private content');root=tmp_path/'repo';root.mkdir();linked(src,root/'public.txt')
+>       with pytest.raises(ContractError):approved_path(root,'public.txt')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/witness_v0165.py:49: Failed
+______________________ test_linked_tracked_source_refused ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_linked_tracked_source_ref0')
+
+    def test_linked_tracked_source_refused(tmp_path):
+        import shutil
+        if not shutil.which('git'):pytest.skip('Git unavailable')
+        root=tmp_path/'repo';root.mkdir();subprocess.run(['git','init','-q',str(root)],check=True)
+        src=tmp_path/'private.py';src.write_text('def private(): pass');linked(src,root/'tracked.py')
+        subprocess.run(['git','-C',str(root),'add','tracked.py'],check=True)
+        s=KnowledgeStore(tmp_path/'index.db','w')
+>       with pytest.raises(ContractError):sync_repository(s,root,'repo')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/witness_v0165.py:59: Failed
+___________ test_signature_verifier_refuses_unlisted_importable_code ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_signature_verifier_refuse0')
+
+    def test_signature_verifier_refuses_unlisted_importable_code(tmp_path):
+        pytest.importorskip('cryptography')
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding,PublicFormat
+        src=tmp_path/'source';m=make_source(src,'v');mp=tmp_path/'manifest.json';mp.write_bytes(canonical(m))
+        key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw)
+        kp=tmp_path/'key';kp.write_bytes(pub);sg=tmp_path/'sig';sg.write_bytes(key.sign(canonical(m)))
+        (src/'sitecustomize.py').write_text('raise RuntimeError()')
+>       with pytest.raises(ContractError):supply_chain.verify_signed_release(src,mp,sg,kp,hashlib.sha256(pub).hexdigest())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/witness_v0165.py:84: Failed
+__________________ test_worker_private_import_and_environment __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_worker_private_import_and0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f69a64e5e00>
+
+    def test_worker_private_import_and_environment(tmp_path,monkeypatch):
+        monkeypatch.setenv('OPENAI_API_KEY','sentinel-secret');monkeypatch.setenv('PYTHONPATH',str(tmp_path))
+        def run(argv,*,stdout,env,cwd,close_fds,**kwargs):
+            assert '-I' in argv and '-B' in argv and close_fds
+            assert 'OPENAI_API_KEY' not in env and 'PYTHONPATH' not in env
+            assert env['HOME']==cwd and env['APPDATA']==cwd and env['HF_HOME']==cwd
+            assert int(env['ALIE_WORKER_PARENT_PID'])==os.getpid()
+            assert Path(cwd).is_dir() and Path(cwd)!=Path.cwd()
+            stdout.write(canonical({'ok':True,'result':{'passed':True}}));return SimpleNamespace(returncode=0)
+        monkeypatch.setattr(knowledge_cli.subprocess,'run',run)
+>       assert knowledge_cli.worker({'op':'search'},1)=={'passed':True}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/witness_v0165.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cmd = {'op': 'search'}, timeout = 1
+
+    def worker(cmd,timeout):
+        # No proxy, application API keys, or personal browser credentials inherited.
+        keys={'PATH','SYSTEMROOT','WINDIR','TEMP','TMP','TMPDIR','HOME','USERPROFILE','LOCALAPPDATA','APPDATA','LANG','LC_ALL','SYSTEMDRIVE'}
+        env={k:v for k,v in os.environ.items() if k.upper() in keys}
+        env.update({'HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','PYTHONNOUSERSITE':'1','PYTHONDONTWRITEBYTECODE':'1'})
+        data=canonical(cmd)
+        if len(data)>4*1024**2:raise ContractError('worker input limit')
+        with tempfile.TemporaryFile() as output:
+>           try:proc=subprocess.run([sys.executable,'-m','alie.knowledge_worker'],input=data,stdout=output,stderr=subprocess.DEVNULL,timeout=timeout,env=env,check=False)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: test_worker_private_import_and_environment.<locals>.run() missing 2 required keyword-only arguments: 'cwd' and 'close_fds'
+
+alie/knowledge_cli.py:33: TypeError
+_____________________ test_office_special_member_rejected ______________________
+
+    def test_office_special_member_rejected():
+        pytest.importorskip('defusedxml')
+        b=io.BytesIO();member=zipfile.ZipInfo('word/alias');member.create_system=3;member.external_attr=(stat.S_IFLNK|0o777)<<16
+        with zipfile.ZipFile(b,'w') as z:z.writestr(member,'private')
+>       with pytest.raises(ContractError,match='member type'):office_check(b.getvalue())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/witness_v0165.py:130: Failed
+____________________ test_scan_duplicate_inventory_refused _____________________
+
+    def test_scan_duplicate_inventory_refused():
+        rows=[{'name':'example-pkg','version':'1','vulns':[]},{'name':'Example_Pkg','version':'1','vulns':[]}]
+>       with pytest.raises(ContractError):summarize(canonical({'dependencies':rows}),0)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/witness_v0165.py:135: Failed
+____________________ test_scan_invalid_skipped_row_refused _____________________
+
+    def test_scan_invalid_skipped_row_refused():
+>       with pytest.raises(ContractError):summarize(canonical({'dependencies':[{'name':'x','skip_reason':None}]}),0)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/witness_v0165.py:139: Failed
+=========================== short test summary info ============================
+FAILED tests/witness_v0165.py::test_invalid_json_is_contract_error[{invalid] - json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+FAILED tests/witness_v0165.py::test_invalid_json_is_contract_error[None] - TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+FAILED tests/witness_v0165.py::test_invalid_json_file_encoding - UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+FAILED tests/witness_v0165.py::test_linked_json_refused - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/witness_v0165.py::test_linked_local_source_refused - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/witness_v0165.py::test_linked_tracked_source_refused - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/witness_v0165.py::test_signature_verifier_refuses_unlisted_importable_code - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/witness_v0165.py::test_worker_private_import_and_environment - TypeError: test_worker_private_import_and_environment.<locals>.run() missing 2 required keyword-only arguments: 'cwd' and 'close_fds'
+FAILED tests/witness_v0165.py::test_office_special_member_rejected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/witness_v0165.py::test_scan_duplicate_inventory_refused - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/witness_v0165.py::test_scan_invalid_skipped_row_refused - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+11 failed, 14 deselected in 4.87s
+WITNESS_EXIT:1

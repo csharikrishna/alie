@@ -1,0 +1,11 @@
+[
+  {
+    "schema": 1, "task": "synthetic-demo", "phase": "discover", "alias": "local-worker",
+    "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "parent_hash": null,
+    "status": "blocked", "summary": "Synthetic example only; no repository inspected.",
+    "files": [], "evidence": [], "attempt": 0,
+    "objective": "Inspect a disposable demo repository", "constraints": ["No unrelated edits"],
+    "allowed_paths": ["src"], "attempted_changes": [], "test_commands": [], "observed_exit_codes": [],
+    "remaining_issues": ["Actual source evidence required"], "review_criteria": ["Verify repository evidence"]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "version": "v0.1.10-alpha.4",
+  "distance_self": 0.0,
+  "sha256": "88a7e926682cde30d724ca76e671ac9a92120d57a61df2ad1810b98e6d8aaec3",
+  "sqlite": "3.46.1",
+  "platform": "Linux",
+  "production_approved": false
+}

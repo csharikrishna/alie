@@ -1,0 +1,37 @@
+{
+  "case": {
+    "cpu_s": [
+      0.028752918999999988,
+      0.025424705000000047,
+      0.02693860899999989,
+      0.030070098999999795,
+      0.027164974999999814,
+      0.025712165999999925,
+      0.027723156000000193
+    ],
+    "dim": 384,
+    "identical_vector_rows_changed": 122,
+    "median_cpu_s": 0.027164974999999814,
+    "median_wall_s": 0.02951893099998415,
+    "observer_data_version_delta": 1,
+    "output": "d83efe08bc3ae3810e804c748776bee1a90c57bec78aebc376435cc645eafcf8",
+    "payload_bytes": 187392,
+    "process_write_bytes_delta": 581632,
+    "python_peak_traced_bytes": 228665,
+    "vectors": 122,
+    "wall_s": [
+      0.0313418890000321,
+      0.027822875999845564,
+      0.028596523001397145,
+      0.03229717599970172,
+      0.031167033999736304,
+      0.02777661700019962,
+      0.02951893099998415
+    ]
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "scope": "synthetic SQLite vector publication; no embedding inference",
+  "sqlite": "3.46.1",
+  "version": "0.3.2"
+}

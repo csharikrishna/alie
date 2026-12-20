@@ -1,0 +1,11 @@
+# Example settings.yml for a separately installed, reviewed SearXNG service.
+# Bind the host/container publish port to 127.0.0.1 only, not a LAN interface.
+use_default_settings: true
+search:
+  formats:
+    - html
+    - json
+server:
+  bind_address: "127.0.0.1"
+  port: 8088
+  secret_key: "REPLACE_WITH_A_RANDOM_SECRET"

@@ -1,0 +1,7 @@
+{
+  "action": "select-memory",
+  "workflow": "demo",
+  "agent": "worker",
+  "revision": 1,
+  "ids": []
+}

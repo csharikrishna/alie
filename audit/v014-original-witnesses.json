@@ -1,0 +1,8 @@
+{
+  "atomic_parent_link": "unsafe_write_allowed",
+  "artifact_parent_link": "unsafe_path_allowed",
+  "setup_parent_link": "unsafe_lock_allowed",
+  "direct_secret_ingest": "unsafe_ingest_allowed",
+  "missing_table": "silently_recreated",
+  "redirect_credential": "second_destination_contacted"
+}

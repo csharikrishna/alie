@@ -1,0 +1,137 @@
+Initial parallel isolated module executions (one timeout retained):
+
+=== test_agent_memory.py.log exit=1 ===
+..F..........                                                            [100%]
+=================================== FAILURES ===================================
+____________________ test_abrupt_process_exit_keeps_intent _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-79/test_abrupt_process_exit_keeps0')
+
+    def test_abrupt_process_exit_keeps_intent(tmp_path):
+        path=tmp_path/'agents.db';db=AgentStore(path);db.create('w','a',config());db.append_user('w','a',0,'question')
+        code='from alie.agent_store import AgentStore;import os,sys;AgentStore(sys.argv[1]).begin("w","a",1);os._exit(23)'
+>       r=subprocess.run([sys.executable,'-c',code,str(path)],timeout=10)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_agent_memory.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/subprocess.py:2154: in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+/usr/lib/python3.13/subprocess.py:1280: in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/opt/pyvenv/bin/python', '-c', 'from alie.age...>
+timeout = 9.999976331000653
+
+    def _wait(self, timeout):
+        """Internal implementation of wait() on POSIX."""
+        if self.returncode is not None:
+            return self.returncode
+    
+        if timeout is not None:
+            endtime = _time() + timeout
+            # Enter a busy loop if we have a timeout.  This busy loop was
+            # cribbed from Lib/threading.py in Thread.wait() at r71065.
+            delay = 0.0005 # 500 us -> initial delay of 1 ms
+            while True:
+                if self._waitpid_lock.acquire(False):
+                    try:
+                        if self.returncode is not None:
+                            break  # Another thread waited.
+                        (pid, sts) = self._try_wait(os.WNOHANG)
+                        assert pid == self.pid or pid == 0
+                        if pid == self.pid:
+                            self._handle_exitstatus(sts)
+                            break
+                    finally:
+                        self._waitpid_lock.release()
+                remaining = self._remaining_time(endtime)
+                if remaining <= 0:
+>                   raise TimeoutExpired(self.args, timeout)
+E                   subprocess.TimeoutExpired: Command '['/opt/pyvenv/bin/python', '-c', 'from alie.agent_store import AgentStore;import os,sys;AgentStore(sys.argv[1]).begin("w","a",1);os._exit(23)', '/tmp/pytest-of-root/pytest-79/test_abrupt_process_exit_keeps0/agents.db']' timed out after 10 seconds
+
+/usr/lib/python3.13/subprocess.py:2058: TimeoutExpired
+=========================== short test summary info ============================
+FAILED tests/test_agent_memory.py::test_abrupt_process_exit_keeps_intent - subprocess.TimeoutExpired: Command '['/opt/pyvenv/bin/python', '-c', 'from alie.agent_store import AgentStore;import os,sys;AgentStore(sys.argv[1]).begin("w","a",1);os._exit(23)', '/tmp/pytest-of-root/pytest-79/test_abrupt_process_exit_keeps0/agents.db']' timed out after 10 seconds
+1 failed, 12 passed in 17.89s
+
+=== test_core.py.log exit=0 ===
+......................                                                   [100%]
+22 passed in 0.60s
+
+=== test_final_integration.py.log exit=0 ===
+...........                                                              [100%]
+11 passed in 20.15s
+
+=== test_install.py.log exit=0 ===
+............                                                             [100%]
+12 passed in 10.53s
+
+=== test_knowledge.py.log exit=0 ===
+.....................................                                    [100%]
+37 passed in 12.40s
+
+=== test_lab.py.log exit=0 ===
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 19.58s
+
+=== test_m2.py.log exit=0 ===
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 12.17s
+
+=== test_m3.py.log exit=0 ===
+.......................................................                  [100%]
+55 passed in 11.52s
+
+=== test_m4.py.log exit=0 ===
+...................                                                      [100%]
+19 passed in 15.50s
+
+=== test_m5.py.log exit=0 ===
+..............                                                           [100%]
+14 passed in 15.52s
+
+=== test_m6.py.log exit=0 ===
+...............                                                          [100%]
+15 passed in 8.76s
+
+=== test_native_build.py.log exit=0 ===
+.............                                                            [100%]
+13 passed in 17.66s
+
+=== test_protocol.py.log exit=0 ===
+..................                                                       [100%]
+18 passed in 6.32s
+
+=== test_release_faults.py.log exit=0 ===
+...............                                                          [100%]
+15 passed in 14.79s
+
+=== test_resilience.py.log exit=0 ===
+............                                                             [100%]
+12 passed in 17.68s
+
+=== test_restore.py.log exit=0 ===
+......                                                                   [100%]
+6 passed in 7.98s
+
+=== test_six_pillars.py.log exit=0 ===
+.................                                                        [100%]
+17 passed in 20.81s
+
+=== Isolated agent-memory rerun ===
+.............                                                            [100%]
+13 passed in 5.77s
+
+=== Latest focused regression run ===
+...............................................................          [100%]
+63 passed in 16.52s

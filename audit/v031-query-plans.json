@@ -1,0 +1,360 @@
+{
+  "scope": "actual initialized schema, empty synthetic databases, read-only explain; not user state or load benchmark",
+  "sqlite": "3.46.1",
+  "databases": {
+    "agent": {
+      "plans": [
+        {
+          "sql": "SELECT revision,payload FROM agent_archive WHERE workflow=? AND agent=? ORDER BY revision",
+          "plan": [
+            [
+              4,
+              0,
+              0,
+              "SEARCH agent_archive USING INDEX sqlite_autoindex_agent_archive_1 (workflow=? AND agent=?)"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT revision,detail FROM agent_events WHERE workflow=? AND agent=? AND kind='compacted' ORDER BY revision",
+          "plan": [
+            [
+              4,
+              0,
+              0,
+              "SEARCH agent_events USING INDEX agent_event_scope (workflow=? AND agent=?)"
+            ],
+            [
+              20,
+              0,
+              0,
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT * FROM agent_states WHERE workflow=? AND agent=?",
+          "plan": [
+            [
+              3,
+              0,
+              0,
+              "SEARCH agent_states USING INDEX sqlite_autoindex_agent_states_1 (workflow=? AND agent=?)"
+            ]
+          ]
+        }
+      ],
+      "page_size": 4096,
+      "page_count": 7,
+      "freelist_count": 0,
+      "dbstat_allocated_by_object": [
+        [
+          "agent_archive",
+          4096
+        ],
+        [
+          "agent_event_scope",
+          4096
+        ],
+        [
+          "agent_events",
+          4096
+        ],
+        [
+          "agent_states",
+          4096
+        ],
+        [
+          "sqlite_autoindex_agent_archive_1",
+          4096
+        ],
+        [
+          "sqlite_autoindex_agent_states_1",
+          4096
+        ],
+        [
+          "sqlite_schema",
+          4096
+        ]
+      ]
+    },
+    "knowledge": {
+      "plans": [
+        {
+          "sql": "SELECT id FROM sources WHERE workspace=? AND kind=? AND locator=? AND active=1",
+          "plan": [
+            [
+              3,
+              0,
+              0,
+              "SEARCH sources USING INDEX active_source (workspace=? AND kind=? AND locator=?)"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT * FROM chunks WHERE source=?",
+          "plan": [
+            [
+              3,
+              0,
+              0,
+              "SEARCH chunks USING INDEX chunks_source (source=?)"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT * FROM symbols WHERE name=?",
+          "plan": [
+            [
+              3,
+              0,
+              0,
+              "SEARCH symbols USING INDEX symbols_name (name=?)"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT * FROM lexical WHERE lexical MATCH ?",
+          "plan": [
+            [
+              2,
+              0,
+              0,
+              "SCAN lexical VIRTUAL TABLE INDEX 0:M3"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT data FROM embeddings WHERE chunk=? AND model=?",
+          "plan": [
+            [
+              3,
+              0,
+              0,
+              "SEARCH embeddings USING INDEX sqlite_autoindex_embeddings_1 (chunk=? AND model=?)"
+            ]
+          ]
+        }
+      ],
+      "page_size": 4096,
+      "page_count": 21,
+      "freelist_count": 0,
+      "dbstat_allocated_by_object": [
+        [
+          "active_source",
+          4096
+        ],
+        [
+          "chunks",
+          4096
+        ],
+        [
+          "chunks_source",
+          4096
+        ],
+        [
+          "embeddings",
+          4096
+        ],
+        [
+          "knowledge_identity",
+          4096
+        ],
+        [
+          "lexical_config",
+          4096
+        ],
+        [
+          "lexical_content",
+          4096
+        ],
+        [
+          "lexical_data",
+          4096
+        ],
+        [
+          "lexical_docsize",
+          4096
+        ],
+        [
+          "lexical_idx",
+          4096
+        ],
+        [
+          "outbound_calls",
+          4096
+        ],
+        [
+          "outbound_time",
+          4096
+        ],
+        [
+          "sources",
+          4096
+        ],
+        [
+          "sources_scope",
+          4096
+        ],
+        [
+          "sqlite_autoindex_chunks_1",
+          4096
+        ],
+        [
+          "sqlite_autoindex_embeddings_1",
+          4096
+        ],
+        [
+          "sqlite_autoindex_sources_1",
+          4096
+        ],
+        [
+          "sqlite_autoindex_symbols_1",
+          4096
+        ],
+        [
+          "sqlite_schema",
+          4096
+        ],
+        [
+          "symbols",
+          4096
+        ],
+        [
+          "symbols_name",
+          4096
+        ]
+      ]
+    },
+    "ledger": {
+      "plans": [
+        {
+          "sql": "SELECT id,epoch,profile FROM requests WHERE state IN ('ADMITTED','PREPARING','GENERATING','CLEANING') LIMIT 2",
+          "plan": [
+            [
+              4,
+              0,
+              0,
+              "SEARCH requests USING INDEX active_lease (state=?)"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT * FROM requests WHERE id=?",
+          "plan": [
+            [
+              3,
+              0,
+              0,
+              "SEARCH requests USING INDEX sqlite_autoindex_requests_1 (id=?)"
+            ]
+          ]
+        },
+        {
+          "sql": "SELECT * FROM requests WHERE state='QUEUED'",
+          "plan": [
+            [
+              3,
+              0,
+              0,
+              "SEARCH requests USING INDEX queued_order (state=?)"
+            ]
+          ]
+        }
+      ],
+      "page_size": 4096,
+      "page_count": 15,
+      "freelist_count": 0,
+      "dbstat_allocated_by_object": [
+        [
+          "active_lease",
+          4096
+        ],
+        [
+          "control",
+          4096
+        ],
+        [
+          "events",
+          4096
+        ],
+        [
+          "queued_order",
+          4096
+        ],
+        [
+          "request_affinity",
+          4096
+        ],
+        [
+          "request_bindings",
+          4096
+        ],
+        [
+          "request_operations",
+          4096
+        ],
+        [
+          "requests",
+          4096
+        ],
+        [
+          "sqlite_autoindex_request_affinity_1",
+          4096
+        ],
+        [
+          "sqlite_autoindex_request_bindings_1",
+          4096
+        ],
+        [
+          "sqlite_autoindex_request_operations_1",
+          4096
+        ],
+        [
+          "sqlite_autoindex_request_operations_2",
+          4096
+        ],
+        [
+          "sqlite_autoindex_requests_1",
+          4096
+        ],
+        [
+          "sqlite_schema",
+          4096
+        ],
+        [
+          "sqlite_sequence",
+          4096
+        ]
+      ]
+    },
+    "release": {
+      "plans": [
+        {
+          "sql": "SELECT * FROM selection WHERE id=1",
+          "plan": [
+            [
+              2,
+              0,
+              0,
+              "SEARCH selection USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          ]
+        }
+      ],
+      "page_size": 4096,
+      "page_count": 2,
+      "freelist_count": 0,
+      "dbstat_allocated_by_object": [
+        [
+          "selection",
+          4096
+        ],
+        [
+          "sqlite_schema",
+          4096
+        ]
+      ]
+    }
+  }
+}

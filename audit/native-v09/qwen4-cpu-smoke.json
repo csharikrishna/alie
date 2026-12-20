@@ -1,0 +1,63 @@
+{
+  "scope": "native Linux CPU synthetic Qwen4 architecture fixture, random weights, direct server; not llama-swap, CUDA, model quality or production approval",
+  "binary_sha256": "4cc2adc04efcbe2424ce5c2495f86bc2a8b204be78607c346c5824b4d2194ac3",
+  "fixture_sha256": "5c81b9fd2777a7f177160b51cd8976a4e63b1dc7ce27a3bb1371bd1e35c3b29e",
+  "template_sha256": "87063dc150cec939aec8dfd9cb2ffb3b812fccc99ef023d8adc847881f6f1308",
+  "rows": [
+    {
+      "case": "native health",
+      "observed": {
+        "status": "ok"
+      }
+    },
+    {
+      "case": "alias",
+      "passed": true
+    },
+    {
+      "case": "native Qwen4 template count",
+      "input_tokens": 25
+    },
+    {
+      "case": "nonstream actual random-weight Qwen4 CPU inference",
+      "finish_reason": "length",
+      "tool_calls": 0,
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 25,
+        "total_tokens": 33,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 0,
+      "elapsed_s": 0.025757564000059574
+    },
+    {
+      "case": "SSE actual random-weight Qwen4 CPU inference",
+      "finish_reason": "length",
+      "tool_calls": 0,
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 25,
+        "total_tokens": 33,
+        "prompt_tokens_details": {
+          "cached_tokens": 21
+        }
+      },
+      "content_chars": 0,
+      "elapsed_s": 0.01167315999987295,
+      "first_payload_s": 0.004071801000009145
+    },
+    {
+      "case": "Qwen4 tool-history JSON argument template conversion",
+      "input_tokens": 190
+    },
+    {
+      "case": "post-generation idle",
+      "passed": true
+    }
+  ],
+  "completed": true,
+  "production_approved": false
+}

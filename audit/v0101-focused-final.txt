@@ -1,0 +1,2 @@
+Actual focused suite output after runner addition:
+15 passed in 5.63s

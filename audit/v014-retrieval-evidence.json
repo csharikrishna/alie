@@ -1,0 +1,846 @@
+{
+  "suite_sha256": "7a3c04ccff87a47e7a467dadfa313902816e96a043358989319ab7121d79531a",
+  "k": 5,
+  "workspace": "bench",
+  "modes": {
+    "knowledge_search": {
+      "precision_at_k": 0.23333333333333336,
+      "recall_at_k": 0.9166666666666666,
+      "mrr_at_k": 0.9027777777777778,
+      "ndcg_at_k": 0.8622988872671568,
+      "median_seconds": 0.0018565699992905138,
+      "cases": [
+        {
+          "id": "symbol",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.002175081997847883,
+          "retrieved": [
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "99d7883febc418503a34ff80018e59b1889259a3b7f8bd45b8b815762bc5f020"
+            },
+            {
+              "locator": "alie/agent_client.py",
+              "chunk_id": "e751265493e952dd16984e9df2d41bdfe549761dc745fd4870cc46d39efb05a1"
+            },
+            {
+              "locator": "alie/agent_client.py",
+              "chunk_id": "b8db6d78013821e9b14efa79dfe8d5fa33254e9cca4bbd3ebcc9c351ac96652b"
+            },
+            {
+              "locator": "alie/agent_client.py",
+              "chunk_id": "064fe839df30527d8904098697928ce133da6bf661cba497a6238decd7054d47"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "e09c4be9e71690ae4aeb2d8fe6a2314d663475298fe66fecd2c3c7821304ea06"
+            }
+          ]
+        },
+        {
+          "id": "lease",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.0028062589990440756,
+          "retrieved": [
+            {
+              "locator": "alie/ledger.py",
+              "chunk_id": "dbfd6ae5533f36a40f6f6ff4fcde2a16263e8417a23219a8e592de90291ac366"
+            },
+            {
+              "locator": "alie/ledger.py",
+              "chunk_id": "5632974e0836094da54929b1c961315391ba4c7ff810b070beda9c146a9a73d9"
+            },
+            {
+              "locator": "alie/ledger.py",
+              "chunk_id": "9a78eb9a3faee39e87c780b0b313445dd9eac47f1cfb0bc2eb4abad1f6abff4b"
+            },
+            {
+              "locator": "alie/state_backup.py",
+              "chunk_id": "c4a6634e689211a3f5e9aaa97e92d3c5d1b7d5bc97312c0bba4700ad7f5506c2"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "efe8a317a01168f0dbc0a296be439c6ea977b094e32a8b3984921d70e36d01fa"
+            }
+          ]
+        },
+        {
+          "id": "archive",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.00229419599781977,
+          "retrieved": [
+            {
+              "locator": "alie/memory_recall.py",
+              "chunk_id": "483e57b2c2941619f4cc156978689f33b1d95b003614e044fa83a805846a853e"
+            },
+            {
+              "locator": "alie/memory_recall.py",
+              "chunk_id": "bfee14781d605378b71ab4fd3e7c4615c17ecbaf1992a29f001f60e388549477"
+            },
+            {
+              "locator": "alie/memory_recall.py",
+              "chunk_id": "bf2a4759a36caa81b523c6305c2fe4b2c379c096cd8a59dc9db730ede4c053da"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "b7e2a4c952732c910f0b3e4838ace72e9bc35e3e62941bd1e6fa4fcbd100b06d"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "e09c4be9e71690ae4aeb2d8fe6a2314d663475298fe66fecd2c3c7821304ea06"
+            }
+          ]
+        },
+        {
+          "id": "network",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.002477255999110639,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_web.py",
+              "chunk_id": "477137c1c1e8defbba80d152e13e319f3e7e1f2cb296e27994819e3eb3e20c1e"
+            },
+            {
+              "locator": "alie/knowledge_web.py",
+              "chunk_id": "1f9590b56a2c29a46c28e157454cd0dea1a9f954d177050daa471c0bcb986beb"
+            },
+            {
+              "locator": "alie/knowledge_web.py",
+              "chunk_id": "f88249578252ac4a7327538319258c704d066bfde6868d626c5ab089592e57ee"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "d7146bc12fdf80aecef0548e3462db59ad3f36e79cf0c6dcf69fadca0c879280"
+            },
+            {
+              "locator": "alie/knowledge_store.py",
+              "chunk_id": "5c04616b9065329068872d0c1fb9903f88032eafe24fb82cde3102b8ccd95e70"
+            }
+          ]
+        },
+        {
+          "id": "git",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "ndcg": 0.6309297535714575,
+          "seconds": 0.0014522839992423542,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "c2f0a59e73c12b058c4753d31bbea0d1adb3cc80471b2e9e83ae61801a01d6d5"
+            },
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "8f9a343f4404dad8df9fdcc0746e92d9014ecfae2e07f0e7a6a43d73c6c0349b"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "3b00e31d44315ce1ac31b27d81d652c5f96f82fb197b1b1ef3f4a92e38f6e563"
+            },
+            {
+              "locator": "alie/research_plan.py",
+              "chunk_id": "327d8dcc37526941057a643f710dfcf38e14bc903ae7ff6033a4468e5e151286"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "4c844c8b4aa60086b1bee4812b0624d8d2b124d2ad5f3552d713ffe1368e1c7d"
+            }
+          ]
+        },
+        {
+          "id": "parsing",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.0019448450002528261,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_documents.py",
+              "chunk_id": "2eb0e81843aed9ecca2dd1ef022ac3dc4f235e7b7a736cc66466982940b5405c"
+            },
+            {
+              "locator": "alie/knowledge_documents.py",
+              "chunk_id": "640c797a6f61edd9adb09d450cc56e844019c606f4b52d8c8c3ba7a82f57fb50"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "c2f0a59e73c12b058c4753d31bbea0d1adb3cc80471b2e9e83ae61801a01d6d5"
+            },
+            {
+              "locator": "alie/knowledge_documents.py",
+              "chunk_id": "d92ddeb8f38b9bfe6ef1454769e6f35e676043ccb10ee72be23b629ca6b9ac86"
+            },
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "a061e069cbd7389b73245b495c5fa15f4b1ed9080ac0d5c0e9a334f65d85415e"
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.001643585001147585,
+          "retrieved": [
+            {
+              "locator": "alie/state_backup.py",
+              "chunk_id": "dd565767f56c07c0ac78fe372e0024baa56a49f234f7b7633686cd77d97f5c3b"
+            },
+            {
+              "locator": "alie/state_backup.py",
+              "chunk_id": "6f23b74b1017cc3b54ca1d742cf88a343155acd6dcf58521bdaa0ca366793a91"
+            },
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "de78178c87b2f73094a21288d0f7c1ed2fd03921982fd8333aa06ab08dd73ae6"
+            },
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "013ef6a7abaa85e378df7c21d629f34bf17c344f7e11e1a920d9fd01e0db9cea"
+            },
+            {
+              "locator": "alie/install.py",
+              "chunk_id": "c03991e3a852b3c42c26d521b9bf75d5faaf2f60abb825f19acacb53fd4ff0d4"
+            }
+          ]
+        },
+        {
+          "id": "research",
+          "precision": 0.4,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 0.8772153153380493,
+          "seconds": 0.0018344109994359314,
+          "retrieved": [
+            {
+              "locator": "alie/research_plan.py",
+              "chunk_id": "ed3b8d1cc2c315c9054fbb52d25808457744a2c7c02b741e2f701b9c083baa84"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "b7e2a4c952732c910f0b3e4838ace72e9bc35e3e62941bd1e6fa4fcbd100b06d"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "08deeca77f4e652cecb4f99777c6414c5c3689a4946764bcb8c1af3eeb53537d"
+            },
+            {
+              "locator": "alie/knowledge_store.py",
+              "chunk_id": "5c04616b9065329068872d0c1fb9903f88032eafe24fb82cde3102b8ccd95e70"
+            },
+            {
+              "locator": "alie/knowledge_store.py",
+              "chunk_id": "edd6c2d9b45d83fd74a9361a4bfcbe8e94e76d3dafef74eca0002f9815ee70b3"
+            }
+          ]
+        },
+        {
+          "id": "safety",
+          "precision": 0.2,
+          "recall": 0.5,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg": 0.3065735963827292,
+          "seconds": 0.0018787289991450962,
+          "retrieved": [
+            {
+              "locator": "alie/operations.py",
+              "chunk_id": "c2be655df9a50c19bdcb0a98e94b8a81a01ff8ad936b4f07ae35338c4a76bd02"
+            },
+            {
+              "locator": "alie/operations.py",
+              "chunk_id": "e0d6a5cecf82006d57794b2375ee1287fdd70ce3699228c031dcf7c65068e09c"
+            },
+            {
+              "locator": "alie/install.py",
+              "chunk_id": "7701e3c730f0e8ae21bb53ea466cc06e24030d7c8bb25983694dcc2c51724d9e"
+            },
+            {
+              "locator": "alie/install.py",
+              "chunk_id": "c03991e3a852b3c42c26d521b9bf75d5faaf2f60abb825f19acacb53fd4ff0d4"
+            },
+            {
+              "locator": "alie/install.py",
+              "chunk_id": "6075b688254409bf088eeab2d94e4d18e2214db1c6270356d365018423451efb"
+            }
+          ]
+        },
+        {
+          "id": "sse",
+          "precision": 0.4,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 0.9197207891481876,
+          "seconds": 0.0014830290019745007,
+          "retrieved": [
+            {
+              "locator": "alie/protocol.py",
+              "chunk_id": "bfad9d32a00f6ac8b3357079576b459c0443d5145d467efef15708814b0ce880"
+            },
+            {
+              "locator": "alie/protocol.py",
+              "chunk_id": "3229d7d3f4cac18d3a050b9163be875b4e31e8f740c9690fd642dd12b7c54fe9"
+            },
+            {
+              "locator": "alie/lab_runtime.py",
+              "chunk_id": "f790d848aa0313ef6329720008e19bd1384c28d571d7fca65aa9cbe98528b871"
+            },
+            {
+              "locator": "alie/lab_runtime.py",
+              "chunk_id": "79a476bd0e71df3b6ec36f66b782103cdf7b37f7370cd345909fad33a8ce6509"
+            },
+            {
+              "locator": "alie/protocol.py",
+              "chunk_id": "35b823198f5daf8451dff0b9e164aa85cebc6795c2a3babbe509aee9da251245"
+            }
+          ]
+        },
+        {
+          "id": "admission",
+          "precision": 0.2,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0,
+          "ndcg": 0.6131471927654584,
+          "seconds": 0.0010451830021338537,
+          "retrieved": [
+            {
+              "locator": "alie/resource_gate.py",
+              "chunk_id": "83551b7d0a43a504ee88acd46a0532063da86a679c4dd431fcc75affb896d2a0"
+            },
+            {
+              "locator": "alie/resource_gate.py",
+              "chunk_id": "9775629d44ac82057ab3e690871e8a4d203096d8ca6c4dbef1efff9aac290afe"
+            }
+          ]
+        },
+        {
+          "id": "syntax",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.0018216029966424685,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_relationships.py",
+              "chunk_id": "18700a63f7fc9b841632ea90f321bcc0cc34e4645961b9a08066bbfc99f9a588"
+            },
+            {
+              "locator": "alie/knowledge_relationships.py",
+              "chunk_id": "307be5cf4dec598fb081cf40f2437b2eda3cc27feb377420bf0993694d203faf"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "8260b68555f433f1ecb0d80dd4e1ddf05fa6c0ff363ef700d993b03600813c12"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "b7e2a4c952732c910f0b3e4838ace72e9bc35e3e62941bd1e6fa4fcbd100b06d"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "08deeca77f4e652cecb4f99777c6414c5c3689a4946764bcb8c1af3eeb53537d"
+            }
+          ]
+        }
+      ]
+    },
+    "adaptive_search": {
+      "precision_at_k": 0.25,
+      "recall_at_k": 0.9583333333333334,
+      "mrr_at_k": 1.0,
+      "ndcg_at_k": 0.9575302090086256,
+      "median_seconds": 0.029464050001479336,
+      "cases": [
+        {
+          "id": "symbol",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.03135095100151375,
+          "retrieved": [
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "99d7883febc418503a34ff80018e59b1889259a3b7f8bd45b8b815762bc5f020"
+            },
+            {
+              "locator": "alie/agent_client.py",
+              "chunk_id": "e751265493e952dd16984e9df2d41bdfe549761dc745fd4870cc46d39efb05a1"
+            },
+            {
+              "locator": "alie/agent_client.py",
+              "chunk_id": "b8db6d78013821e9b14efa79dfe8d5fa33254e9cca4bbd3ebcc9c351ac96652b"
+            },
+            {
+              "locator": "alie/agent_client.py",
+              "chunk_id": "064fe839df30527d8904098697928ce133da6bf661cba497a6238decd7054d47"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "e09c4be9e71690ae4aeb2d8fe6a2314d663475298fe66fecd2c3c7821304ea06"
+            }
+          ]
+        },
+        {
+          "id": "lease",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.002659064000908984,
+          "retrieved": [
+            {
+              "locator": "alie/ledger.py",
+              "chunk_id": "dbfd6ae5533f36a40f6f6ff4fcde2a16263e8417a23219a8e592de90291ac366"
+            },
+            {
+              "locator": "alie/ledger.py",
+              "chunk_id": "5632974e0836094da54929b1c961315391ba4c7ff810b070beda9c146a9a73d9"
+            },
+            {
+              "locator": "alie/ledger.py",
+              "chunk_id": "9a78eb9a3faee39e87c780b0b313445dd9eac47f1cfb0bc2eb4abad1f6abff4b"
+            },
+            {
+              "locator": "alie/state_backup.py",
+              "chunk_id": "c4a6634e689211a3f5e9aaa97e92d3c5d1b7d5bc97312c0bba4700ad7f5506c2"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "efe8a317a01168f0dbc0a296be439c6ea977b094e32a8b3984921d70e36d01fa"
+            }
+          ]
+        },
+        {
+          "id": "archive",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.023581080000440124,
+          "retrieved": [
+            {
+              "locator": "alie/memory_recall.py",
+              "chunk_id": "bf2a4759a36caa81b523c6305c2fe4b2c379c096cd8a59dc9db730ede4c053da"
+            },
+            {
+              "locator": "alie/memory_recall.py",
+              "chunk_id": "bfee14781d605378b71ab4fd3e7c4615c17ecbaf1992a29f001f60e388549477"
+            },
+            {
+              "locator": "alie/memory_recall.py",
+              "chunk_id": "483e57b2c2941619f4cc156978689f33b1d95b003614e044fa83a805846a853e"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "b7e2a4c952732c910f0b3e4838ace72e9bc35e3e62941bd1e6fa4fcbd100b06d"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "e09c4be9e71690ae4aeb2d8fe6a2314d663475298fe66fecd2c3c7821304ea06"
+            }
+          ]
+        },
+        {
+          "id": "network",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.03253876200324157,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_web.py",
+              "chunk_id": "477137c1c1e8defbba80d152e13e319f3e7e1f2cb296e27994819e3eb3e20c1e"
+            },
+            {
+              "locator": "alie/knowledge_web.py",
+              "chunk_id": "f88249578252ac4a7327538319258c704d066bfde6868d626c5ab089592e57ee"
+            },
+            {
+              "locator": "alie/knowledge_web.py",
+              "chunk_id": "1f9590b56a2c29a46c28e157454cd0dea1a9f954d177050daa471c0bcb986beb"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "d7146bc12fdf80aecef0548e3462db59ad3f36e79cf0c6dcf69fadca0c879280"
+            },
+            {
+              "locator": "alie/knowledge_store.py",
+              "chunk_id": "5c04616b9065329068872d0c1fb9903f88032eafe24fb82cde3102b8ccd95e70"
+            }
+          ]
+        },
+        {
+          "id": "git",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.035098796000966104,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "8f9a343f4404dad8df9fdcc0746e92d9014ecfae2e07f0e7a6a43d73c6c0349b"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "c2f0a59e73c12b058c4753d31bbea0d1adb3cc80471b2e9e83ae61801a01d6d5"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "3b00e31d44315ce1ac31b27d81d652c5f96f82fb197b1b1ef3f4a92e38f6e563"
+            },
+            {
+              "locator": "alie/research_plan.py",
+              "chunk_id": "327d8dcc37526941057a643f710dfcf38e14bc903ae7ff6033a4468e5e151286"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "4c844c8b4aa60086b1bee4812b0624d8d2b124d2ad5f3552d713ffe1368e1c7d"
+            }
+          ]
+        },
+        {
+          "id": "parsing",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.04208104700228432,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_documents.py",
+              "chunk_id": "640c797a6f61edd9adb09d450cc56e844019c606f4b52d8c8c3ba7a82f57fb50"
+            },
+            {
+              "locator": "alie/knowledge_documents.py",
+              "chunk_id": "2eb0e81843aed9ecca2dd1ef022ac3dc4f235e7b7a736cc66466982940b5405c"
+            },
+            {
+              "locator": "alie/knowledge_cli.py",
+              "chunk_id": "c2f0a59e73c12b058c4753d31bbea0d1adb3cc80471b2e9e83ae61801a01d6d5"
+            },
+            {
+              "locator": "alie/knowledge_documents.py",
+              "chunk_id": "d92ddeb8f38b9bfe6ef1454769e6f35e676043ccb10ee72be23b629ca6b9ac86"
+            },
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "a061e069cbd7389b73245b495c5fa15f4b1ed9080ac0d5c0e9a334f65d85415e"
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.027577149001444923,
+          "retrieved": [
+            {
+              "locator": "alie/state_backup.py",
+              "chunk_id": "dd565767f56c07c0ac78fe372e0024baa56a49f234f7b7633686cd77d97f5c3b"
+            },
+            {
+              "locator": "alie/state_backup.py",
+              "chunk_id": "6f23b74b1017cc3b54ca1d742cf88a343155acd6dcf58521bdaa0ca366793a91"
+            },
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "de78178c87b2f73094a21288d0f7c1ed2fd03921982fd8333aa06ab08dd73ae6"
+            },
+            {
+              "locator": "alie/knowledge_repository.py",
+              "chunk_id": "013ef6a7abaa85e378df7c21d629f34bf17c344f7e11e1a920d9fd01e0db9cea"
+            },
+            {
+              "locator": "alie/install.py",
+              "chunk_id": "c03991e3a852b3c42c26d521b9bf75d5faaf2f60abb825f19acacb53fd4ff0d4"
+            }
+          ]
+        },
+        {
+          "id": "research",
+          "precision": 0.4,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.056486266999854706,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_store.py",
+              "chunk_id": "5c04616b9065329068872d0c1fb9903f88032eafe24fb82cde3102b8ccd95e70"
+            },
+            {
+              "locator": "alie/research_plan.py",
+              "chunk_id": "ed3b8d1cc2c315c9054fbb52d25808457744a2c7c02b741e2f701b9c083baa84"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "b7e2a4c952732c910f0b3e4838ace72e9bc35e3e62941bd1e6fa4fcbd100b06d"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "08deeca77f4e652cecb4f99777c6414c5c3689a4946764bcb8c1af3eeb53537d"
+            },
+            {
+              "locator": "alie/knowledge_store.py",
+              "chunk_id": "edd6c2d9b45d83fd74a9361a4bfcbe8e94e76d3dafef74eca0002f9815ee70b3"
+            }
+          ]
+        },
+        {
+          "id": "safety",
+          "precision": 0.4,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 0.8772153153380493,
+          "seconds": 0.02123990699692513,
+          "retrieved": [
+            {
+              "locator": "alie/artifacts.py",
+              "chunk_id": "f1b23af6904962120dbaa7cae43899707c11572606b2e5adaa3bb0d5f9d015ea"
+            },
+            {
+              "locator": "alie/operations.py",
+              "chunk_id": "c2be655df9a50c19bdcb0a98e94b8a81a01ff8ad936b4f07ae35338c4a76bd02"
+            },
+            {
+              "locator": "alie/operations.py",
+              "chunk_id": "e0d6a5cecf82006d57794b2375ee1287fdd70ce3699228c031dcf7c65068e09c"
+            },
+            {
+              "locator": "alie/install.py",
+              "chunk_id": "6075b688254409bf088eeab2d94e4d18e2214db1c6270356d365018423451efb"
+            },
+            {
+              "locator": "alie/install.py",
+              "chunk_id": "7701e3c730f0e8ae21bb53ea466cc06e24030d7c8bb25983694dcc2c51724d9e"
+            }
+          ]
+        },
+        {
+          "id": "sse",
+          "precision": 0.4,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.012370910997560713,
+          "retrieved": [
+            {
+              "locator": "alie/protocol.py",
+              "chunk_id": "3229d7d3f4cac18d3a050b9163be875b4e31e8f740c9690fd642dd12b7c54fe9"
+            },
+            {
+              "locator": "alie/lab_runtime.py",
+              "chunk_id": "79a476bd0e71df3b6ec36f66b782103cdf7b37f7370cd345909fad33a8ce6509"
+            },
+            {
+              "locator": "alie/lab_runtime.py",
+              "chunk_id": "f790d848aa0313ef6329720008e19bd1384c28d571d7fca65aa9cbe98528b871"
+            },
+            {
+              "locator": "alie/protocol.py",
+              "chunk_id": "bfad9d32a00f6ac8b3357079576b459c0443d5145d467efef15708814b0ce880"
+            },
+            {
+              "locator": "alie/protocol.py",
+              "chunk_id": "35b823198f5daf8451dff0b9e164aa85cebc6795c2a3babbe509aee9da251245"
+            }
+          ]
+        },
+        {
+          "id": "admission",
+          "precision": 0.2,
+          "recall": 0.5,
+          "reciprocal_rank": 1.0,
+          "ndcg": 0.6131471927654584,
+          "seconds": 0.007823838001058903,
+          "retrieved": [
+            {
+              "locator": "alie/resource_gate.py",
+              "chunk_id": "9775629d44ac82057ab3e690871e8a4d203096d8ca6c4dbef1efff9aac290afe"
+            },
+            {
+              "locator": "alie/resource_gate.py",
+              "chunk_id": "83551b7d0a43a504ee88acd46a0532063da86a679c4dd431fcc75affb896d2a0"
+            },
+            {
+              "locator": "alie/resource_gate.py",
+              "chunk_id": "cb35db7237afd176adddddbc2c91d508059dd917fbdcec416a8fc2bf802ea0ff"
+            }
+          ]
+        },
+        {
+          "id": "syntax",
+          "precision": 0.2,
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.05596931400214089,
+          "retrieved": [
+            {
+              "locator": "alie/knowledge_relationships.py",
+              "chunk_id": "18700a63f7fc9b841632ea90f321bcc0cc34e4645961b9a08066bbfc99f9a588"
+            },
+            {
+              "locator": "alie/knowledge_relationships.py",
+              "chunk_id": "307be5cf4dec598fb081cf40f2437b2eda3cc27feb377420bf0993694d203faf"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "8260b68555f433f1ecb0d80dd4e1ddf05fa6c0ff363ef700d993b03600813c12"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "b7e2a4c952732c910f0b3e4838ace72e9bc35e3e62941bd1e6fa4fcbd100b06d"
+            },
+            {
+              "locator": "alie/agent_store.py",
+              "chunk_id": "08deeca77f4e652cecb4f99777c6414c5c3689a4946764bcb8c1af3eeb53537d"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notice": "Operator labels; measures retrieval only. No model-reasoning or production approval.",
+  "scope": "20 current ALIE modules, 12 manually selected exact-symbol/technical lexical questions, one local Linux run; no semantic or full-model quality claim",
+  "index_seconds": 0.32364273499842966,
+  "source_files": [
+    "agent_store",
+    "agent_client",
+    "ledger",
+    "knowledge_store",
+    "knowledge_repository",
+    "knowledge_web",
+    "knowledge_documents",
+    "knowledge_cli",
+    "protocol",
+    "lab_runtime",
+    "install",
+    "resource_gate",
+    "state_backup",
+    "memory_recall",
+    "knowledge_relationships",
+    "knowledge_adaptive",
+    "research_plan",
+    "operations",
+    "common",
+    "artifacts"
+  ],
+  "labels": [
+    {
+      "id": "symbol",
+      "query": "compact_apply",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "lease",
+      "query": "lease owner active request",
+      "relevant_locators": [
+        "alie/ledger.py"
+      ]
+    },
+    {
+      "id": "archive",
+      "query": "archived_records",
+      "relevant_locators": [
+        "alie/memory_recall.py"
+      ]
+    },
+    {
+      "id": "network",
+      "query": "public_addresses",
+      "relevant_locators": [
+        "alie/knowledge_web.py"
+      ]
+    },
+    {
+      "id": "git",
+      "query": "sync_repository",
+      "relevant_locators": [
+        "alie/knowledge_repository.py"
+      ]
+    },
+    {
+      "id": "parsing",
+      "query": "parse_document",
+      "relevant_locators": [
+        "alie/knowledge_documents.py"
+      ]
+    },
+    {
+      "id": "backup",
+      "query": "snapshot_state",
+      "relevant_locators": [
+        "alie/state_backup.py"
+      ]
+    },
+    {
+      "id": "research",
+      "query": "cached_web",
+      "relevant_locators": [
+        "alie/knowledge_store.py",
+        "alie/research_plan.py"
+      ]
+    },
+    {
+      "id": "safety",
+      "query": "verify_artifacts",
+      "relevant_locators": [
+        "alie/artifacts.py",
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "sse",
+      "query": "SSE",
+      "relevant_locators": [
+        "alie/protocol.py",
+        "alie/lab_runtime.py"
+      ]
+    },
+    {
+      "id": "admission",
+      "query": "ResourceGate",
+      "relevant_locators": [
+        "alie/resource_gate.py",
+        "alie/knowledge_cli.py"
+      ]
+    },
+    {
+      "id": "syntax",
+      "query": "syntactic_call",
+      "relevant_locators": [
+        "alie/knowledge_relationships.py"
+      ]
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "zebratoken_unrelated_982174",
+      "abstained": true
+    }
+  ]
+}

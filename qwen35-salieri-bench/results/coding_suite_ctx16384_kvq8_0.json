@@ -1,0 +1,220 @@
+{
+  "model": "qwen3.5-4b-salieri:q4_k_m",
+  "num_ctx": 16384,
+  "ollama_ps": {
+    "name": "qwen3.5-4b-salieri:q4_k_m",
+    "model": "qwen3.5-4b-salieri:q4_k_m",
+    "size": 3179555060,
+    "digest": "8e7017a214a1245b2f728967f57f2ec836fb443bf98b2f9de341c3e63d884939",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "4.3B",
+      "quantization_level": "Q4_K_M"
+    },
+    "expires_at": "2026-12-19T22:13:10.9276261+05:30",
+    "size_vram": 3179555060,
+    "context_length": 16384,
+    "runner": "llamacpp",
+    "gpu_offload_pct": 100.0,
+    "size_mib": 3032.3,
+    "size_vram_mib": 3032.3
+  },
+  "passed": 3,
+  "total": 6,
+  "results": [
+    {
+      "name": "codegen_lru_ttl",
+      "passed": false,
+      "test_output": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\__main__.py\", line 18, in <module>\n    main(module=None)\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\main.py\", line 104, in __init__\n    self.parseArgs(argv)\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\main.py\", line 153, in parseArgs\n    self.createTests()\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\main.py\", line 164, in createTests\n    self.test = self.testLoader.loadTestsFromNames(self.testNames,\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\loader.py\", line 207, in loadTestsFromNames\n    suites = [self.loadTestsFromName(name, module) for name in names]\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_w12crszj\\_test_suite.py\", line 3, in <module>\n    from lru_ttl import LRUTTLCache\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_w12crszj\\lru_ttl.py\", line 16\n    self._stats = {'hits': 0, 'misses': 0, '\n                                           ^\nSyntaxError: unterminated string literal (detected at line 16)",
+      "prompt_eval_count": 245,
+      "prompt_tps": 137.13,
+      "eval_count": 2048,
+      "eval_tps": 35.18,
+      "wall_s": 64.039,
+      "ttft_s": 5.83,
+      "done_reason": "length",
+      "resources": {
+        "samples": 307,
+        "peak_vram_used_mib": 3103.0,
+        "min_vram_free_mib": 833.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9242.9,
+        "min_ram_avail_mb": 6978.0
+      }
+    },
+    {
+      "name": "codegen_intervals",
+      "passed": false,
+      "test_output": "test_merge_gaps (_test_suite.TestIntervals.test_merge_gaps) ... ok\ntest_rooms (_test_suite.TestIntervals.test_rooms) ... FAIL\n\n======================================================================\nFAIL: test_rooms (_test_suite.TestIntervals.test_rooms)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_04_kbvhh\\_test_suite.py\", line 22, in test_rooms\n    self.assertEqual(min_meeting_rooms([(0, 30), (5, 10), (15, 20)]), 2)\nAssertionError: 3 != 2\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nFAILED (failures=1)",
+      "prompt_eval_count": 224,
+      "prompt_tps": 122.15,
+      "eval_count": 1565,
+      "eval_tps": 31.12,
+      "wall_s": 52.17,
+      "ttft_s": 1.878,
+      "done_reason": "stop",
+      "resources": {
+        "samples": 252,
+        "peak_vram_used_mib": 3103.0,
+        "min_vram_free_mib": 833.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9372.9,
+        "min_ram_avail_mb": 6848.0
+      }
+    },
+    {
+      "name": "debug_rate_limiter",
+      "passed": true,
+      "test_output": "test_concurrency (_test_suite.TestLimiter.test_concurrency) ... ok\ntest_limit_and_boundary (_test_suite.TestLimiter.test_limit_and_boundary) ... ok\ntest_many_expired (_test_suite.TestLimiter.test_many_expired) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.005s\n\nOK",
+      "prompt_eval_count": 336,
+      "prompt_tps": 126.57,
+      "eval_count": 888,
+      "eval_tps": 30.38,
+      "wall_s": 31.931,
+      "ttft_s": 2.704,
+      "done_reason": "stop",
+      "resources": {
+        "samples": 153,
+        "peak_vram_used_mib": 3105.0,
+        "min_vram_free_mib": 831.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9508.4,
+        "min_ram_avail_mb": 6712.5
+      }
+    },
+    {
+      "name": "multifile_reasoning",
+      "passed": false,
+      "changed_files": [
+        "models.py",
+        "discounts.py",
+        "checkout.py"
+      ],
+      "test_output": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\__main__.py\", line 18, in <module>\n    main(module=None)\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\main.py\", line 104, in __init__\n    self.parseArgs(argv)\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\main.py\", line 153, in parseArgs\n    self.createTests()\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\main.py\", line 164, in createTests\n    self.test = self.testLoader.loadTestsFromNames(self.testNames,\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\loader.py\", line 207, in loadTestsFromNames\n    suites = [self.loadTestsFromName(name, module) for name in names]\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_pztzunu3\\_test_suite.py\", line 5, in <module>\n    from checkout import compute_total_cents\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_pztzunu3\\checkout.py\", line 32\n    }\n    ^\nSyntaxError: unmatched '}'",
+      "prompt_eval_count": 402,
+      "prompt_tps": 112.48,
+      "eval_count": 1158,
+      "eval_tps": 29.15,
+      "wall_s": 43.34,
+      "ttft_s": 3.621,
+      "done_reason": "stop",
+      "resources": {
+        "samples": 208,
+        "peak_vram_used_mib": 3105.0,
+        "min_vram_free_mib": 831.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9538.6,
+        "min_ram_avail_mb": 6682.3
+      }
+    },
+    {
+      "name": "structured_output",
+      "passed": true,
+      "parsed": {
+        "exception_type": "KeyError",
+        "fix_steps": [
+          "app/server.py",
+          "app/config_loader.py"
+        ],
+        "line_number": 42,
+        "root_cause_file": "app/config_loader.py",
+        "severity": "critical",
+        "summary": "The configuration loader failed because the input data was missing the 'timeout_ms' key at line 42."
+      },
+      "error": null,
+      "prompt_eval_count": 103,
+      "prompt_tps": 100.57,
+      "eval_count": 107,
+      "eval_tps": 25.44,
+      "wall_s": 5.293,
+      "resources": {
+        "samples": 26,
+        "peak_vram_used_mib": 3105.0,
+        "min_vram_free_mib": 831.0,
+        "peak_gpu_util_pct": 97.0,
+        "peak_ram_used_mb": 9675.9,
+        "min_ram_avail_mb": 6545.0
+      }
+    },
+    {
+      "name": "tool_calling_agent",
+      "passed": true,
+      "sandbox_tests_passed": true,
+      "agent_ran_passing_tests": true,
+      "tool_call_count": 6,
+      "raw_xml_leak": false,
+      "turns": 6,
+      "avg_eval_tps": 31.91,
+      "wall_s": 50.829,
+      "trace": [
+        {
+          "turn": 1,
+          "tool_calls": [
+            "list_files"
+          ],
+          "eval_count": 60,
+          "eval_tps": 34.41,
+          "wall_s": 6.218
+        },
+        {
+          "turn": 2,
+          "tool_calls": [
+            "read_file",
+            "read_file"
+          ],
+          "eval_count": 75,
+          "eval_tps": 32.44,
+          "wall_s": 2.848
+        },
+        {
+          "turn": 3,
+          "tool_calls": [
+            "run_tests"
+          ],
+          "eval_count": 287,
+          "eval_tps": 32.04,
+          "wall_s": 11.17
+        },
+        {
+          "turn": 4,
+          "tool_calls": [
+            "write_file"
+          ],
+          "eval_count": 301,
+          "eval_tps": 29.93,
+          "wall_s": 12.002
+        },
+        {
+          "turn": 5,
+          "tool_calls": [
+            "run_tests"
+          ],
+          "eval_count": 30,
+          "eval_tps": 32.78,
+          "wall_s": 2.38
+        },
+        {
+          "turn": 6,
+          "tool_calls": [],
+          "eval_count": 435,
+          "eval_tps": 29.88,
+          "wall_s": 15.502
+        }
+      ],
+      "final_test_output": "test_empty (test_stats_util.T.test_empty) ... ok\ntest_even (test_stats_util.T.test_even) ... ok\ntest_odd (test_stats_util.T.test_odd) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "resources": {
+        "samples": 243,
+        "peak_vram_used_mib": 3105.0,
+        "min_vram_free_mib": 831.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 10091.7,
+        "min_ram_avail_mb": 6129.1
+      }
+    }
+  ]
+}

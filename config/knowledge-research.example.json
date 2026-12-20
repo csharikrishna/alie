@@ -1,0 +1,10 @@
+{
+  "action": "tool",
+  "name": "web_research",
+  "arguments": {
+    "query": "SQLite online backup documentation",
+    "external": false,
+    "pages": 2,
+    "max_age": 3600
+  }
+}

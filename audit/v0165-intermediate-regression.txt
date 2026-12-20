@@ -1,0 +1,189 @@
+tests/test_agent_memory.py EXIT 0
+.............                                                            [100%]
+13 passed in 8.26s
+
+tests/test_core.py EXIT 1
+.....................F                                                   [100%]
+=================================== FAILURES ===================================
+____________________________ test_json_reject_utf16 ____________________________
+
+data = b'\xff\xfe{\x00"\x00k\x00e\x00y\x00"\x00:\x00"\x00v\x00a\x00l\x00u\x00e\x00"\x00}\x00'
+
+    def strict_json(data: str | bytes):
+        def pairs(items):
+            result = {}
+            for key, value in items:
+                if key in result:
+                    raise ContractError('duplicate JSON key')
+                result[key] = value
+            return result
+        def bad(_):
+            raise ContractError('non-finite JSON number')
+        import math
+        try:
+            if isinstance(data, bytes):
+>               data = data.decode("utf-8", errors="strict")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+alie/common.py:21: UnicodeDecodeError
+
+The above exception was the direct cause of the following exception:
+
+    def test_json_reject_utf16():
+>       with pytest.raises(UnicodeDecodeError):strict_json('{"key":"value"}'.encode('utf-16'))
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_core.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'\xff\xfe{\x00"\x00k\x00e\x00y\x00"\x00:\x00"\x00v\x00a\x00l\x00u\x00e\x00"\x00}\x00'
+
+    def strict_json(data: str | bytes):
+        def pairs(items):
+            result = {}
+            for key, value in items:
+                if key in result:
+                    raise ContractError('duplicate JSON key')
+                result[key] = value
+            return result
+        def bad(_):
+            raise ContractError('non-finite JSON number')
+        import math
+        try:
+            if isinstance(data, bytes):
+                data = data.decode("utf-8", errors="strict")
+            value = json.loads(data, object_pairs_hook=pairs, parse_constant=bad)
+        except ContractError:
+            raise
+        except (ValueError, TypeError, RecursionError, UnicodeError) as e:
+>           raise ContractError('invalid JSON syntax, depth or encoding') from e
+E           alie.common.ContractError: invalid JSON syntax, depth or encoding
+
+alie/common.py:26: ContractError
+=========================== short test summary info ============================
+FAILED tests/test_core.py::test_json_reject_utf16 - alie.common.ContractError: invalid JSON syntax, depth or encoding
+1 failed, 21 passed in 0.41s
+
+tests/test_final_integration.py EXIT 0
+..............                                                           [100%]
+14 passed in 17.09s
+
+tests/test_install.py EXIT 0
+............                                                             [100%]
+12 passed in 3.39s
+
+tests/test_knowledge.py EXIT 0
+.....................................                                    [100%]
+37 passed in 3.93s
+
+tests/test_lab.py EXIT 0
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 13.80s
+
+tests/test_m2.py EXIT 0
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 3.29s
+
+tests/test_m3.py EXIT 0
+.......................................................                  [100%]
+55 passed in 2.62s
+
+tests/test_m4.py EXIT 0
+...................                                                      [100%]
+19 passed in 9.30s
+
+tests/test_m5.py EXIT 0
+..............                                                           [100%]
+14 passed in 8.66s
+
+tests/test_m6.py EXIT 0
+...............                                                          [100%]
+15 passed in 2.27s
+
+tests/test_master_audit.py EXIT 0
+............                                                             [100%]
+12 passed in 2.60s
+
+tests/test_native_build.py EXIT 0
+.............                                                            [100%]
+13 passed in 5.88s
+
+tests/test_phase2_revalidation.py EXIT 0
+..............                                                           [100%]
+14 passed in 3.34s
+
+tests/test_phase3_revalidation.py EXIT 0
+..............................                                           [100%]
+30 passed in 0.76s
+
+tests/test_phase4_revalidation.py EXIT 0
+......................                                                   [100%]
+22 passed in 6.48s
+
+tests/test_phase5_qualification.py EXIT 0
+.....                                                                    [100%]
+5 passed in 1.46s
+
+tests/test_phase5_revalidation.py EXIT 0
+..................                                                       [100%]
+18 passed in 3.10s
+
+tests/test_protocol.py EXIT 0
+..................                                                       [100%]
+18 passed in 2.20s
+
+tests/test_release_faults.py EXIT 0
+...............                                                          [100%]
+15 passed in 7.43s
+
+tests/test_resilience.py EXIT 0
+............                                                             [100%]
+12 passed in 7.03s
+
+tests/test_restore.py EXIT 0
+......                                                                   [100%]
+6 passed in 2.29s
+
+tests/test_six_pillars.py EXIT 0
+.................                                                        [100%]
+17 passed in 11.38s
+
+tests/test_v0141_refinement.py EXIT 0
+.............                                                            [100%]
+13 passed in 3.26s
+
+tests/test_v014_maturity.py EXIT 0
+.............                                                            [100%]
+13 passed in 3.63s
+
+tests/test_v015_increment.py EXIT 0
+................                                                         [100%]
+16 passed in 3.40s
+
+tests/test_v0162_revalidation.py EXIT 0
+...................................                                      [100%]
+35 passed in 3.08s
+
+tests/test_v0163_phase12.py EXIT 0
+...................                                                      [100%]
+19 passed in 3.05s
+
+tests/test_v0164_phase23.py EXIT 0
+........................                                                 [100%]
+24 passed in 3.76s
+
+tests/test_v0165_phase34.py EXIT 0
+......................                                                   [100%]
+22 passed in 13.92s
+
+tests/test_v016_ci.py EXIT 0
+..                                                                       [100%]
+2 passed in 4.86s
+
+tests/test_v016_operations.py EXIT 0
+....................                                                     [100%]
+20 passed in 3.92s
+
+FINAL EXIT 1

@@ -1,0 +1,18 @@
+{
+  "source_id": "09a7329e69f6f2c024ad4b7504272ea50f7e2652de33b1458cd7801efe9acb58",
+  "content_hash": "525e88c70a001d517d5251280d30292626ef6f3e5846c439b755ddf50b84ed9f",
+  "raw_hash": "525e88c70a001d517d5251280d30292626ef6f3e5846c439b755ddf50b84ed9f",
+  "chunks": 1,
+  "trust": "untrusted_evidence",
+  "reused": false
+}
+{
+  "schema": 1,
+  "workspace": "audit",
+  "sources": 1,
+  "chunks": 1,
+  "active_chunks": 1,
+  "embedding_rows": 0,
+  "integrity": "verified",
+  "notice": "Read-only logical audit at one SQLite snapshot. Does not establish live file freshness, semantic relevance or publisher authenticity."
+}

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "worker": {"manifest": null, "profile": null, "candidate": null, "settings": null},
+  "architect": {"manifest": null, "profile": null, "candidate": "qwen4-iq4xs", "settings": null}
+}

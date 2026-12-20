@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "modes": [
+    {
+      "mode": "UltraLight",
+      "status": "unavailable",
+      "reason": "native Windows telemetry and 16GB-class RAM required"
+    },
+    {
+      "mode": "OriginalWorker",
+      "status": "unavailable",
+      "reason": "native Windows telemetry and 16GB-class RAM required"
+    },
+    {
+      "mode": "CPUOnly",
+      "status": "not_implemented",
+      "reason": "Native CPU build exists; CPU-only inference requires a separate reviewed admission and runtime contract."
+    }
+  ],
+  "other_gpu_classes": "independent CUDA build and profile review required",
+  "production_approved": false,
+  "runtime_start_authorized": false
+}

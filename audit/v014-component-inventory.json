@@ -1,0 +1,100 @@
+{
+  "scope": "selected lab packages, not a complete SBOM, no vulnerability scan or Windows dependency lock",
+  "packages": [
+    {
+      "name": "httpx",
+      "installed_version": "0.28.1",
+      "declared_license": "BSD-3-Clause"
+    },
+    {
+      "name": "PyYAML",
+      "installed_version": "6.0.3",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "psutil",
+      "installed_version": "7.2.2",
+      "declared_license": "BSD-3-Clause"
+    },
+    {
+      "name": "jsonschema",
+      "installed_version": "4.26.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "fastapi",
+      "installed_version": "0.128.2",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "uvicorn",
+      "installed_version": "0.48.0",
+      "declared_license": "BSD-3-Clause"
+    },
+    {
+      "name": "pytest",
+      "installed_version": "9.0.2",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "huggingface-hub",
+      "installed_version": "1.16.1",
+      "declared_license": "Apache-2.0"
+    },
+    {
+      "name": "pypdf",
+      "installed_version": "5.9.0",
+      "declared_license": "BSD-3-Clause"
+    },
+    {
+      "name": "python-docx",
+      "installed_version": "1.2.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "openpyxl",
+      "installed_version": "3.1.5",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "python-pptx",
+      "installed_version": "1.0.2",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "defusedxml",
+      "installed_version": "0.7.1",
+      "declared_license": "PSFL"
+    },
+    {
+      "name": "fastembed",
+      "installed_version": null
+    },
+    {
+      "name": "mcp",
+      "installed_version": null
+    },
+    {
+      "name": "trafilatura",
+      "installed_version": null
+    },
+    {
+      "name": "tree-sitter",
+      "installed_version": null
+    },
+    {
+      "name": "pip-audit",
+      "installed_version": null
+    },
+    {
+      "name": "ruff",
+      "installed_version": null
+    }
+  ],
+  "upstream_manifests": [
+    "config/upstream-restored.json",
+    "config/knowledge-upstreams.json",
+    "config/core-pack.json",
+    "config/knowledge-vec-source.json"
+  ]
+}

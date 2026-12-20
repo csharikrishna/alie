@@ -1,0 +1,392 @@
+..FFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+______________ test_invalid_choice_not_discarded[invalid-string] _______________
+
+choice = 'invalid'
+
+    @pytest.mark.parametrize('choice', [{'type':'function','function':None}, {'type':'bad','function':{'name':'Read'}}, 'invalid'], ids=['null-function','wrong-type','invalid-string'])
+    def test_invalid_choice_not_discarded(choice):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v042_preflight.py:10: Failed
+______________________ test_invalid_tool_inventory[bool] _______________________
+
+value = False
+
+    @pytest.mark.parametrize('value',[False,{},0,None],ids=['bool','object','int','null'])
+    def test_invalid_tool_inventory(value):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v042_preflight.py:15: Failed
+_____________________ test_invalid_tool_inventory[object] ______________________
+
+value = {}
+
+    @pytest.mark.parametrize('value',[False,{},0,None],ids=['bool','object','int','null'])
+    def test_invalid_tool_inventory(value):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v042_preflight.py:15: Failed
+_______________________ test_invalid_tool_inventory[int] _______________________
+
+value = 0
+
+    @pytest.mark.parametrize('value',[False,{},0,None],ids=['bool','object','int','null'])
+    def test_invalid_tool_inventory(value):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v042_preflight.py:15: Failed
+______________________ test_invalid_tool_inventory[null] _______________________
+
+value = None
+
+    @pytest.mark.parametrize('value',[False,{},0,None],ids=['bool','object','int','null'])
+    def test_invalid_tool_inventory(value):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v042_preflight.py:15: Failed
+___________________ test_unsupported_semantic_field_rejected ___________________
+
+    def test_unsupported_semantic_field_rejected():
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v042_preflight.py:19: Failed
+__________________ test_invalid_description_is_contract_error __________________
+
+    def test_invalid_description_is_contract_error():
+        t=_tool('Read');t['function']['description']=123
+>       with pytest.raises(ContractError):select_tools([t],[],_light_profile())
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v042_preflight.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tools = [{'function': {'description': 123, 'name': 'Read', 'parameters': {'properties': {'path': {'type': 'string'}}, 'required': ['path'], 'type': 'object'}}, 'type': 'function'}]
+messages = []
+profile = Profile(id='36578fe1672bc829cf1b6dd363d8bb24e37ee2b514bb68d1c38455fca42f06cb', alias='local-worker', context=4096, out...ram': 1, 'wddm': 1}}, 'runtime_hash': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'schema': 1})
+
+    def select_tools(
+        tools: list[dict[str, Any]],
+        messages: list[dict[str, Any]],
+        profile: Profile,
+        *,
+        capability: ModelCapability | None = None,
+        permissions: PermissionPolicy | None = None,
+        client_config: ClientToolConfig | None = None,
+        native_token_budget: int | None = None,
+        tool_choice: Any = 'auto',
+    ) -> ToolSelectionResult:
+        """Select and adapt tools deterministically without granting unapproved permissions."""
+        cap = capability or capability_for_profile(profile)
+        perm = permissions or PermissionPolicy()
+        cfg = client_config or ClientToolConfig()
+    
+        if not tools or not cap.supports_tools:
+            if tool_choice == 'required' or isinstance(tool_choice, dict):
+                raise ContractError('required tool unavailable')
+            return ToolSelectionResult([], {}, [], {}, 'none', tool_choice, {})
+    
+        explicit_choice_name: str | None = None
+        if isinstance(tool_choice, dict):
+            explicit_choice_name = tool_choice.get('function', {}).get('name')
+    
+        tight_budget = native_token_budget is not None and native_token_budget < 1024
+        use_compat_4 = cfg.mode == 'compat_4' or (cfg.mode == 'auto' and (cap.constrained or tight_budget))
+        if len(tools) > 128:
+            raise ContractError('client tool inventory limit')
+        candidates: list[dict[str, Any]] = []
+        dropped_reasons: dict[str, str] = {}
+        seen_names: set[str] = set()
+    
+        for idx, tool in enumerate(tools):
+            if not isinstance(tool, dict) or tool.get('type') != 'function':
+                raise ContractError('unsupported tool')
+            fn = tool.get('function')
+            if not isinstance(fn, dict) or 'name' not in fn or 'parameters' not in fn:
+                raise ContractError('invalid function definition')
+            tname = validate_tool_name(fn['name'])
+            if tname in seen_names:
+                raise ContractError('duplicate tool')
+            seen_names.add(tname)
+    
+            permitted, deny_reason = perm.is_permitted(tool)
+            if not permitted:
+                dropped_reasons[tname] = deny_reason or 'unapproved_permission'
+                if explicit_choice_name == tname:
+                    raise ContractError('tool_choice_not_permitted')
+                continue
+    
+            if use_compat_4 and tname not in PRIORITY_TOOLS:
+                dropped_reasons[tname] = 'compat_4_policy'
+                continue
+            auth_schema = validate_authoritative_schema(fn['parameters'])
+            adaptations: list[str] = []
+            model_schema = adapt_schema_for_model(auth_schema, adaptations=adaptations)
+            if not isinstance(model_schema, dict) or model_schema.get('type') != 'object':
+                model_schema = {'type': 'object', 'properties': {}}
+    
+            model_fn: dict[str, Any] = {'name': tname, 'parameters': model_schema}
+            if isinstance(fn.get('description'), str):
+                require_text(fn['description'], 16384)
+                model_fn['description'] = fn['description'][:200]
+            model_tool = {'type': 'function', 'function': model_fn}
+            schema_tokens = estimate_tokens(canonical(model_tool).decode('utf-8'))
+            candidates.append({
+                'idx': idx,
+                'name': tname,
+                'model_tool': model_tool,
+                'auth_schema': auth_schema,
+                'adaptations': adaptations,
+                'tokens': schema_tokens,
+>               'desc_words': set(re.findall(r'[a-z0-9_]{2,32}', (fn.get('description') or '').lower())),
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            })
+E           AttributeError: 'int' object has no attribute 'lower'
+
+alie/zcode_compat.py:516: AttributeError
+___________________ test_explicit_no_tools_skips_schema_work ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f120cce10f0>
+
+    def test_explicit_no_tools_skips_schema_work(monkeypatch):
+        from alie import zcode_compat as c
+        def forbidden(*args):raise AssertionError('disabled tool schema work')
+        monkeypatch.setattr(c,'validate_authoritative_schema',forbidden)
+>       r=select_tools([_tool('Read')],[],_light_profile(),tool_choice='none')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v042_preflight.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/zcode_compat.py:497: in select_tools
+    auth_schema = validate_authoritative_schema(fn['parameters'])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ({'properties': {'path': {'type': 'string'}}, 'required': ['path'], 'type': 'object'},)
+
+>   def forbidden(*args):raise AssertionError('disabled tool schema work')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: disabled tool schema work
+
+tests/test_v042_preflight.py:28: AssertionError
+_________________ test_text_only_preserves_tool_markup[False] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_text_only_preserves_tool_0')
+upstream = (<test_lab.State object at 0x7f120cce9d30>, [34367, 41109])
+stream = False
+
+    @pytest.mark.parametrize('stream',[False,True])
+    def test_text_only_preserves_tool_markup(tmp_path,upstream,stream):
+        async def run(c,l,svc,s):
+            if not stream:
+                s.reply=lambda b,base: ({'role':'assistant','content':'Example <tools>literal</tools>'},'stop')
+            else:
+                svc.runtime.events=_text_events
+            r=await c.post('/v1/chat/completions',json=dict(BODY,stream=stream),headers={'X-ALIE-Client':'zcode'})
+            assert r.status_code==200
+            if not stream:assert r.json()['choices'][0]['message']['content']=='Example <tools>literal</tools>'
+            else:assert '[DONE]' in r.text and 'Example <tools>literal</tools>' in r.text
+>       scenario(tmp_path,upstream,run)
+
+tests/test_v042_preflight.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7f120caecf50>
+l = <alie.ledger.Ledger object at 0x7f120cceaba0>
+svc = <alie.lab_service.LabService object at 0x7f120c8ecc20>
+s = <test_lab.State object at 0x7f120cce9d30>
+
+    async def run(c,l,svc,s):
+        if not stream:
+            s.reply=lambda b,base: ({'role':'assistant','content':'Example <tools>literal</tools>'},'stop')
+        else:
+            svc.runtime.events=_text_events
+        r=await c.post('/v1/chat/completions',json=dict(BODY,stream=stream),headers={'X-ALIE-Client':'zcode'})
+        assert r.status_code==200
+>       if not stream:assert r.json()['choices'][0]['message']['content']=='Example <tools>literal</tools>'
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'Example ' == 'Example <too...teral</tools>'
+E         
+E         - Example <tools>literal</tools>
+E         + Example
+
+tests/test_v042_preflight.py:42: AssertionError
+__________________ test_text_only_preserves_tool_markup[True] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_text_only_preserves_tool_1')
+upstream = (<test_lab.State object at 0x7f120ccddbd0>, [40247, 34695])
+stream = True
+
+    @pytest.mark.parametrize('stream',[False,True])
+    def test_text_only_preserves_tool_markup(tmp_path,upstream,stream):
+        async def run(c,l,svc,s):
+            if not stream:
+                s.reply=lambda b,base: ({'role':'assistant','content':'Example <tools>literal</tools>'},'stop')
+            else:
+                svc.runtime.events=_text_events
+            r=await c.post('/v1/chat/completions',json=dict(BODY,stream=stream),headers={'X-ALIE-Client':'zcode'})
+            assert r.status_code==200
+            if not stream:assert r.json()['choices'][0]['message']['content']=='Example <tools>literal</tools>'
+            else:assert '[DONE]' in r.text and 'Example <tools>literal</tools>' in r.text
+>       scenario(tmp_path,upstream,run)
+
+tests/test_v042_preflight.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7f120c8bb770>
+l = <alie.ledger.Ledger object at 0x7f120ccdee90>
+svc = <alie.lab_service.LabService object at 0x7f120caefed0>
+s = <test_lab.State object at 0x7f120ccddbd0>
+
+    async def run(c,l,svc,s):
+        if not stream:
+            s.reply=lambda b,base: ({'role':'assistant','content':'Example <tools>literal</tools>'},'stop')
+        else:
+            svc.runtime.events=_text_events
+        r=await c.post('/v1/chat/completions',json=dict(BODY,stream=stream),headers={'X-ALIE-Client':'zcode'})
+        assert r.status_code==200
+        if not stream:assert r.json()['choices'][0]['message']['content']=='Example <tools>literal</tools>'
+>       else:assert '[DONE]' in r.text and 'Example <tools>literal</tools>' in r.text
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert ('[DONE]' in 'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n' and 'Example <tools>literal</tools>' in 'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n')
+E        +  where 'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n' = <Response [200 OK]>.text
+E        +  and   'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n' = <Response [200 OK]>.text
+
+tests/test_v042_preflight.py:43: AssertionError
+________ test_stream_flushes_with_native_identity_before_length_finish _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_stream_flushes_with_nativ0')
+upstream = (<test_lab.State object at 0x7f120ccddf90>, [38527, 32797])
+
+    def test_stream_flushes_with_native_identity_before_length_finish(tmp_path,upstream):
+        import json
+        from alie.common import canonical
+        async def run(c,l,svc,s):
+            async def events(body,count):
+                base={'id':'native123','model':body['model']}
+                yield canonical(dict(base,choices=[{'index':0,'delta':{'content':'literal <to'},'finish_reason':None}])).decode()
+                yield canonical(dict(base,choices=[{'index':0,'delta':{},'finish_reason':'length'}])).decode()
+                yield '[DONE]'
+            svc.runtime.events=events
+            r=await c.post('/v1/chat/completions',json=dict(BODY,stream=True,tools=[_tool('Read')]),headers={'X-ALIE-Client':'zcode'})
+            data=[line[6:] for line in r.text.splitlines() if line.startswith('data: ')]
+            assert data[-1]=='[DONE]'
+            chunks=[json.loads(d) for d in data[:-1]]
+            assert {v['id'] for v in chunks}=={'native123'}
+            assert chunks[-1]['choices'][0]['finish_reason']=='length'
+            assert ''.join(v['choices'][0]['delta'].get('content','') for v in chunks)=='literal <to'
+>       scenario(tmp_path,upstream,run)
+
+tests/test_v042_preflight.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7f120cb63d50>
+l = <alie.ledger.Ledger object at 0x7f120cb316d0>
+svc = <alie.lab_service.LabService object at 0x7f120cb31a90>
+s = <test_lab.State object at 0x7f120ccddf90>
+
+    async def run(c,l,svc,s):
+        async def events(body,count):
+            base={'id':'native123','model':body['model']}
+            yield canonical(dict(base,choices=[{'index':0,'delta':{'content':'literal <to'},'finish_reason':None}])).decode()
+            yield canonical(dict(base,choices=[{'index':0,'delta':{},'finish_reason':'length'}])).decode()
+            yield '[DONE]'
+        svc.runtime.events=events
+        r=await c.post('/v1/chat/completions',json=dict(BODY,stream=True,tools=[_tool('Read')]),headers={'X-ALIE-Client':'zcode'})
+        data=[line[6:] for line in r.text.splitlines() if line.startswith('data: ')]
+        assert data[-1]=='[DONE]'
+        chunks=[json.loads(d) for d in data[:-1]]
+>       assert {v['id'] for v in chunks}=={'native123'}
+E       AssertionError: assert {'compat', 'native123'} == {'native123'}
+E         
+E         Extra items in the left set:
+E         'compat'
+E         
+E         Full diff:
+E           {
+E         +     'compat',
+E               'native123',
+E           }
+
+tests/test_v042_preflight.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v042_preflight.py::test_invalid_choice_not_discarded[invalid-string] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v042_preflight.py::test_invalid_tool_inventory[bool] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v042_preflight.py::test_invalid_tool_inventory[object] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v042_preflight.py::test_invalid_tool_inventory[int] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v042_preflight.py::test_invalid_tool_inventory[null] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v042_preflight.py::test_unsupported_semantic_field_rejected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v042_preflight.py::test_invalid_description_is_contract_error - AttributeError: 'int' object has no attribute 'lower'
+FAILED tests/test_v042_preflight.py::test_explicit_no_tools_skips_schema_work - AssertionError: disabled tool schema work
+FAILED tests/test_v042_preflight.py::test_text_only_preserves_tool_markup[False] - AssertionError: assert 'Example ' == 'Example <too...teral</tools>'
+  
+  - Example <tools>literal</tools>
+  + Example
+FAILED tests/test_v042_preflight.py::test_text_only_preserves_tool_markup[True] - assert ('[DONE]' in 'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n' and 'Example <tools>literal</tools>' in 'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n')
+ +  where 'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n' = <Response [200 OK]>.text
+ +  and   'data: {"choices":[{"delta":{"content":"Example "},"finish_reason":null,"index":0}],"id":"native123","model":"local-wo..."choices":[{"delta":{},"finish_reason":"stop","index":0}],"id":"native123","model":"local-worker"}\n\ndata: [DONE]\n\n' = <Response [200 OK]>.text
+FAILED tests/test_v042_preflight.py::test_stream_flushes_with_native_identity_before_length_finish - AssertionError: assert {'compat', 'native123'} == {'native123'}
+  
+  Extra items in the left set:
+  'compat'
+  
+  Full diff:
+    {
+  +     'compat',
+        'native123',
+    }
+11 failed, 2 passed in 2.94s

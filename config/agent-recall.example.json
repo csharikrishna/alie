@@ -1,0 +1,7 @@
+{
+  "action": "recall",
+  "workflow": "demo",
+  "agent": "worker",
+  "query": "authentication",
+  "k": 4
+}

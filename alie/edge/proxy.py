@@ -1,0 +1,284 @@
+"""Inference provider protocol and transparent async Ollama passthrough."""
+from __future__ import annotations
+
+import asyncio
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from typing import Any, Protocol, runtime_checkable
+
+import httpx
+
+from .config import EdgeConfig
+
+
+@dataclass(frozen=True)
+class UpstreamResponse:
+    """Raw HTTP response returned by an inference provider."""
+
+    status_code: int
+    headers: dict[str, str]
+    body: bytes
+
+
+class UpstreamError(Exception):
+    """Structured error raised before streaming starts or on transport failure."""
+
+    def __init__(
+        self,
+        status_code: int,
+        message: str,
+        body: bytes | None = None,
+        content_type: str = "application/json",
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.message = message
+        self.body = body
+        self.content_type = content_type
+
+
+@runtime_checkable
+class InferenceProvider(Protocol):
+    """Minimal async interface for local OpenAI-compatible inference backends."""
+
+    async def list_models(self) -> UpstreamResponse:
+        ...
+
+    async def chat_completion(
+        self,
+        payload: dict[str, Any],
+        headers: dict[str, str] | None = None,
+    ) -> UpstreamResponse:
+        ...
+
+    def stream_chat_completion(
+        self,
+        payload: dict[str, Any],
+        headers: dict[str, str] | None = None,
+    ) -> AsyncIterator[bytes]:
+        ...
+
+    async def health(self) -> dict[str, Any]:
+        ...
+
+    def capabilities(self) -> dict[str, Any]:
+        ...
+
+    async def aclose(self) -> None:
+        ...
+
+
+def _pick_response_headers(headers: httpx.Headers) -> dict[str, str]:
+    """Preserve safe content metadata headers without hop-by-hop headers."""
+    out: dict[str, str] = {}
+    for key in ("content-type", "x-request-id", "retry-after"):
+        val = headers.get(key)
+        if val is not None:
+            out[key] = val
+    return out
+
+
+async def sse_with_keepalive(
+    stream: AsyncIterator[bytes],
+    keepalive_s: float,
+) -> AsyncIterator[bytes]:
+    """Yield upstream SSE chunks promptly; emit ``: keepalive`` only before first chunk."""
+    if keepalive_s <= 0:
+        async for chunk in stream:
+            yield chunk
+        return
+
+    aiter = stream.__aiter__()
+    first_chunk: bytes | None = None
+    next_task: asyncio.Task[bytes] | None = None
+    try:
+        next_task = asyncio.create_task(aiter.__anext__())
+        while True:
+            try:
+                done, _ = await asyncio.wait({next_task}, timeout=keepalive_s)
+            except asyncio.CancelledError:
+                next_task.cancel()
+                try:
+                    await next_task
+                except (asyncio.CancelledError, StopAsyncIteration, Exception):
+                    pass
+                raise
+            if next_task in done:
+                try:
+                    first_chunk = next_task.result()
+                except StopAsyncIteration:
+                    return
+                break
+            yield b": keepalive\n\n"
+
+        if first_chunk is not None:
+            yield first_chunk
+        async for chunk in aiter:
+            yield chunk
+    finally:
+        if next_task is not None and not next_task.done():
+            next_task.cancel()
+            try:
+                await next_task
+            except (asyncio.CancelledError, StopAsyncIteration, Exception):
+                pass
+        aclose = getattr(aiter, "aclose", None)
+        if callable(aclose):
+            await aclose()
+
+
+class OllamaProvider:
+    """Transparent async HTTP passthrough to an external Ollama ``/v1`` server.
+
+    Uses a single reusable ``httpx.AsyncClient`` with ``trust_env=False`` and
+    bounded pool limits. Health probes are strictly passive HTTP GET requests
+    (``/api/tags`` falling back to ``/v1/models``) and never invoke the ``ollama`` CLI.
+    """
+
+    def __init__(self, config: EdgeConfig) -> None:
+        self._config = config
+        self._v1_url = config.upstream_v1_url
+        self._root_url = config.upstream_root_url
+        self._default_headers: dict[str, str] = {}
+        if config.upstream_api_key:
+            self._default_headers["Authorization"] = f"Bearer {config.upstream_api_key}"
+
+        self._client = httpx.AsyncClient(
+            trust_env=False,
+            follow_redirects=False,
+            limits=httpx.Limits(
+                max_connections=config.upstream_max_connections,
+                max_keepalive_connections=config.upstream_max_keepalive,
+            ),
+            timeout=httpx.Timeout(
+                timeout=config.request_timeout_s,
+                connect=min(10.0, config.request_timeout_s),
+                read=config.request_timeout_s,
+                write=min(30.0, config.request_timeout_s),
+                pool=min(10.0, config.request_timeout_s),
+            ),
+        )
+
+    def _build_headers(self, extra: dict[str, str] | None = None) -> dict[str, str]:
+        merged = dict(self._default_headers)
+        if extra:
+            merged.update(extra)
+        return merged
+
+    def capabilities(self) -> dict[str, Any]:
+        return {
+            "provider": "ollama",
+            "openai_compatible": True,
+            "streaming": True,
+            "tools": True,
+            "reasoning": True,
+            "passive_probe": True,
+            "upstream_base_url": self._v1_url,
+        }
+
+    async def health(self) -> dict[str, Any]:
+        """Passive HTTP health probe via GET /api/tags (fallback: GET /v1/models)."""
+        timeout = httpx.Timeout(timeout=self._config.health_timeout_s)
+        headers = self._build_headers()
+
+        for probe_path, url in (
+            ("/api/tags", f"{self._root_url}/api/tags"),
+            ("/v1/models", f"{self._v1_url}/models"),
+        ):
+            try:
+                resp = await self._client.get(url, headers=headers, timeout=timeout)
+            except httpx.HTTPError as exc:
+                return {
+                    "ok": False,
+                    "probe": probe_path,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            if resp.status_code == 200:
+                model_count: int | None = None
+                try:
+                    payload = resp.json()
+                    if isinstance(payload, dict):
+                        items = payload.get("models") if "models" in payload else payload.get("data")
+                        if isinstance(items, list):
+                            model_count = len(items)
+                except ValueError:
+                    pass
+                return {
+                    "ok": True,
+                    "probe": probe_path,
+                    "status_code": resp.status_code,
+                    "model_count": model_count,
+                }
+            if resp.status_code != 404:
+                return {
+                    "ok": False,
+                    "probe": probe_path,
+                    "status_code": resp.status_code,
+                }
+
+        return {"ok": False, "probe": "/v1/models", "status_code": 404}
+
+    async def list_models(self) -> UpstreamResponse:
+        try:
+            resp = await self._client.get(
+                f"{self._v1_url}/models",
+                headers=self._build_headers(),
+            )
+        except httpx.TimeoutException as exc:
+            raise UpstreamError(504, f"Upstream timeout listing models: {exc}") from exc
+        except httpx.HTTPError as exc:
+            raise UpstreamError(502, f"Upstream error listing models: {exc}") from exc
+
+        return UpstreamResponse(
+            status_code=resp.status_code,
+            headers=_pick_response_headers(resp.headers),
+            body=resp.content,
+        )
+
+    async def chat_completion(
+        self,
+        payload: dict[str, Any],
+        headers: dict[str, str] | None = None,
+    ) -> UpstreamResponse:
+        """Permissive JSON passthrough to POST /v1/chat/completions."""
+        try:
+            resp = await self._client.post(
+                f"{self._v1_url}/chat/completions",
+                json=payload,
+                headers=self._build_headers(headers),
+            )
+        except httpx.TimeoutException as exc:
+            raise UpstreamError(504, f"Upstream timeout during chat completion: {exc}") from exc
+        except httpx.HTTPError as exc:
+            raise UpstreamError(502, f"Upstream error during chat completion: {exc}") from exc
+
+        return UpstreamResponse(
+            status_code=resp.status_code,
+            headers=_pick_response_headers(resp.headers),
+            body=resp.content,
+        )
+
+    async def stream_chat_completion(
+        self,
+        payload: dict[str, Any],
+        headers: dict[str, str] | None = None,
+    ) -> AsyncIterator[bytes]:
+        """Stream raw SSE bytes from POST /v1/chat/completions without retrying mid-stream."""
+        url = f"{self._v1_url}/chat/completions"
+        req_headers = self._build_headers(headers)
+
+        async with self._client.stream("POST", url, json=payload, headers=req_headers) as resp:
+            if resp.status_code != 200:
+                body = await resp.aread()
+                raise UpstreamError(
+                    status_code=resp.status_code,
+                    message=f"Upstream returned HTTP {resp.status_code}",
+                    body=body,
+                    content_type=resp.headers.get("content-type", "application/json"),
+                )
+            async for chunk in resp.aiter_raw():
+                if chunk:
+                    yield chunk
+
+    async def aclose(self) -> None:
+        await self._client.aclose()

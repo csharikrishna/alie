@@ -1,0 +1,2 @@
+0.00.002.162 I main: using seed 42, stdev 0.100000
+0.00.349.257 I save_models: 'qwen4exp MoE' -> /tmp/alie-v09-fixtures/qwen4exp-moe.gguf ... (18.35 MB)

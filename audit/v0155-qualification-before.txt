@@ -1,0 +1,157 @@
+F..FF                                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_worker_review_profile_does_not_require_architect _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-169/test_worker_review_profile_doe0')
+
+    def test_worker_review_profile_does_not_require_architect(tmp_path):
+>       rec,s=worker_record(tmp_path);r=assess_release(tmp_path,rec)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase5_qualification.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/m5_acceptance.py:10: in assess_release
+    exact(record,('schema','release_id','plan_id','host_hash','environment','gates','soak'))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+obj = {'environment': 'physical_windows_rtx3060', 'gates': {'cancellation': {'evidence': {'path': 'cancellation.json', 'sha2...ccccccccccccccccccccccccccccccccc', 'plan_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', ...}
+fields = ('schema', 'release_id', 'plan_id', 'host_hash', 'environment', 'gates', ...)
+
+    def exact(obj, fields):
+        if not isinstance(obj,dict) or set(obj)!=set(fields):
+>           raise ContractError('unexpected or missing record fields')
+E           alie.common.ContractError: unexpected or missing record fields
+
+alie/profiles.py:23: ContractError
+___________ test_desktop_invalid_options_fail_before_output_creation ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-169/test_desktop_invalid_options_f0')
+
+    def test_desktop_invalid_options_fail_before_output_creation(tmp_path):
+        p=tmp_path/'report'
+>       with pytest.raises(ContractError):desktop.collect(8090,'unused',p,soak_seconds=-1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_qualification.py:45: Failed
+______________________ test_desktop_cli_accepts_24h_soak _______________________
+
+self = ArgumentParser(prog='__main__.py', usage=None, description='One-command, sequential LAB evidence collector. Never star...ants production authority.', formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['--output', '/tmp/pytest-of-root/pytest-169/test_desktop_cli_accepts_24h_s0/report', '--isolated-lab', '--soak-seconds', '86400']
+namespace = Namespace(port=8090, output=PosixPath('/tmp/pytest-of-root/pytest-169/test_desktop_cli_accepts_24h_s0/report'), dual=False, smoke=False, soak_seconds=0, context_fixture=[], isolated_lab=True)
+intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/usr/lib/python3.13/argparse.py:1951: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.13/argparse.py:2202: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/argparse.py:2126: in consume_optional
+    take_action(action, args, option_string)
+/usr/lib/python3.13/argparse.py:2012: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/argparse.py:2533: in _get_values
+    self._check_value(action, value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='__main__.py', usage=None, description='One-command, sequential LAB evidence collector. Never star...ants production authority.', formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=['--soak-seconds'], dest='soak_seconds', nargs=None, const=None, default=0, type=<class 'int'>, choices=[0, 1800, 28800], required=False, help=None, metavar=None, deprecated=False)
+value = 86400
+
+    def _check_value(self, action, value):
+        # converted value must be one of the choices (if specified)
+        choices = action.choices
+        if choices is not None:
+            if isinstance(choices, str):
+                choices = iter(choices)
+            if value not in choices:
+                args = {'value': str(value),
+                        'choices': ', '.join(map(str, action.choices))}
+                msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+>               raise ArgumentError(action, msg % args)
+E               argparse.ArgumentError: argument --soak-seconds: invalid choice: '86400' (choose from 0, 1800, 28800)
+
+/usr/lib/python3.13/argparse.py:2592: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-169/test_desktop_cli_accepts_24h_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdfd03890f0>
+
+    def test_desktop_cli_accepts_24h_soak(tmp_path,monkeypatch):
+        seen=[]
+        monkeypatch.setenv('ALIE_LAB_KEY','fixture')
+        def fake(*args):seen.append(args);return {'completed':False}
+        monkeypatch.setattr(desktop,'collect',fake)
+>       assert desktop.main(['--output',str(tmp_path/'report'),'--isolated-lab','--soak-seconds','86400'])==1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase5_qualification.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/desktop_acceptance.py:64: in main
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--port',type=int,default=8090);p.add_argument('--output',type=Path,required=True);p.add_argument('--dual',action='store_true');p.add_argument('--smoke',action='store_true');p.add_argument('--soak-seconds',type=int,choices=[0,1800,28800],default=0);p.add_argument('--context-fixture',type=Path,action='append',default=[]);p.add_argument('--isolated-lab',action='store_true',required=True);a=p.parse_args(argv)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/argparse.py:1912: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/argparse.py:1922: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/argparse.py:1953: in _parse_known_args2
+    self.error(str(err))
+/usr/lib/python3.13/argparse.py:2672: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='__main__.py', usage=None, description='One-command, sequential LAB evidence collector. Never star...ants production authority.', formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "__main__.py: error: argument --soak-seconds: invalid choice: '86400' (choose from 0, 1800, 28800)\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+/usr/lib/python3.13/argparse.py:2659: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: __main__.py [-h] [--port PORT] --output OUTPUT [--dual] [--smoke]
+                   [--soak-seconds {0,1800,28800}]
+                   [--context-fixture CONTEXT_FIXTURE] --isolated-lab
+__main__.py: error: argument --soak-seconds: invalid choice: '86400' (choose from 0, 1800, 28800)
+=========================== short test summary info ============================
+FAILED tests/test_phase5_qualification.py::test_worker_review_profile_does_not_require_architect - alie.common.ContractError: unexpected or missing record fields
+FAILED tests/test_phase5_qualification.py::test_desktop_invalid_options_fail_before_output_creation - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_qualification.py::test_desktop_cli_accepts_24h_soak - SystemExit: 2
+3 failed, 2 passed in 1.21s

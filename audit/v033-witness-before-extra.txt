@@ -1,0 +1,47 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_cli_read_only_existing_path _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-576/test_cli_read_only_existing_pa0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7fc0a92b4d70>
+
+    def test_cli_read_only_existing_path(tmp_path,capsys):
+        from alie.agent_cli import main
+        import json
+        path=tmp_path/'db';store=AgentStore(path);store.create('w','a',config())
+        cmd=tmp_path/'cmd.json';cmd.write_text(json.dumps({'action':'get','workflow':'w','agent':'a'}))
+        with closing(sqlite3.connect(path,timeout=.05)) as writer:
+            writer.execute('BEGIN IMMEDIATE')
+>           assert main(['--db',str(path),'--command',str(cmd)])==0
+E           AssertionError: assert 1 == 0
+E            +  where 1 = <function main at 0x7fc0a786c860>(['--db', '/tmp/pytest-of-root/pytest-576/test_cli_read_only_existing_pa0/db', '--command', '/tmp/pytest-of-root/pytest-576/test_cli_read_only_existing_pa0/cmd.json'])
+
+../../finalwork/tests/test_v033_efficiency.py:211: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"error": "OperationalError", "action": "inspect checkpoint before retry"}
+____________ test_identical_vector_publication_skips_sqlite_writes _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-576/test_identical_vector_publicat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc0adc3d6e0>
+
+    def test_identical_vector_publication_skips_sqlite_writes(tmp_path,monkeypatch):
+        from contextlib import contextmanager
+        store=KnowledgeStore(tmp_path/'db','w');r=store.ingest('document','a','A','hello world\n'*600,'text');ids=store.active_chunks(r['source_id'])
+        items={i:[1.,0.] for i,_ in ids};model='a'*64;changes=[]
+        original=store.connect
+        @contextmanager
+        def tracked(*args,**kw):
+            with original(*args,**kw) as db:
+                before=db.total_changes;yield db;changes.append(db.total_changes-before)
+        monkeypatch.setattr(store,'connect',tracked)
+        store.add_vectors(r['source_id'],model,2,items);assert changes[-1]==len(ids)
+>       store.add_vectors(r['source_id'],model,2,items);assert changes[-1]==0
+                                                        ^^^^^^^^^^^^^^^^^^^^^
+E       assert 6 == 0
+
+../../finalwork/tests/test_v033_efficiency.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED ../../finalwork/tests/test_v033_efficiency.py::test_cli_read_only_existing_path - AssertionError: assert 1 == 0
+ +  where 1 = <function main at 0x7fc0a786c860>(['--db', '/tmp/pytest-of-root/pytest-576/test_cli_read_only_existing_pa0/db', '--command', '/tmp/pytest-of-root/pytest-576/test_cli_read_only_existing_pa0/cmd.json'])
+FAILED ../../finalwork/tests/test_v033_efficiency.py::test_identical_vector_publication_skips_sqlite_writes - assert 6 == 0
+2 failed, 16 deselected in 3.11s

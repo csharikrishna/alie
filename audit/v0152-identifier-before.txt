@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_absent_exact_identifier_abstains _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_absent_exact_identifier_a0')
+
+    def test_absent_exact_identifier_abstains(tmp_path):
+        s=AgentStore(tmp_path/'agent.db');s.create('w','a',config())
+        for i in range(3):state=turn(s,content=f'request_key_{i:03d} '+ 'x '*600,answer='result '+'y '*600)
+        compact(s,state)
+>       assert not recall(s,'w','a','absent_unique_000',6)['results']
+E       AssertionError: assert not [{'archive_revision': 9, 'category': 'episodic', 'id': '601357b3f07d3bbd57d6f077421a3b005c12d457160545cac6fa5edafabb66...x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ', 'role': 'user'}, ...}]
+
+tests/test_phase2_revalidation.py:114: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_phase2_revalidation.py::test_absent_exact_identifier_abstains - AssertionError: assert not [{'archive_revision': 9, 'category': 'episodic', 'id': '601357b3f07d3bbd57d6f077421a3b005c12d457160545cac6fa5edafabb66...x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ', 'role': 'user'}, ...}]
+1 failed, 11 deselected in 1.66s

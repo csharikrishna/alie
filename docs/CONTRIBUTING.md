@@ -1,0 +1,3 @@
+# Contribution workflow
+
+Read AGENTS.md and the latest acceptance report before changing interfaces. Preserve upstream ownership, review licensing and use the existing verified source bundles. Work in a separate branch. Run `python -m compileall -q alie tests`, `git diff --check`, `python -m alie.test_runner`; set `ALIE_TEST_VEC_EXTENSION` only to a trusted built extension. Reproduce defects, test failure paths, and distinguish physical qualification from fixtures. Do not add credentials, models, private databases or build caches. No established contributor community, CI assurance or first-party open-source license is asserted; the owner must select the distribution license before public release. Upstream notices remain in the supplied source bundles.

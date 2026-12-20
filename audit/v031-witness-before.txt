@@ -1,0 +1,196 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+______________________ test_gpu_summary_missing_not_zero _______________________
+
+    def test_gpu_summary_missing_not_zero():
+>       r=rp.summary([row(1,gpu=False),row(2),row(3,free=250)])['global_gpu_by_uuid'][0]['dedicated_used_bytes']
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v031_phase1.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'global_gpus': None, 'monotonic_s': 1, 'processes': [{'cpu_seconds': 1, 'created': 1.0, 'name': 'controller', 'pid':...ocesses': [{'cpu_seconds': 3, 'created': 1.0, 'name': 'controller', 'pid': 123, ...}], 'tree_rss_sum_bytes': 100, ...}]
+
+    def summary(rows):
+        fields=('tree_pss_bytes','tree_uss_bytes','tree_private_bytes','tree_rss_sum_bytes','system_ram_available_bytes','system_commit_available_bytes','swap_used_bytes','sample_duration_s')
+        out={}
+        for key in fields:
+>           values=[r[key] for r in rows if r[key] is not None]
+                                            ^^^^^^
+E           KeyError: 'tree_pss_bytes'
+
+alie/resource_profile.py:70: KeyError
+______________________ test_per_identity_process_summary _______________________
+
+    def test_per_identity_process_summary():
+>       r=rp.summary([row(1),row(2,child=True),row(3)])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v031_phase1.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'global_gpus': [{'name': 'test', 'temperature_c': 40, 'uuid': 'GPU-X', 'vram_free': 300, ...}], 'monotonic_s': 1, 'p...ocesses': [{'cpu_seconds': 3, 'created': 1.0, 'name': 'controller', 'pid': 123, ...}], 'tree_rss_sum_bytes': 100, ...}]
+
+    def summary(rows):
+        fields=('tree_pss_bytes','tree_uss_bytes','tree_private_bytes','tree_rss_sum_bytes','system_ram_available_bytes','system_commit_available_bytes','swap_used_bytes','sample_duration_s')
+        out={}
+        for key in fields:
+>           values=[r[key] for r in rows if r[key] is not None]
+                                            ^^^^^^
+E           KeyError: 'tree_pss_bytes'
+
+alie/resource_profile.py:70: KeyError
+____________________________ test_cpu_io_intervals _____________________________
+
+    def test_cpu_io_intervals():
+>       r=rp.summary([row(1),row(2),row(3,missing=True),row(4)])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v031_phase1.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'global_gpus': [{'name': 'test', 'temperature_c': 40, 'uuid': 'GPU-X', 'vram_free': 300, ...}], 'monotonic_s': 1, 'p...ocesses': [{'cpu_seconds': 4, 'created': 1.0, 'name': 'controller', 'pid': 123, ...}], 'tree_rss_sum_bytes': 100, ...}]
+
+    def summary(rows):
+        fields=('tree_pss_bytes','tree_uss_bytes','tree_private_bytes','tree_rss_sum_bytes','system_ram_available_bytes','system_commit_available_bytes','swap_used_bytes','sample_duration_s')
+        out={}
+        for key in fields:
+>           values=[r[key] for r in rows if r[key] is not None]
+                                            ^^^^^^
+E           KeyError: 'tree_pss_bytes'
+
+alie/resource_profile.py:70: KeyError
+__________________________ test_invalid_chronology[1] __________________________
+
+t = 1
+
+    @pytest.mark.parametrize('t',[1,0,float('nan')])
+    def test_invalid_chronology(t):
+>       with pytest.raises(ContractError):rp.summary([row(1),dict(row(2),monotonic_s=t)])
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v031_phase1.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'global_gpus': [{'name': 'test', 'temperature_c': 40, 'uuid': 'GPU-X', 'vram_free': 300, ...}], 'monotonic_s': 1, 'p...ocesses': [{'cpu_seconds': 2, 'created': 1.0, 'name': 'controller', 'pid': 123, ...}], 'tree_rss_sum_bytes': 100, ...}]
+
+    def summary(rows):
+        fields=('tree_pss_bytes','tree_uss_bytes','tree_private_bytes','tree_rss_sum_bytes','system_ram_available_bytes','system_commit_available_bytes','swap_used_bytes','sample_duration_s')
+        out={}
+        for key in fields:
+>           values=[r[key] for r in rows if r[key] is not None]
+                                            ^^^^^^
+E           KeyError: 'tree_pss_bytes'
+
+alie/resource_profile.py:70: KeyError
+__________________________ test_invalid_chronology[0] __________________________
+
+t = 0
+
+    @pytest.mark.parametrize('t',[1,0,float('nan')])
+    def test_invalid_chronology(t):
+>       with pytest.raises(ContractError):rp.summary([row(1),dict(row(2),monotonic_s=t)])
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v031_phase1.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'global_gpus': [{'name': 'test', 'temperature_c': 40, 'uuid': 'GPU-X', 'vram_free': 300, ...}], 'monotonic_s': 1, 'p...ocesses': [{'cpu_seconds': 2, 'created': 1.0, 'name': 'controller', 'pid': 123, ...}], 'tree_rss_sum_bytes': 100, ...}]
+
+    def summary(rows):
+        fields=('tree_pss_bytes','tree_uss_bytes','tree_private_bytes','tree_rss_sum_bytes','system_ram_available_bytes','system_commit_available_bytes','swap_used_bytes','sample_duration_s')
+        out={}
+        for key in fields:
+>           values=[r[key] for r in rows if r[key] is not None]
+                                            ^^^^^^
+E           KeyError: 'tree_pss_bytes'
+
+alie/resource_profile.py:70: KeyError
+_________________________ test_invalid_chronology[nan] _________________________
+
+t = nan
+
+    @pytest.mark.parametrize('t',[1,0,float('nan')])
+    def test_invalid_chronology(t):
+>       with pytest.raises(ContractError):rp.summary([row(1),dict(row(2),monotonic_s=t)])
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v031_phase1.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'global_gpus': [{'name': 'test', 'temperature_c': 40, 'uuid': 'GPU-X', 'vram_free': 300, ...}], 'monotonic_s': 1, 'p...ocesses': [{'cpu_seconds': 2, 'created': 1.0, 'name': 'controller', 'pid': 123, ...}], 'tree_rss_sum_bytes': 100, ...}]
+
+    def summary(rows):
+        fields=('tree_pss_bytes','tree_uss_bytes','tree_private_bytes','tree_rss_sum_bytes','system_ram_available_bytes','system_commit_available_bytes','swap_used_bytes','sample_duration_s')
+        out={}
+        for key in fields:
+>           values=[r[key] for r in rows if r[key] is not None]
+                                            ^^^^^^
+E           KeyError: 'tree_pss_bytes'
+
+alie/resource_profile.py:70: KeyError
+___________________________ test_partial_collection ____________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f34bcd428b0>
+
+    def test_partial_collection(monkeypatch):
+        def sample(*a,**k):
+            if a[1] is not None:raise ContractError('exited')
+            return dict(row(1),created=1.,sample_duration_s=0.)
+        monkeypatch.setattr(rp,'sample_tree',sample);monkeypatch.setattr(rp.time,'sleep',lambda _:None)
+>       r=rp.collect(123,count=3,allow_partial=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: collect() got an unexpected keyword argument 'allow_partial'
+
+tests/test_v031_phase1.py:51: TypeError
+___________________________ test_disk_category_order ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-348/test_disk_category_order0')
+
+    def test_disk_category_order(tmp_path):
+        for name in ['backup/db.sqlite','artifacts/.model-downloads/model.gguf','artifacts/model.gguf']:
+            p=tmp_path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'123')
+        r=rp.disk_inventory(tmp_path)
+>       assert set(r['categories'])=={'backups','partial_downloads','model_weights'} and r['total_logical_bytes']==9
+E       AssertionError: assert ({'database_an...odel_weights'} == {'backups', '...al_downloads'}
+E         
+E         Extra items in the left set:
+E         'database_and_sidecars'
+E         Extra items in the right set:
+E         'partial_downloads'
+E         'backups'
+E         
+E         Full diff:
+E           {
+E         -     'backups',
+E         +     'database_and_sidecars',
+E               'model_weights',
+E         -     'partial_downloads',
+E           })
+
+tests/test_v031_phase1.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v031_phase1.py::test_gpu_summary_missing_not_zero - KeyError: 'tree_pss_bytes'
+FAILED tests/test_v031_phase1.py::test_per_identity_process_summary - KeyError: 'tree_pss_bytes'
+FAILED tests/test_v031_phase1.py::test_cpu_io_intervals - KeyError: 'tree_pss_bytes'
+FAILED tests/test_v031_phase1.py::test_invalid_chronology[1] - KeyError: 'tree_pss_bytes'
+FAILED tests/test_v031_phase1.py::test_invalid_chronology[0] - KeyError: 'tree_pss_bytes'
+FAILED tests/test_v031_phase1.py::test_invalid_chronology[nan] - KeyError: 'tree_pss_bytes'
+FAILED tests/test_v031_phase1.py::test_partial_collection - TypeError: collect() got an unexpected keyword argument 'allow_partial'
+FAILED tests/test_v031_phase1.py::test_disk_category_order - AssertionError: assert ({'database_an...odel_weights'} == {'backups', '...al_downloads'}
+  
+  Extra items in the left set:
+  'database_and_sidecars'
+  Extra items in the right set:
+  'partial_downloads'
+  'backups'
+  
+  Full diff:
+    {
+  -     'backups',
+  +     'database_and_sidecars',
+        'model_weights',
+  -     'partial_downloads',
+    })
+8 failed, 10 deselected in 0.19s
+exit=1

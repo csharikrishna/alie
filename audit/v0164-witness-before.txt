@@ -1,0 +1,358 @@
+FFFFFFFFFFFFFFFFFFFFFFFF                                                 [100%]
+=================================== FAILURES ===================================
+_______________ test_resume_after_native_publish_before_receipt ________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_resume_after_native_publi0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b386c40>
+
+    def test_resume_after_native_publish_before_receipt(setup_fixture,monkeypatch):
+        f=setup_fixture;original=install.report_write
+        def fail(path,data):
+            if 'runtime_checkpoint' in data.get('stages',{}):raise OSError('simulated process death before receipt publication')
+            original(path,data)
+        monkeypatch.setattr(install,'report_write',fail)
+        with pytest.raises(OSError):install.install(f.repo,f.work)
+        assert (f.work/'artifacts/runtime/llama-server.exe').is_file()
+>       r=read_json(f.work/'install.json');assert 'runtime_intent' in r['stages'] and 'runtime_checkpoint' not in r['stages']
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('runtime_intent' in {'host': {'gpu_uuid': 'GPU-test', 'host_hash': '3c884e08927e5c1ea3f6996053b4efe169baa18a5c9bba16745bedeed8e95fbd', 'sn...cpus': 4, 'os': 'Windows', ...}}, 'source': {'snapshots': ['llama.cpp-pinned', 'llama-swap-pinned'], 'verified': True}})
+
+tests/test_v0164_phase23.py:25: AssertionError
+______________________ test_resume_before_native_publish _______________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_resume_before_native_publ0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b3868b0>
+
+    def test_resume_before_native_publish(setup_fixture,monkeypatch):
+        f=setup_fixture;original=install.stage_binaries
+        def fail(*args,**kwargs):raise OSError('injected publication failure')
+        monkeypatch.setattr(install,'stage_binaries',fail)
+        with pytest.raises(OSError):install.install(f.repo,f.work)
+>       assert 'runtime_intent' in read_json(f.work/'install.json')['stages']
+E       AssertionError: assert 'runtime_intent' in {'host': {'gpu_uuid': 'GPU-test', 'host_hash': '3c884e08927e5c1ea3f6996053b4efe169baa18a5c9bba16745bedeed8e95fbd', 'sn...cpus': 4, 'os': 'Windows', ...}}, 'source': {'snapshots': ['llama.cpp-pinned', 'llama-swap-pinned'], 'verified': True}}
+
+tests/test_v0164_phase23.py:36: AssertionError
+_________________ test_untracked_native_runtime_is_not_adopted _________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_untracked_native_runtime_0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+
+    def test_untracked_native_runtime_is_not_adopted(setup_fixture):
+        f=setup_fixture
+        (f.work/'install.json').write_bytes(canonical({'schema':1,'status':'blocked','stages':{},'production_approved':False,'runtime_start_authorized':False}))
+        p=f.work/'artifacts/runtime';p.mkdir();(p/'llama-server.exe').write_bytes((f.repo/'llama-server.exe').read_bytes())
+>       with pytest.raises(ContractError,match='publication intent'):install.install(f.repo,f.work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0164_phase23.py:46: Failed
+____________________ test_planner_reuses_installed_binaries ____________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_planner_reuses_installed_0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b3ffac0>
+
+    def test_planner_reuses_installed_binaries(setup_fixture,monkeypatch):
+        from alie import install_plan
+        f=setup_fixture;install.install(f.repo,f.work)
+        monkeypatch.setattr(install_plan,'model_record',lambda _:f.record)
+>       monkeypatch.setattr(install_plan,'target_gpu',lambda _:(f.host,'GPU-test'))
+E       AttributeError: <module 'alie.install_plan' from '/tmp/alie4/alie-v0.16.0-dev3/alie/install_plan.py'> has no attribute 'target_gpu'
+
+tests/test_v0164_phase23.py:54: AttributeError
+_________ test_migration_copy_preserves_source_and_is_readable[agent] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_migration_copy_preserves_0')
+domain = 'agent'
+
+    @pytest.mark.parametrize('domain',['agent','knowledge'])
+    def test_migration_copy_preserves_source_and_is_readable(tmp_path,domain):
+>       from alie.migrations import migrate_copy
+E       ModuleNotFoundError: No module named 'alie.migrations'
+
+tests/test_v0164_phase23.py:65: ModuleNotFoundError
+_______ test_migration_copy_preserves_source_and_is_readable[knowledge] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_migration_copy_preserves_1')
+domain = 'knowledge'
+
+    @pytest.mark.parametrize('domain',['agent','knowledge'])
+    def test_migration_copy_preserves_source_and_is_readable(tmp_path,domain):
+>       from alie.migrations import migrate_copy
+E       ModuleNotFoundError: No module named 'alie.migrations'
+
+tests/test_v0164_phase23.py:65: ModuleNotFoundError
+___________________ test_migration_failure_does_not_publish ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_migration_failure_does_no0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b4547c0>
+
+    def test_migration_failure_does_not_publish(tmp_path,monkeypatch):
+>       from alie import migrations
+E       ImportError: cannot import name 'migrations' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py)
+
+tests/test_v0164_phase23.py:80: ImportError
+_____________________ test_future_version_rejected[agent] ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_future_version_rejected_a0')
+kind = 'agent'
+
+    @pytest.mark.parametrize('kind',['agent','knowledge','ledger'])
+    def test_future_version_rejected(tmp_path,kind):
+        path=tmp_path/'db'
+        ctor={'agent':AgentStore,'knowledge':lambda p:KnowledgeStore(p,'w'),'ledger':Ledger}[kind]
+        ctor(path)
+        with closing(sqlite3.connect(path)) as db:db.execute('PRAGMA user_version=99');db.commit()
+>       with pytest.raises(ContractError,match='schema version'):ctor(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0164_phase23.py:93: Failed
+___________________ test_future_version_rejected[knowledge] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_future_version_rejected_k0')
+kind = 'knowledge'
+
+    @pytest.mark.parametrize('kind',['agent','knowledge','ledger'])
+    def test_future_version_rejected(tmp_path,kind):
+        path=tmp_path/'db'
+        ctor={'agent':AgentStore,'knowledge':lambda p:KnowledgeStore(p,'w'),'ledger':Ledger}[kind]
+        ctor(path)
+        with closing(sqlite3.connect(path)) as db:db.execute('PRAGMA user_version=99');db.commit()
+>       with pytest.raises(ContractError,match='schema version'):ctor(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0164_phase23.py:93: Failed
+_____________________ test_future_version_rejected[ledger] _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_future_version_rejected_l0')
+kind = 'ledger'
+
+    @pytest.mark.parametrize('kind',['agent','knowledge','ledger'])
+    def test_future_version_rejected(tmp_path,kind):
+        path=tmp_path/'db'
+        ctor={'agent':AgentStore,'knowledge':lambda p:KnowledgeStore(p,'w'),'ledger':Ledger}[kind]
+        ctor(path)
+        with closing(sqlite3.connect(path)) as db:db.execute('PRAGMA user_version=99');db.commit()
+>       with pytest.raises(ContractError,match='schema version'):ctor(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0164_phase23.py:93: Failed
+________________ test_disappeared_database_not_recreated[agent] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_0')
+kind = 'agent'
+
+    @pytest.mark.parametrize('kind',['agent','knowledge','ledger'])
+    def test_disappeared_database_not_recreated(tmp_path,kind):
+        path=tmp_path/'db'
+        ctor={'agent':AgentStore,'knowledge':lambda p:KnowledgeStore(p,'w'),'ledger':Ledger}[kind]
+        store=ctor(path);path.unlink()
+        with pytest.raises((ContractError,sqlite3.Error)):
+            with (store.connect() if kind=='knowledge' else store.tx() if kind=='agent' else store.read()):pass
+>       assert not path.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_0/db').exists
+
+tests/test_v0164_phase23.py:103: AssertionError
+______________ test_disappeared_database_not_recreated[knowledge] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_1')
+kind = 'knowledge'
+
+    @pytest.mark.parametrize('kind',['agent','knowledge','ledger'])
+    def test_disappeared_database_not_recreated(tmp_path,kind):
+        path=tmp_path/'db'
+        ctor={'agent':AgentStore,'knowledge':lambda p:KnowledgeStore(p,'w'),'ledger':Ledger}[kind]
+        store=ctor(path);path.unlink()
+        with pytest.raises((ContractError,sqlite3.Error)):
+            with (store.connect() if kind=='knowledge' else store.tx() if kind=='agent' else store.read()):pass
+>       assert not path.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_1/db').exists
+
+tests/test_v0164_phase23.py:103: AssertionError
+_______________ test_disappeared_database_not_recreated[ledger] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_2')
+kind = 'ledger'
+
+    @pytest.mark.parametrize('kind',['agent','knowledge','ledger'])
+    def test_disappeared_database_not_recreated(tmp_path,kind):
+        path=tmp_path/'db'
+        ctor={'agent':AgentStore,'knowledge':lambda p:KnowledgeStore(p,'w'),'ledger':Ledger}[kind]
+        store=ctor(path);path.unlink()
+        with pytest.raises((ContractError,sqlite3.Error)):
+            with (store.connect() if kind=='knowledge' else store.tx() if kind=='agent' else store.read()):pass
+>       assert not path.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_2/db').exists
+
+tests/test_v0164_phase23.py:103: AssertionError
+_________________________ test_migrated_index_required _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_migrated_index_required0')
+
+    def test_migrated_index_required(tmp_path):
+>       from alie.migrations import migrate_copy
+E       ModuleNotFoundError: No module named 'alie.migrations'
+
+tests/test_v0164_phase23.py:107: ModuleNotFoundError
+___________________ test_backup_rejects_case_alias_inventory ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_backup_rejects_case_alias0')
+
+    def test_backup_rejects_case_alias_inventory(tmp_path):
+        from alie.backup_set import create_set,verify_set
+        src=tmp_path/'src';AgentStore(src);root=tmp_path/'bundle'
+        r=create_set(root,[{'name':'agent','domain':'agent','source':str(src)}],offline_reviewed=True)
+        alias=root/'AGENT.sqlite'
+        if alias.exists():pytest.skip('case insensitive filesystem')
+        alias.write_bytes(b'unlisted')
+>       with pytest.raises(ContractError,match='unexpected'):verify_set(root,r['manifest_sha256'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0164_phase23.py:121: Failed
+___________________ test_lifecycle_reconcile_dead_controller ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_lifecycle_reconcile_dead_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b6d7e50>
+
+    def test_lifecycle_reconcile_dead_controller(tmp_path,monkeypatch):
+        r=lifecycle.ForegroundRun(tmp_path);r.record['created']-=100;r.publish('failed')
+        monkeypatch.setattr(lifecycle.psutil,'net_connections',lambda **_:[])
+>       with pytest.raises(ContractError):lifecycle.reconcile(tmp_path,r.record['run_id'])
+                                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'alie.lifecycle' has no attribute 'reconcile'
+
+tests/test_v0164_phase23.py:127: AttributeError
+___________ test_lifecycle_reconcile_blocks_live_process_or_listener ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_lifecycle_reconcile_block0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b574250>
+
+    def test_lifecycle_reconcile_blocks_live_process_or_listener(tmp_path,monkeypatch):
+        r=lifecycle.ForegroundRun(tmp_path);r.publish('failed')
+>       with pytest.raises(ContractError,match='still present'):lifecycle.reconcile(tmp_path,r.record['run_id'],containment_reviewed=True)
+                                                                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'alie.lifecycle' has no attribute 'reconcile'
+
+tests/test_v0164_phase23.py:136: AttributeError
+______________________ test_hardlinked_lifecycle_rejected ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_hardlinked_lifecycle_reje0')
+
+    def test_hardlinked_lifecycle_rejected(tmp_path):
+        r=lifecycle.ForegroundRun(tmp_path)
+        try:os.link(r.path,tmp_path/'alias')
+        except OSError:pytest.skip('hard links unavailable')
+>       with pytest.raises(ContractError,match='lifecycle file'):lifecycle.status(tmp_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0164_phase23.py:149: Failed
+_________________ test_native_bundle_reuse_without_build_tools _________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_native_bundle_reuse_witho0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b5345f0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_native_bundle_reuse_witho0')
+
+    def test_native_bundle_reuse_without_build_tools(setup_fixture,monkeypatch,tmp_path):
+>       from alie import native_bundle
+E       ImportError: cannot import name 'native_bundle' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py). Did you mean: 'native_build'?
+
+tests/test_v0164_phase23.py:153: ImportError
+____________ test_native_bundle_rejects_changed_identity_and_bytes _____________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_native_bundle_rejects_cha0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b534aa0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_native_bundle_rejects_cha0')
+
+    def test_native_bundle_rejects_changed_identity_and_bytes(setup_fixture,monkeypatch,tmp_path):
+>       from alie import native_bundle
+E       ImportError: cannot import name 'native_bundle' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py). Did you mean: 'native_build'?
+
+tests/test_v0164_phase23.py:167: ImportError
+__________________ test_installation_recovery_detached_bundle __________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_installation_recovery_det0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_installation_recovery_det0')
+
+    def test_installation_recovery_detached_bundle(setup_fixture,tmp_path):
+>       from alie.installation_backup import backup_installation,verify_installation,restore_installation
+E       ModuleNotFoundError: No module named 'alie.installation_backup'
+
+tests/test_v0164_phase23.py:180: ModuleNotFoundError
+______________ test_installation_backup_refuses_active_controller ______________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_installation_backup_refus0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_installation_backup_refus0')
+
+    def test_installation_backup_refuses_active_controller(setup_fixture,tmp_path):
+>       from alie.installation_backup import backup_installation
+E       ModuleNotFoundError: No module named 'alie.installation_backup'
+
+tests/test_v0164_phase23.py:195: ModuleNotFoundError
+___________________ test_release_rejects_hardlinked_artifact ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_release_rejects_hardlinke0')
+
+    def test_release_rejects_hardlinked_artifact(tmp_path):
+        from alie.m5_release import inventory,verify
+        from alie.common import digest
+        from test_m5 import make_source
+        root=tmp_path/'source';make_source(root,1);m=inventory(root)
+        try:os.link(root/'README.md',tmp_path/'alias')
+        except OSError:pytest.skip('hard links unavailable')
+>       with pytest.raises(ContractError):verify(root,m,digest(m))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0164_phase23.py:209: Failed
+__________________ test_native_bundle_setup_plan_no_compilers __________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-108/test_native_bundle_setup_plan_0/repo'), work=PosixPath('/tmp/... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-108/test_native_bundle_setup_plan_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f869b5607a0>
+
+    def test_native_bundle_setup_plan_no_compilers(setup_fixture,tmp_path,monkeypatch):
+>       from alie import native_bundle,install_plan
+E       ImportError: cannot import name 'native_bundle' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py). Did you mean: 'native_build'?
+
+tests/test_v0164_phase23.py:213: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_v0164_phase23.py::test_resume_after_native_publish_before_receipt - AssertionError: assert ('runtime_intent' in {'host': {'gpu_uuid': 'GPU-test', 'host_hash': '3c884e08927e5c1ea3f6996053b4efe169baa18a5c9bba16745bedeed8e95fbd', 'sn...cpus': 4, 'os': 'Windows', ...}}, 'source': {'snapshots': ['llama.cpp-pinned', 'llama-swap-pinned'], 'verified': True}})
+FAILED tests/test_v0164_phase23.py::test_resume_before_native_publish - AssertionError: assert 'runtime_intent' in {'host': {'gpu_uuid': 'GPU-test', 'host_hash': '3c884e08927e5c1ea3f6996053b4efe169baa18a5c9bba16745bedeed8e95fbd', 'sn...cpus': 4, 'os': 'Windows', ...}}, 'source': {'snapshots': ['llama.cpp-pinned', 'llama-swap-pinned'], 'verified': True}}
+FAILED tests/test_v0164_phase23.py::test_untracked_native_runtime_is_not_adopted - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0164_phase23.py::test_planner_reuses_installed_binaries - AttributeError: <module 'alie.install_plan' from '/tmp/alie4/alie-v0.16.0-dev3/alie/install_plan.py'> has no attribute 'target_gpu'
+FAILED tests/test_v0164_phase23.py::test_migration_copy_preserves_source_and_is_readable[agent] - ModuleNotFoundError: No module named 'alie.migrations'
+FAILED tests/test_v0164_phase23.py::test_migration_copy_preserves_source_and_is_readable[knowledge] - ModuleNotFoundError: No module named 'alie.migrations'
+FAILED tests/test_v0164_phase23.py::test_migration_failure_does_not_publish - ImportError: cannot import name 'migrations' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py)
+FAILED tests/test_v0164_phase23.py::test_future_version_rejected[agent] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0164_phase23.py::test_future_version_rejected[knowledge] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0164_phase23.py::test_future_version_rejected[ledger] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0164_phase23.py::test_disappeared_database_not_recreated[agent] - AssertionError: assert not True
+ +  where True = exists()
+ +    where exists = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_0/db').exists
+FAILED tests/test_v0164_phase23.py::test_disappeared_database_not_recreated[knowledge] - AssertionError: assert not True
+ +  where True = exists()
+ +    where exists = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_1/db').exists
+FAILED tests/test_v0164_phase23.py::test_disappeared_database_not_recreated[ledger] - AssertionError: assert not True
+ +  where True = exists()
+ +    where exists = PosixPath('/tmp/pytest-of-root/pytest-108/test_disappeared_database_not_2/db').exists
+FAILED tests/test_v0164_phase23.py::test_migrated_index_required - ModuleNotFoundError: No module named 'alie.migrations'
+FAILED tests/test_v0164_phase23.py::test_backup_rejects_case_alias_inventory - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0164_phase23.py::test_lifecycle_reconcile_dead_controller - AttributeError: module 'alie.lifecycle' has no attribute 'reconcile'
+FAILED tests/test_v0164_phase23.py::test_lifecycle_reconcile_blocks_live_process_or_listener - AttributeError: module 'alie.lifecycle' has no attribute 'reconcile'
+FAILED tests/test_v0164_phase23.py::test_hardlinked_lifecycle_rejected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0164_phase23.py::test_native_bundle_reuse_without_build_tools - ImportError: cannot import name 'native_bundle' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py). Did you mean: 'native_build'?
+FAILED tests/test_v0164_phase23.py::test_native_bundle_rejects_changed_identity_and_bytes - ImportError: cannot import name 'native_bundle' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py). Did you mean: 'native_build'?
+FAILED tests/test_v0164_phase23.py::test_installation_recovery_detached_bundle - ModuleNotFoundError: No module named 'alie.installation_backup'
+FAILED tests/test_v0164_phase23.py::test_installation_backup_refuses_active_controller - ModuleNotFoundError: No module named 'alie.installation_backup'
+FAILED tests/test_v0164_phase23.py::test_release_rejects_hardlinked_artifact - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0164_phase23.py::test_native_bundle_setup_plan_no_compilers - ImportError: cannot import name 'native_bundle' from 'alie' (/tmp/alie4/alie-v0.16.0-dev3/alie/__init__.py). Did you mean: 'native_build'?
+24 failed in 2.19s

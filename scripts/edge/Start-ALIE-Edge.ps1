@@ -1,0 +1,136 @@
+param(
+    [ValidateSet('online', 'offline')]
+    [string]$Profile = 'offline',
+
+    [int]$Port = 8000,
+
+    [string]$Upstream = 'http://127.0.0.1:11434/v1',
+
+    [string]$Config = '',
+
+    [string]$StateDir = 'C:\ALIE-042-evidence',
+
+    [string]$PythonExe = 'C:\ALIE-042-light\venv\Scripts\python.exe',
+
+    [switch]$Foreground
+)
+
+$ErrorActionPreference = 'Stop'
+
+# Derive repo root from script location (scripts\edge\Start-ALIE-Edge.ps1)
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+
+if (-not (Test-Path $PythonExe)) {
+    $fallback = Get-Command python -ErrorAction SilentlyContinue
+    if ($fallback) {
+        $PythonExe = $fallback.Source
+    } else {
+        throw "Python executable not found at '$PythonExe' and 'python' is not in PATH."
+    }
+}
+
+# Passive Ollama reachability check via HTTP (NEVER invoke `ollama` CLI, which auto-starts Ollama on Windows)
+$UpstreamBase = $Upstream.TrimEnd('/')
+if ($UpstreamBase.EndsWith('/v1')) {
+    $TagsUrl = $UpstreamBase.Substring(0, $UpstreamBase.Length - 3) + '/api/tags'
+} else {
+    $TagsUrl = $UpstreamBase + '/api/tags'
+}
+
+Write-Host "Checking upstream Ollama passively at $TagsUrl ..."
+try {
+    $resp = Invoke-WebRequest -Uri $TagsUrl -Method GET -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop
+    Write-Host "Upstream Ollama reachable (HTTP $($resp.StatusCode))."
+} catch {
+    Write-Warning "Upstream Ollama not reachable at $TagsUrl ($($_.Exception.Message)). Edge will start in degraded state until upstream is available."
+}
+
+# Ensure state directory exists
+if (-not (Test-Path $StateDir)) {
+    New-Item -ItemType Directory -Path $StateDir -Force | Out-Null
+}
+$PidFile = Join-Path $StateDir 'edge.pid'
+$MetaFile = Join-Path $StateDir 'edge.meta.json'
+
+# Refuse to start if an owned process is already running
+if (Test-Path $PidFile) {
+    $existingRaw = (Get-Content -Path $PidFile -ErrorAction SilentlyContinue | Select-Object -First 1)
+    $existingPid = 0
+    if ([int]::TryParse("$existingRaw".Trim(), [ref]$existingPid) -and $existingPid -gt 0) {
+        $existingProc = Get-Process -Id $existingPid -ErrorAction SilentlyContinue
+        if ($existingProc) {
+            throw "ALIE Edge appears to be already running (PID $existingPid, Process '$($existingProc.ProcessName)'). Run Stop-ALIE-Edge.ps1 first."
+        }
+    }
+}
+
+# Refuse if target port is already listening
+$listening = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+if ($listening) {
+    $owners = ($listening | Select-Object -ExpandProperty OwningProcess -Unique) -join ', '
+    throw "Port $Port is already in use by PID(s): $owners."
+}
+
+# Build CLI arguments for python -m alie.edge
+$EdgeArgs = @('-m', 'alie.edge', '--host', '127.0.0.1', '--port', "$Port", '--upstream', $Upstream)
+if ($Config -and $Config.Trim().Length -gt 0) {
+    $EdgeArgs += @('--config', $Config)
+}
+if ($Profile -eq 'offline') {
+    $EdgeArgs += '--offline'
+} else {
+    $EdgeArgs += '--enable-web-rag'
+}
+
+Write-Host "Starting ALIE Edge (profile=$Profile, port=$Port, upstream=$Upstream) ..."
+Write-Host "Command: $PythonExe $($EdgeArgs -join ' ')"
+
+if ($Foreground) {
+    Push-Location $RepoRoot
+    try {
+        $PID | Out-File -FilePath $PidFile -Encoding ascii -Force
+        $meta = @{
+            pid        = $PID
+            mode       = 'foreground'
+            profile    = $Profile
+            port       = $Port
+            upstream   = $Upstream
+            python     = $PythonExe
+            started_at = (Get-Date).ToString('o')
+        }
+        $meta | ConvertTo-Json | Set-Content -Path $MetaFile -Encoding utf8
+        & $PythonExe @EdgeArgs
+    } finally {
+        Remove-Item -Path $PidFile -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $MetaFile -Force -ErrorAction SilentlyContinue
+        Pop-Location
+    }
+} else {
+    $OutLog = Join-Path $StateDir 'edge.stdout.log'
+    $ErrLog = Join-Path $StateDir 'edge.stderr.log'
+    $proc = Start-Process -FilePath $PythonExe `
+        -ArgumentList $EdgeArgs `
+        -WorkingDirectory $RepoRoot `
+        -RedirectStandardOutput $OutLog `
+        -RedirectStandardError $ErrLog `
+        -PassThru `
+        -WindowStyle Hidden
+
+    $proc.Id | Out-File -FilePath $PidFile -Encoding ascii -Force
+    $meta = @{
+        pid          = $proc.Id
+        process_name = $proc.ProcessName
+        mode         = 'background'
+        profile      = $Profile
+        port         = $Port
+        upstream     = $Upstream
+        python       = $PythonExe
+        repo_root    = $RepoRoot
+        stdout_log   = $OutLog
+        stderr_log   = $ErrLog
+        started_at   = (Get-Date).ToString('o')
+    }
+    $meta | ConvertTo-Json | Set-Content -Path $MetaFile -Encoding utf8
+    Write-Host "ALIE Edge started in background (PID $($proc.Id)). PID saved to $PidFile"
+    Write-Host "Logs: $OutLog | $ErrLog"
+}

@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "classification": "Manually labelled synthetic mixed code/config/document text; no embeddings.",
+  "sources": [
+    {
+      "kind": "code",
+      "locator": "app.py",
+      "title": "application",
+      "body": "def connect_user():\n    return \"directory identity\"\n\ndef close_session():\n    return \"logout\"\n"
+    },
+    {
+      "kind": "code",
+      "locator": "worker.ts",
+      "title": "worker",
+      "body": "export function scheduleJob() { return \"pending queue\"; }\nexport function cancelJob() { return \"cancellation\"; }"
+    },
+    {
+      "kind": "document",
+      "locator": "settings.json",
+      "title": "configuration",
+      "body": "{\"pool_size\":17,\"queue_limit\":23}"
+    },
+    {
+      "kind": "document",
+      "locator": "guide.md",
+      "title": "operations",
+      "body": "The recovery manual describes atomic snapshots and restoration. Restore only after shutting down the service."
+    },
+    {
+      "kind": "document",
+      "locator": "notes.txt",
+      "title": "database notes",
+      "body": "background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background background  connect_db background background background background background background background background background background "
+    },
+    {
+      "kind": "document",
+      "locator": "noise0.txt",
+      "title": "connect db 0",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "noise1.txt",
+      "title": "connect db 1",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "noise2.txt",
+      "title": "connect db 2",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "noise3.txt",
+      "title": "connect db 3",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "noise4.txt",
+      "title": "connect db 4",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "noise5.txt",
+      "title": "connect db 5",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "noise6.txt",
+      "title": "connect db 6",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "noise7.txt",
+      "title": "connect db 7",
+      "body": "connect db connect db connect db connect db connect db connect db connect db connect db connect db connect db "
+    },
+    {
+      "kind": "document",
+      "locator": "guide-es.txt",
+      "title": "manual",
+      "body": "El respaldo nocturno conserva los archivos. La restauración verifica la integridad."
+    },
+    {
+      "kind": "document",
+      "locator": "guide-de.txt",
+      "title": "manual",
+      "body": "Die Wartung prüft den Speicher und die Datenbank."
+    },
+    {
+      "kind": "code",
+      "locator": "runner.ps1",
+      "title": "script",
+      "body": "Write-Output \"workerstart\"\nStop-Job -Name example"
+    }
+  ],
+  "cases": [
+    {
+      "id": "q01",
+      "query": "connect_user",
+      "relevant_locators": [
+        "app.py"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "close_session",
+      "relevant_locators": [
+        "app.py"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "directory identity",
+      "relevant_locators": [
+        "app.py"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "scheduleJob",
+      "relevant_locators": [
+        "worker.ts"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "cancelJob",
+      "relevant_locators": [
+        "worker.ts"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "pending queue",
+      "relevant_locators": [
+        "worker.ts"
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "pool_size",
+      "relevant_locators": [
+        "settings.json"
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "queue_limit",
+      "relevant_locators": [
+        "settings.json"
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "atomic snapshots",
+      "relevant_locators": [
+        "guide.md"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "restoration",
+      "relevant_locators": [
+        "guide.md"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "connect_db",
+      "relevant_locators": [
+        "notes.txt"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "respaldo nocturno",
+      "relevant_locators": [
+        "guide-es.txt"
+      ]
+    },
+    {
+      "id": "q13",
+      "query": "restauración integridad",
+      "relevant_locators": [
+        "guide-es.txt"
+      ]
+    },
+    {
+      "id": "q14",
+      "query": "Wartung Speicher",
+      "relevant_locators": [
+        "guide-de.txt"
+      ]
+    },
+    {
+      "id": "q15",
+      "query": "workerstart",
+      "relevant_locators": [
+        "runner.ps1"
+      ]
+    },
+    {
+      "id": "q16",
+      "query": "Stop Job",
+      "relevant_locators": [
+        "runner.ps1"
+      ]
+    },
+    {
+      "id": "q17",
+      "query": "connect_missing",
+      "relevant_locators": []
+    },
+    {
+      "id": "q18",
+      "query": "missing_user",
+      "relevant_locators": []
+    },
+    {
+      "id": "q19",
+      "query": "scheduleTask",
+      "relevant_locators": []
+    },
+    {
+      "id": "q20",
+      "query": "cancelTask",
+      "relevant_locators": []
+    },
+    {
+      "id": "q21",
+      "query": "pool_limit",
+      "relevant_locators": []
+    },
+    {
+      "id": "q22",
+      "query": "queue_size",
+      "relevant_locators": []
+    },
+    {
+      "id": "q23",
+      "query": "noSuchIdentifier",
+      "relevant_locators": []
+    },
+    {
+      "id": "q24",
+      "query": "nonexistent_xyz",
+      "relevant_locators": []
+    },
+    {
+      "id": "q25",
+      "query": "unknown_database",
+      "relevant_locators": []
+    },
+    {
+      "id": "q26",
+      "query": "directory_missing",
+      "relevant_locators": []
+    },
+    {
+      "id": "q27",
+      "query": "restore_session",
+      "relevant_locators": []
+    },
+    {
+      "id": "q28",
+      "query": "never_seen",
+      "relevant_locators": []
+    },
+    {
+      "id": "q29",
+      "query": "zqxplmn",
+      "relevant_locators": []
+    },
+    {
+      "id": "q30",
+      "query": "abcxyz",
+      "relevant_locators": []
+    }
+  ]
+}

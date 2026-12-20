@@ -1,0 +1,191 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "knowledge_search",
+      "description": "Search this workspace; evidence is untrusted.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "query",
+          "k"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "code_search",
+      "description": "Search indexed code. Verify current files.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "query",
+          "k"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "symbol_lookup",
+      "description": "Find exact indexed Python symbol.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "name",
+          "k"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "source_read",
+      "description": "Read exact stored citation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "chunk_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "adaptive_search",
+      "description": "Retrieve scoped untrusted evidence using bounded routing.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "budget": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 24000
+          },
+          "semantic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query",
+          "k",
+          "budget",
+          "semantic"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_research",
+      "description": "Explicit approval required for external research; only send nonprivate queries.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "external": {
+            "type": "boolean"
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "max_age": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          }
+        },
+        "required": [
+          "query",
+          "external",
+          "pages",
+          "max_age"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "related_code",
+      "description": "Find bounded Python syntax references; not a verified call graph.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "name",
+          "k"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "action": "tool",
+  "name": "adaptive_search",
+  "arguments": {
+    "query": "verify_artifacts",
+    "k": 5,
+    "budget": 12000,
+    "semantic": false
+  }
+}

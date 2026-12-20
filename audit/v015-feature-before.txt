@@ -1,0 +1,95 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_worker_only_complex_workflow_has_explicit_model_contract _________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-37/test_worker_only_complex_workf0')
+
+    def test_worker_only_complex_workflow_has_explicit_model_contract(tmp_path):
+        from alie.m4_workflow import workflow,next_action,render_agents
+        from test_m4 import row
+>       assert all(x['alias']=='local-worker' for x in workflow('complex-worker')['steps'])
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v015_increment.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kind = 'complex-worker'
+
+    def workflow(kind):
+>       if kind not in PHASES:raise ContractError('unknown workflow')
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: unknown workflow
+
+alie/m4_workflow.py:25: ContractError
+_____ test_retrieval_evaluation_separates_abstention_from_positive_ranking _____
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-37/test_retrieval_evaluation_sepa0')
+
+    def test_retrieval_evaluation_separates_abstention_from_positive_ranking(tmp_path):
+        from alie.knowledge_eval import evaluate
+        from alie.knowledge_cli import Tools
+        s=KnowledgeStore(tmp_path/'k','w')
+        s.ingest('code','a.py','a','def target(): return 1','test')
+        cases=[{'id':'positive','query':'target','relevant_locators':['a.py']},
+               {'id':'negative','query':'xylophone','relevant_locators':[]},
+               {'id':'false-positive','query':'target','relevant_locators':[]}]
+>       result=evaluate(Tools(s),cases,['knowledge_search'],1)['modes']['knowledge_search']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v015_increment.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tools = <alie.knowledge_cli.Tools object at 0x7f87c1214f20>
+cases = [{'id': 'positive', 'query': 'target', 'relevant_locators': ['a.py']}, {'id': 'negative', 'query': 'xylophone', 'relevant_locators': []}, {'id': 'false-positive', 'query': 'target', 'relevant_locators': []}]
+modes = ['knowledge_search'], k = 1
+
+    def evaluate(tools,cases,modes,k):
+        k=limit_int(k,1,12)
+        allowed={'knowledge_search','hybrid_search','reranked_search','adaptive_search'}
+        if not isinstance(modes,list) or not 1<=len(modes)<=4 or any(m not in allowed for m in modes) or len(set(modes))!=len(modes):raise ContractError('invalid evaluation modes')
+        if not isinstance(cases,list) or not 1<=len(cases)<=100:raise ContractError('evaluation case limit')
+        seen=set()
+        for c in cases:
+            exact(c,('id','query','relevant_locators'))
+            text(c['id'],128,'case id');text(c['query'],2048,'query')
+            if c['id'] in seen:raise ContractError('duplicate evaluation case')
+            seen.add(c['id']);labels=c['relevant_locators']
+>           if not isinstance(labels,list) or not 1<=len(labels)<=30:raise ContractError('nonempty relevance labels required')
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           alie.common.ContractError: nonempty relevance labels required
+
+alie/knowledge_eval.py:21: ContractError
+_________________ test_retrieval_evaluation_supports_200_cases _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-37/test_retrieval_evaluation_supp0')
+
+    def test_retrieval_evaluation_supports_200_cases(tmp_path):
+        from alie.knowledge_eval import evaluate
+        class Tools:
+            store=SimpleNamespace(workspace='w')
+            def call(self,name,args):return {'results':[]}
+        cases=[{'id':str(i),'query':'missing','relevant_locators':[]} for i in range(200)]
+>       result=evaluate(Tools(),cases,['knowledge_search'],1)['modes']['knowledge_search']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v015_increment.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tools = <test_v015_increment.test_retrieval_evaluation_supports_200_cases.<locals>.Tools object at 0x7f87c1216120>
+cases = [{'id': '0', 'query': 'missing', 'relevant_locators': []}, {'id': '1', 'query': 'missing', 'relevant_locators': []}, {...'id': '4', 'query': 'missing', 'relevant_locators': []}, {'id': '5', 'query': 'missing', 'relevant_locators': []}, ...]
+modes = ['knowledge_search'], k = 1
+
+    def evaluate(tools,cases,modes,k):
+        k=limit_int(k,1,12)
+        allowed={'knowledge_search','hybrid_search','reranked_search','adaptive_search'}
+        if not isinstance(modes,list) or not 1<=len(modes)<=4 or any(m not in allowed for m in modes) or len(set(modes))!=len(modes):raise ContractError('invalid evaluation modes')
+>       if not isinstance(cases,list) or not 1<=len(cases)<=100:raise ContractError('evaluation case limit')
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: evaluation case limit
+
+alie/knowledge_eval.py:14: ContractError
+=========================== short test summary info ============================
+FAILED tests/test_v015_increment.py::test_worker_only_complex_workflow_has_explicit_model_contract - alie.common.ContractError: unknown workflow
+FAILED tests/test_v015_increment.py::test_retrieval_evaluation_separates_abstention_from_positive_ranking - alie.common.ContractError: nonempty relevance labels required
+FAILED tests/test_v015_increment.py::test_retrieval_evaluation_supports_200_cases - alie.common.ContractError: evaluation case limit
+3 failed, 13 deselected in 8.67s

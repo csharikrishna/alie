@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "categories": {
+    "other": {
+      "files": 495,
+      "logical_bytes": 4634815,
+      "allocated_bytes": 5914624
+    },
+    "archives": {
+      "files": 2,
+      "logical_bytes": 52215930,
+      "allocated_bytes": 52219904
+    }
+  },
+  "entries": 512,
+  "skipped_alias_or_special_entries": 0,
+  "total_logical_bytes": 56850745,
+  "total_allocated_bytes": 58134528,
+  "allocated_bytes_source": "st_blocks_times_512_if_supported; not exclusive physical disk space",
+  "disk_free_bytes": 30214459392,
+  "classification": "logical_file_sizes_not_allocated_disk_blocks",
+  "hardlink_category_policy": "first_seen_only; directory order is not authoritative",
+  "filesystem_snapshot_atomic": false,
+  "runtime_start_authorized": false
+}

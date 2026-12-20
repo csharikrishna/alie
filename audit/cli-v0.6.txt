@@ -1,0 +1,10 @@
+usage: cli.py [-h]
+              {doctor,acquire,render-lab,preflight,probe,token-parity,assess,rank,register,calibration-plan,ledger-status,m3-catalog,m3-verify,m3-plan,m3-assess,m3-compare,m3-rank,m3-verify-bundle,m3-verify-profile,fetch-model,lab-host,lab-profile,serve-lab,lab-bench,serve-dual-lab,m4-export-agents,m4-next,m4-probe} ...
+
+ALIE M0-M3 qualification and policy tooling (not production server)
+
+positional arguments:
+  {doctor,acquire,render-lab,preflight,probe,token-parity,assess,rank,register,calibration-plan,ledger-status,m3-catalog,m3-verify,m3-plan,m3-assess,m3-compare,m3-rank,m3-verify-bundle,m3-verify-profile,fetch-model,lab-host,lab-profile,serve-lab,lab-bench,serve-dual-lab,m4-export-agents,m4-next,m4-probe}
+
+options:
+  -h, --help            show this help message and exit

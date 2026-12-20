@@ -1,0 +1,24 @@
+Restored native source: llama.cpp-pinned 4895 9a5ad5c6045f984ccd8a18b9ddd2444d6709d8e6c583b9899268c1759bd29a62
+Restored native source: llama-swap-pinned 1162 22b1b481334d8424e1193f0e2cbf447507aaf62f75018bb1da5f4237b8869912
+Repeated source verification: PASS
+Staged verified release: dbcc5d85a7a009c651b3b368a51d4aa5f02402edc52ed2766042655426cc27d4 files 344
+Staged verified release: f9cf49ce25b1a50088a04246d1aa2e72311e598099a5df932b00f31994c97203 files 351
+Real-release staging, selection, rollback, reselection: PASS (no runtime activation)
+{
+  "schema": 1,
+  "domain": "knowledge",
+  "bytes": 86016,
+  "sha256": "411fd46f254270784732e47fdd78a6f4c6f8f23427ac8339f7d4e09a838a3d2c",
+  "status": "verified_snapshot",
+  "notice": "Restore to a new path only; reconcile uncertain operations. No inference ledger restored."
+}
+{
+  "schema": 1,
+  "domain": "knowledge",
+  "bytes": 86016,
+  "sha256": "451b85c6a97789380b5c7fbdeef0f0d581c19cbd2948e65356f7ea9cf8d75ea6",
+  "status": "verified_snapshot",
+  "notice": "Restore to a new path only; reconcile uncertain operations. No inference ledger restored."
+}
+Actual backup / hash-bound restore / search: PASS
+Missing-install doctor: PASS, read-only

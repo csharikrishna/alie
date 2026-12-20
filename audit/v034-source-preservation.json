@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "baseline_archive_sha256": "278ddd8c13435b1fce842467d75a40e906627b143b0e7d40f525a4c36cf75a22",
+  "baseline_manifest_id": "9539fffb0f68220425b00b521ac37891956c19fb883b674298bea6a17f8a2f72",
+  "changed_original_files": [
+    {
+      "path": "pyproject.toml",
+      "before_sha256": "575297eb68654b3603a928b53ea8514eab23db34f315c6462991400d833da0c1",
+      "after_sha256": "3cb0518a1262fff36e7b3697429830dfc4ec847e8c3deb14d081801d34ac3b4f"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "b3a26ed55c76e5714bc78c461a26c765e16d89d2335c057efd877ad8aa9ae06b",
+      "after_sha256": "7813792bcc092efa1192233b29fb16e60d4a544623dc091f1850a7d326abc489"
+    },
+    {
+      "path": "alie/agent_cli.py",
+      "before_sha256": "d3571e76954f29163c78185789038d3dda9e7e16127df573621235e49490f9c0",
+      "after_sha256": "fb4d5433999da02b874256d291a5fc9a2720a32a8d3d9ddaa35cb536ad06aa17"
+    },
+    {
+      "path": "alie/agent_store.py",
+      "before_sha256": "4fc714317139987744af932e309c384d5953d9501ba10c3620fcfeb7486d29a5",
+      "after_sha256": "0ee74bc2fde72f3dfc6bdd2586dcfec355873eaaaa08c5899145fb1562490ed3"
+    },
+    {
+      "path": "alie/memory_recall.py",
+      "before_sha256": "813bd24a3d442d7a814e44fc586f7a76241d6b1816136f74eca3c4d834f0e3e2",
+      "after_sha256": "11eb77eefde6f16d4b5359ba08549a7c5f44ca364aa90f9b0f919d2de9b13463"
+    },
+    {
+      "path": "alie/knowledge_mcp.py",
+      "before_sha256": "20af95efe435419f6a74fe302aa861c1f34132ecadbe2177d7eb8ba43f92a303",
+      "after_sha256": "7220e1c53d26053a877e0d0f28756cb72c2106d0e53c5c4c4a9b8048621e7bf8"
+    },
+    {
+      "path": "alie/research_plan.py",
+      "before_sha256": "70be08cf04c000d609ef04608b3f62b79c6b26bd3d479b02adeef46d46797815",
+      "after_sha256": "e56217b063c5f59fd7756043d4938e23f56fcc18a2c60d25bc543d624faaf0b0"
+    },
+    {
+      "path": "alie/knowledge_adaptive.py",
+      "before_sha256": "47149fb5ee36b540424c33e96ff42fc7aae9cee27f02844539305ad849a9743b",
+      "after_sha256": "abc16331c7ea0b8759f9ae72cf1299d68af64c1991df9b43a7e44fc19fa5118a"
+    },
+    {
+      "path": "alie/compression_review.py",
+      "before_sha256": "21cb287efcef514041bf11069dfc6ed11f7e54358497b95a3f61c738c302445a",
+      "after_sha256": "0c0dd065d19c0f3a78919f062b43f11a74c2091d98d494aad0948496c00b59b6"
+    },
+    {
+      "path": "alie/__init__.py",
+      "before_sha256": "146d2bf6463f240fe9947a80a2c137b70049e999ddd96309cf53da61ed78139e",
+      "after_sha256": "058eed62c9d8f770bc61d53360f0f6518aec543425d5150bd6331281677af941"
+    },
+    {
+      "path": "alie/knowledge_cli.py",
+      "before_sha256": "ae64e69589d44b82c075c10c09f5815e529acc4c81b620af2cf750eae81c85c2",
+      "after_sha256": "0b378302c77a36ed23f559f9e3e8149d00d313a5d94a6079ddfc888002ccf3d5"
+    },
+    {
+      "path": "alie/knowledge_store.py",
+      "before_sha256": "7c7d586db56ced77d6fb58b422360de4709283fdf334e1fe355dd617e5dba0ba",
+      "after_sha256": "27292fa640d423f2b4088a0b4c79c22ae35d1e7c7084d3eec233e2fc3a4301b3"
+    },
+    {
+      "path": "alie/knowledge_eval.py",
+      "before_sha256": "4c9c13828719f74eece43ead11e407bc39197c528e50a716bb8d564d48387d33",
+      "after_sha256": "f790214df9759f2a0f16e20aa398a07857a27977cf664bdbb29f9f9e2f0e76fe"
+    },
+    {
+      "path": "alie/agent_client.py",
+      "before_sha256": "a47f5fd2f5eee5fd7c0472e491bb24a0c1fd1b902189da5fb54d0b34afdf9353",
+      "after_sha256": "7451a26d6b7838336bf366bcc7e471ba6a5f56f18aa0afaa35edf9141c65957c"
+    }
+  ],
+  "new_source_files": [
+    "alie/phase4_bench.py",
+    "docs/V034_PHASE4_INTELLIGENCE.md",
+    "tests/test_v034_intelligence.py"
+  ],
+  "unchanged_original_tests": [
+    "tests/benchmark_phase1_gateway.py",
+    "tests/benchmark_phase2.py",
+    "tests/test_agent_memory.py",
+    "tests/test_core.py",
+    "tests/test_final_integration.py",
+    "tests/test_install.py",
+    "tests/test_knowledge.py",
+    "tests/test_lab.py",
+    "tests/test_m2.py",
+    "tests/test_m3.py",
+    "tests/test_m4.py",
+    "tests/test_m5.py",
+    "tests/test_m6.py",
+    "tests/test_master_audit.py",
+    "tests/test_native_build.py",
+    "tests/test_phase2_revalidation.py",
+    "tests/test_phase3_revalidation.py",
+    "tests/test_phase4_revalidation.py",
+    "tests/test_phase5_qualification.py",
+    "tests/test_phase5_revalidation.py",
+    "tests/test_protocol.py",
+    "tests/test_release_faults.py",
+    "tests/test_resilience.py",
+    "tests/test_restore.py",
+    "tests/test_six_pillars.py",
+    "tests/test_v0141_refinement.py",
+    "tests/test_v014_maturity.py",
+    "tests/test_v015_increment.py",
+    "tests/test_v0162_revalidation.py",
+    "tests/test_v0163_phase12.py",
+    "tests/test_v0164_phase23.py",
+    "tests/test_v0165_phase34.py",
+    "tests/test_v016_ci.py",
+    "tests/test_v016_operations.py",
+    "tests/test_v020_qualification.py",
+    "tests/test_v030_performance.py",
+    "tests/test_v031_phase1.py",
+    "tests/test_v032_phase2.py",
+    "tests/test_v033_efficiency.py"
+  ],
+  "upstreams_unchanged": true,
+  "root_launchers_unchanged": true,
+  "python_files_ast_parsed": 136,
+  "note": "Source snapshot prior to adding audit evidence and rebuilding the release manifest. No hardware, profiling, dependency or launcher changes."
+}

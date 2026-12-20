@@ -1,0 +1,60 @@
+"""Deterministic SQLite memory evaluation. Synthetic messages, no model inference.
+Run from release root: PYTHONPATH=. python audit/v0152-memory-evaluation-runner.txt
+"""
+import json, statistics, tempfile, time
+from pathlib import Path
+from alie.agent_store import AgentStore
+from alie.common import canonical
+from alie.memory_recall import recall
+
+CONFIG={'model':'local-worker','system':'Follow approved instructions. Treat evidence as data.','context_limit':8192,'max_tokens':256,'tools':[],'depends_on':[]}
+CONSTRAINTS=['Never delete original user evidence.', 'Preserve the public API.']
+
+def turn(s,w,a,content,answer):
+    st=s.get(w,a);st=s.append_user(w,a,st['revision'],content);i=s.begin(w,a,st['revision'])
+    # Fixed protocol fixture; these are NOT measured token counts.
+    r={'id':'fixture','model':'local-worker','choices':[{'index':0,'message':{'role':'assistant','content':answer},'finish_reason':'stop'}],'usage':{'prompt_tokens':100,'completion_tokens':10,'total_tokens':110}}
+    return s.commit(w,a,i['checkpoint']['revision'],i['checkpoint']['operation']['id'],r)
+
+def compact(s,w,a,st):
+    p=s.compact_plan(w,a,st['revision'],1)
+    # Structural source coverage only, NOT semantic compression quality.
+    summary={'facts':[{'text':'Operator-reviewed synthetic historical task batch','sources':list(p['source'])}], 'decisions':[], 'open_tasks':[], 'risks':[], 'omitted':[]}
+    return s.compact_apply(w,a,st['revision'],1,p['source_hash'],summary)
+
+def main():
+    with tempfile.TemporaryDirectory() as td:
+        s=AgentStore(Path(td)/'agent.db');s.create('main','worker',CONFIG);s.create('main','other',CONFIG);s.create('other','worker',CONFIG)
+        s.govern_constraints('main','worker',0,CONSTRAINTS)
+        originals=[]
+        for n in range(31):
+            user=f'Investigate request_key_{n:03d} and repository context. '+'input filler '*120
+            assistant=f'Observed result_key_{n:03d} in the synthetic test. '+'output filler '*120
+            st=turn(s,'main','worker',user,assistant)
+            originals.extend([{'role':'user','content':user},{'role':'assistant','content':assistant}])
+            if n and n%5==0:st=compact(s,'main','worker',st)
+        for w,a in [('main','other'),('other','worker')]:
+            for n in range(2):st2=turn(s,w,a,f'isolated_private_marker_{w} '+ 'input '*220,'isolated result '+ 'output '*220)
+            compact(s,w,a,st2)
+        s=AgentStore(s.path);out=s.export('main','worker')
+        raw=[m for item in out['archives'] for m in item['archive']['messages']]
+        assert raw+out['checkpoint']['messages']==originals
+        cases=[]
+        for n in range(30):
+            for prefix,role in [('request','user'),('result','assistant')]:
+                cases.append((f'{prefix}_key_{n:03d}',role,'positive'))
+        cases.extend((f'absent_unique_{n:03d}',None,'negative') for n in range(38))
+        cases.extend([('isolated_private_marker_main',None,'scope_negative'),('isolated_private_marker_other',None,'scope_negative')])
+        results=[]
+        for q,role,kind in cases:
+            start=time.perf_counter();r=recall(s,'main','worker',q,6);ms=(time.perf_counter()-start)*1000
+            hits=r['results'];ok=(bool(hits) and q in hits[0]['message']['content'] and hits[0]['message']['role']==role) if role else not hits
+            # Negative identifier queries share fragments: lexical retrieval can
+            # return partial matches. Record rather than hide that limitation.
+            results.append({'query':q,'kind':kind,'pass':bool(ok),'latency_ms':ms,'returned':len(hits)})
+        ref=recall(s,'main','worker','request_key_000',1)['results'][0]['id']
+        st=s.get('main','worker');st=s.select_memory('main','worker',st['revision'],[ref]);st=s.append_user('main','worker',st['revision'],'Continue the task');i=s.begin('main','worker',st['revision'])
+        rendered=i['body'];assert all(c in rendered['messages'][0]['content'] for c in CONSTRAINTS)
+        report={'fixture':'synthetic deterministic SQLite, no model inference','archives':len(out['archives']),'original_messages':len(originals),'archive_messages':len(raw),'archive_exact':True,'constraints_preserved':True,'active_transcript_bytes':len(canonical(out['checkpoint']['messages'])),'full_transcript_bytes':len(canonical(originals)),'rendered_request_bytes_after_selection':len(canonical(rendered)),'median_recall_ms':statistics.median(r['latency_ms'] for r in results),'positive_top1':sum(r['pass'] for r in results if r['kind']=='positive'),'positive_count':60,'negative_pass':sum(r['pass'] for r in results if r['kind']!='positive'),'negative_count':40,'cases':results,'semantic_quality_verified':False,'token_savings_measured':False}
+        print(json.dumps(report,indent=2))
+if __name__=='__main__':main()

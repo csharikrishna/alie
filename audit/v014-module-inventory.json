@@ -1,0 +1,2346 @@
+{
+  "scope": "first-party top-level Python AST; imports include lazy imports, not a dynamic call graph",
+  "modules": [
+    {
+      "path": "alie/__init__.py",
+      "sha256": "89487c9029155f66be29a7280097ab08621a61c60b4ff6924dcd46f5d3863d9d",
+      "lines": 3,
+      "docstring": "ALIE upstream-first qualification and simulated control-plane tooling.",
+      "imports": [],
+      "definitions": []
+    },
+    {
+      "path": "alie/acquire.py",
+      "sha256": "bb5b47eb35a5a385807839bf68ad66ce5b5f7f92084db5fc6243db6144732e51",
+      "lines": 45,
+      "docstring": "Fetch candidate pins without running upstream build scripts or model code.",
+      "imports": [
+        ".common",
+        "os",
+        "pathlib",
+        "re",
+        "subprocess",
+        "tempfile"
+      ],
+      "definitions": [
+        {
+          "name": "git",
+          "line": 9,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "inspect",
+          "line": 19,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/agent_cli.py",
+      "sha256": "a07fd0f8a0201c1140508704498ae7f705291c3ff8d1859f4d2244db9e99622a",
+      "lines": 69,
+      "docstring": "Explicit local JSON command interface. All context mutations use a revision CAS.",
+      "imports": [
+        ".agent_client",
+        ".agent_store",
+        ".common",
+        ".compression_review",
+        ".memory_recall",
+        ".profiles",
+        "argparse",
+        "getpass",
+        "httpx",
+        "json",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "sys"
+      ],
+      "definitions": [
+        {
+          "name": "read_record",
+          "line": 11,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "dispatch",
+          "line": 17,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 57,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/agent_client.py",
+      "sha256": "b021de97641e3628d14e417651d0a9d74d19162049d969793a98d2018cd51756",
+      "lines": 80,
+      "docstring": "Operator-owned managed client: JSON checkpoints before/after an HTTP call.\nNo cloud, retries, execution tools or arbitrary endpoints. Never auto-replay.",
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".lab_runtime",
+        ".profiles",
+        ".protocol",
+        "httpx",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "ContextRejected",
+          "line": 12,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "ResourceRejected",
+          "line": 13,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "post",
+          "line": 16,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run",
+          "line": 37,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "propose",
+          "line": 54,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "advance",
+          "line": 69,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/agent_store.py",
+      "sha256": "6048053925d0af272654d9119b6e7a511eccd38fd77d88ff970df76a01db72a6",
+      "lines": 313,
+      "docstring": "Opt-in, local, durable agent memory. No tool execution or implicit replay.\nSQLite commits JSON checkpoints and archives atomically. One operator trust domain.",
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".memory_recall",
+        ".profiles",
+        ".protocol",
+        ".requests",
+        "contextlib",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "time",
+        "uuid"
+      ],
+      "definitions": [
+        {
+          "name": "ident",
+          "line": 21,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "nonempty",
+          "line": 26,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "summary_check",
+          "line": 31,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "AgentStore",
+          "line": 54,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/architect.py",
+      "sha256": "db469e30f9c676e1fe6e60e40999412ee3106f0023aa0d815ec18eacaa9a951b",
+      "lines": 136,
+      "docstring": "M3 candidate identities and offline, one-variable-at-a-time tuning plans.\nNo commands executed, no auto downloads and no permission to activate a runtime.",
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".profiles",
+        "copy",
+        "pathlib"
+      ],
+      "definitions": [
+        {
+          "name": "candidate",
+          "line": 42,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "verify_candidate",
+          "line": 49,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "identity_matches",
+          "line": 57,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "validate_settings",
+          "line": 68,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "tuning_plan",
+          "line": 84,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/artifacts.py",
+      "sha256": "0bb3df6e07ea749bf5b7abf59b71a9dc41967e3757a0dbe794dc8eb7374c1fa4",
+      "lines": 33,
+      "docstring": null,
+      "imports": [
+        ".common",
+        "pathlib",
+        "re"
+      ],
+      "definitions": [
+        {
+          "name": "verify_artifacts",
+          "line": 7,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/calibration.py",
+      "sha256": "3d5a9007721405e960281366fd84cff9a23b58c32f00d7ba3277e898cb26f1f4",
+      "lines": 23,
+      "docstring": "Deterministic staged calibration planning; never launches models or allocates VRAM.\nMeasured profiles are supplied by the qualified runtime lab, not guessed by this module.",
+      "imports": [
+        ".common",
+        ".profiles"
+      ],
+      "definitions": [
+        {
+          "name": "plan",
+          "line": 8,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/cli.py",
+      "sha256": "b783d8be92eceea52ebe869f0803637e12ffa557ee95f5f084bae97586123083",
+      "lines": 230,
+      "docstring": null,
+      "imports": [
+        ".",
+        ".acquire",
+        ".architect",
+        ".calibration",
+        ".common",
+        ".configure",
+        ".context_probe",
+        ".db_scope",
+        ".hardware",
+        ".lab_bench",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".ledger",
+        ".m3_bundle",
+        ".m3_evidence",
+        ".m4_deploy",
+        ".m4_probe",
+        ".m4_workflow",
+        ".m5_acceptance",
+        ".m5_checks",
+        ".m5_release",
+        ".model_fetch",
+        ".native_build",
+        ".operations",
+        ".parallel_probe",
+        ".parity",
+        ".probe",
+        ".profiles",
+        ".registry",
+        ".source_bundle",
+        ".state_backup",
+        "__future__",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "sqlite3",
+        "sys"
+      ],
+      "definitions": [
+        {
+          "name": "main",
+          "line": 19,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/common.py",
+      "sha256": "558f3a0a48886c7df9229f711965c2ad4acf2e5af81aeddc85734c2d3ed5dae7",
+      "lines": 112,
+      "docstring": null,
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "tempfile"
+      ],
+      "definitions": [
+        {
+          "name": "ContractError",
+          "line": 5,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "strict_json",
+          "line": 8,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "canonical",
+          "line": 39,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "digest",
+          "line": 42,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "sha256_file",
+          "line": 45,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "atomic_write",
+          "line": 49,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "read_json",
+          "line": 62,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "reject_link",
+          "line": 65,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "portable_parts",
+          "line": 79,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "safe_relative",
+          "line": 96,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "require_sha",
+          "line": 109,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/compression_review.py",
+      "sha256": "21cb287efcef514041bf11069dfc6ed11f7e54358497b95a3f61c738c302445a",
+      "lines": 28,
+      "docstring": "Operator-labelled literal preservation checks; never authorize lossy compaction.",
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".profiles"
+      ],
+      "definitions": [
+        {
+          "name": "review",
+          "line": 7,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/configure.py",
+      "sha256": "f11db83ffbd750d5869d944f225b73c34ca5c659c99bb8ce0f40ff1cf8b18cfe",
+      "lines": 56,
+      "docstring": "Render a restricted, LAB-only single-worker stock llama-swap configuration.",
+      "imports": [
+        ".artifacts",
+        ".common",
+        "hashlib",
+        "pathlib",
+        "re",
+        "secrets",
+        "subprocess",
+        "yaml"
+      ],
+      "definitions": [
+        {
+          "name": "verify_worker_identity",
+          "line": 13,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "safe_arg",
+          "line": 21,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "render",
+          "line": 27,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/context_probe.py",
+      "sha256": "f0aa6b07422243fda63e97d6dfefc21b478173e305f2e4b6e1e2258544cb5243",
+      "lines": 31,
+      "docstring": "Measure a caller-provided populated-context fixture against the actual gateway.\nNo token guessing, automatic replay, tool execution, or physical qualification claim.",
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".probe",
+        ".profiles"
+      ],
+      "definitions": [
+        {
+          "name": "run_context",
+          "line": 10,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run",
+          "line": 30,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/controller.py",
+      "sha256": "b7b58a12d77538042e774fb5ef4db16c443279a381acbf0abfeda638ae8ec77e",
+      "lines": 58,
+      "docstring": "Integration contract exerciser. Not a public API or a real inference adapter.\nOnly explicit SIMULATED adapters are permitted until the M0/M1 seam is qualified.\nThe adapter owns no process: future implementation must call the sole lifecycle owner.",
+      "imports": [
+        ".common",
+        ".governor",
+        ".ledger",
+        ".profiles",
+        ".requests",
+        "time",
+        "typing"
+      ],
+      "definitions": [
+        {
+          "name": "SimulatedAdapter",
+          "line": 13,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "Simulation",
+          "line": 22,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/db_scope.py",
+      "sha256": "240eceb94e9bdde28a2da502df735ea0619189611eaefad872036a823c21ce33",
+      "lines": 36,
+      "docstring": "Separate SQLite ownership domains. Local operator-owned state, not a sandbox.",
+      "imports": [
+        ".common",
+        "pathlib",
+        "stat"
+      ],
+      "definitions": [
+        {
+          "name": "StorageDomainError",
+          "line": 11,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "check_path",
+          "line": 15,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "check_domain",
+          "line": 28,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/desktop_acceptance.py",
+      "sha256": "2f4323ebba4818fa860a3dce972e757e6f93279984cdafbc2092c6edbef687d0",
+      "lines": 71,
+      "docstring": "One-command, sequential LAB evidence collector. Never starts models or grants production authority.",
+      "imports": [
+        ".common",
+        ".context_probe",
+        ".knowledge_cli",
+        ".lab_bench",
+        ".m4_probe",
+        ".m5_checks",
+        ".probe",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "collect",
+          "line": 17,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 63,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/governor.py",
+      "sha256": "675375b02480ec24c130c2bece4ca2e5bb2e9fa66844a4411aacf9671e0dccfc",
+      "lines": 35,
+      "docstring": "Pure resource policy, including warm and busy checks. No tensor management.",
+      "imports": [
+        ".common",
+        ".profiles",
+        "__future__"
+      ],
+      "definitions": [
+        {
+          "name": "ContextOverflow",
+          "line": 5,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "evaluate",
+          "line": 11,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "context_check",
+          "line": 30,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/hardware.py",
+      "sha256": "f54c82be75163374ddfacc45c1b8d72677f2896e8098f301b47bedf6a1b7b5bd",
+      "lines": 45,
+      "docstring": null,
+      "imports": [
+        ".common",
+        "__future__",
+        "csv",
+        "ctypes",
+        "pathlib",
+        "platform",
+        "psutil",
+        "shutil",
+        "subprocess",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "windows_commit",
+          "line": 8,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "snapshot",
+          "line": 17,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "preflight",
+          "line": 34,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/install.py",
+      "sha256": "39e170490d4a0acf3ce1a13023e33969aa41854365bca18db96a339e3465e190",
+      "lines": 290,
+      "docstring": "One-command installation orchestration. Never starts inference or approves a profile.\nSource bytes are user-supplied reviewed snapshots, not authenticated Git objects.",
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".hardware",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".m4_deploy",
+        ".model_fetch",
+        ".native_build",
+        ".profiles",
+        ".source_bundle",
+        "__future__",
+        "argparse",
+        "contextlib",
+        "fcntl",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "platform",
+        "secrets",
+        "shutil",
+        "stat",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "time",
+        "zipfile"
+      ],
+      "definitions": [
+        {
+          "name": "report_write",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "setup_lock",
+          "line": 24,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "unpack_core",
+          "line": 45,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "restore_core",
+          "line": 72,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "checked_build_receipt",
+          "line": 83,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "build_or_resume",
+          "line": 98,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "stage_binaries",
+          "line": 111,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "make_manifest",
+          "line": 125,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "target_gpu",
+          "line": 131,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_precheck",
+          "line": 137,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "install",
+          "line": 161,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "installed_manifest",
+          "line": 208,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "launch_worker",
+          "line": 220,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "launch_dual",
+          "line": 245,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 272,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_adaptive.py",
+      "sha256": "4e609e2fd32b87a9a1efbc90c06c84b88a604e276e7b6d92fdc52954b0f1f668",
+      "lines": 41,
+      "docstring": "Bounded retrieval routing and evidence assembly; never interprets scores as confidence.",
+      "imports": [
+        ".common",
+        ".knowledge_freshness",
+        ".knowledge_store",
+        "re"
+      ],
+      "definitions": [
+        {
+          "name": "retrieve",
+          "line": 7,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_assets.py",
+      "sha256": "f8a4ba49c6e16f7e70dc91e57ff57e07aa0f1488918640ef8dbb84015ee69286",
+      "lines": 94,
+      "docstring": "Download only explicitly reviewed revision-pinned retrieval model assets; never execute model code.",
+      "imports": [
+        ".common",
+        "argparse",
+        "hashlib",
+        "huggingface_hub",
+        "importlib.metadata",
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "tempfile"
+      ],
+      "definitions": [
+        {
+          "name": "prepare",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 89,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_cli.py",
+      "sha256": "bb7fd79bb545b4324331238b322a0d4bd8dc69c8ad72c86ba4297e85868cf001",
+      "lines": 220,
+      "docstring": "Operator JSON interface, optional read-only MCP tools and approved managed-agent bridge.",
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".knowledge_adaptive",
+        ".knowledge_documents",
+        ".knowledge_embed",
+        ".knowledge_eval",
+        ".knowledge_freshness",
+        ".knowledge_relationships",
+        ".knowledge_repository",
+        ".knowledge_store",
+        ".knowledge_web",
+        ".profiles",
+        ".research_plan",
+        "argparse",
+        "base64",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "urllib.parse"
+      ],
+      "definitions": [
+        {
+          "name": "read_json_bounded",
+          "line": 16,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "worker",
+          "line": 23,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "Tools",
+          "line": 42,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "managed_tool",
+          "line": 133,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "parser",
+          "line": 155,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "configured",
+          "line": 166,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 172,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_documents.py",
+      "sha256": "4fd83ea365f0fffea62240b240c6380b9369db520affb2bcdb6ed97fff701a9a",
+      "lines": 131,
+      "docstring": "Read-only text extraction in the bounded knowledge subprocess. No OCR or macros.",
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        "base64",
+        "defusedxml.ElementTree",
+        "docx",
+        "docx.table",
+        "docx.text.paragraph",
+        "io",
+        "openpyxl",
+        "pathlib",
+        "pptx",
+        "pypdf",
+        "resource",
+        "sys",
+        "win32api",
+        "win32job",
+        "zipfile"
+      ],
+      "definitions": [
+        {
+          "name": "office_check",
+          "line": 12,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "parse_document",
+          "line": 29,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "ingest_document",
+          "line": 89,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "limit_parser_process",
+          "line": 101,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_embed.py",
+      "sha256": "efcb2a39bbb69c2a161986465fec9aa17fe095f34ac22cc0f556ea9f659c1220",
+      "lines": 72,
+      "docstring": "Opt-in FastEmbed CPU adapter, local reviewed assets only, no model auto-download.",
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".profiles",
+        "fastembed",
+        "fastembed.rerank.cross_encoder",
+        "importlib.metadata",
+        "math",
+        "pathlib",
+        "psutil"
+      ],
+      "definitions": [
+        {
+          "name": "verified_assets",
+          "line": 10,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "embedding_identity",
+          "line": 38,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "embed",
+          "line": 43,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "reranker_identity",
+          "line": 57,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "rerank",
+          "line": 62,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_eval.py",
+      "sha256": "0b8f41c11debabbdedd45cbdc63b1f4b0f6399d455b4bdbc4ebe6267e695908c",
+      "lines": 37,
+      "docstring": "Evaluate actual retrieval on operator-labelled cases, without fabricating relevance labels.",
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".profiles",
+        "math",
+        "statistics",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "evaluate",
+          "line": 10,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_freshness.py",
+      "sha256": "19bbf50d07574c193dfd7a93b0e47b63c687ca4f146bccb27abfc2f7c341468b",
+      "lines": 24,
+      "docstring": "Optional live working-tree binding; citations themselves remain immutable history.",
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        "hashlib",
+        "pathlib"
+      ],
+      "definitions": [
+        {
+          "name": "verify_results",
+          "line": 9,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_mcp.py",
+      "sha256": "f953ca29c1e7d1a514d40431e94e315079298d1f0a365f6f471f1af0f0333e19",
+      "lines": 65,
+      "docstring": "Opt-in stdio MCP adapter for the supplied SDK v2 API. No arbitrary paths or tool execution.",
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        "mcp.server.mcpserver",
+        "threading"
+      ],
+      "definitions": [
+        {
+          "name": "main",
+          "line": 7,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_mcp_probe.py",
+      "sha256": "22b59b66d1500999470c13a28d0a1657d2d5fc8f6128b946bd53bcab3fffbd12",
+      "lines": 37,
+      "docstring": "Real MCP SDK stdio negotiation against an isolated fixture workspace, no outbound access.",
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        "argparse",
+        "asyncio",
+        "json",
+        "mcp.client.session",
+        "mcp.client.stdio",
+        "pathlib",
+        "sys",
+        "tempfile"
+      ],
+      "definitions": [
+        {
+          "name": "probe",
+          "line": 12,
+          "kind": "AsyncFunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 33,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_native.py",
+      "sha256": "1274827acafbd9de44ecafbbf52f8e9d8f259c3bb6d71581469132cfe4362663",
+      "lines": 48,
+      "docstring": "Offline Linux build of reviewed sqlite-vec C snapshot. Windows extension needs separate qualification.",
+      "imports": [
+        ".common",
+        ".profiles",
+        "argparse",
+        "json",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "string",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "zipfile"
+      ],
+      "definitions": [
+        {
+          "name": "build",
+          "line": 8,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 43,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_relationships.py",
+      "sha256": "fa8a14923d65c8c5db6a508af904e199e0a61a18f49e8be4418a572dfbd18d2b",
+      "lines": 44,
+      "docstring": "Bounded Python syntax references; not a semantic call graph or exhaustive code search.",
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        "ast"
+      ],
+      "definitions": [
+        {
+          "name": "references",
+          "line": 7,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_repository.py",
+      "sha256": "3af36fdb0a742df4edc731267ef4ed9af7fa49dd6ff009bc604eb5bc2df53cbe",
+      "lines": 129,
+      "docstring": "Operator-approved Git tracked working-tree synchronization. No hooks or Git network operations.",
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".resource_gate",
+        "contextlib",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "stat",
+        "subprocess",
+        "tempfile"
+      ],
+      "definitions": [
+        {
+          "name": "reject_credentials",
+          "line": 21,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "excluded",
+          "line": 26,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "approved_path",
+          "line": 30,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "git",
+          "line": 39,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "inventory",
+          "line": 54,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "sync_repository",
+          "line": 70,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_store.py",
+      "sha256": "81a7a7630ade0402267d23bf43aea33b4bc9d5b0d4ffc267aed1979cfe2ddced",
+      "lines": 362,
+      "docstring": "Workspace-scoped, versioned evidence. FTS5 and optional native sqlite-vec.\nOnly operator-owned local DBs and reviewed extensions are supported.",
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".knowledge_repository",
+        ".knowledge_web",
+        "ast",
+        "bisect",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "struct",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "text",
+          "line": 26,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "scope",
+          "line": 35,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "limit_int",
+          "line": 40,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "chunks",
+          "line": 45,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "vector",
+          "line": 74,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "KnowledgeStore",
+          "line": 86,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_web.py",
+      "sha256": "b41aab1d03ba38bb815842ed20b20c93e47317e24a236a6fedf8ff0c69d18ff2",
+      "lines": 149,
+      "docstring": "Public HTTPS only, DNS-pinned connections; trusted SearXNG is a separate local route.\nRun network/extraction operations in a bounded child via knowledge_cli.",
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        "http.client",
+        "ipaddress",
+        "json",
+        "re",
+        "socket",
+        "ssl",
+        "time",
+        "trafilatura",
+        "urllib.parse"
+      ],
+      "definitions": [
+        {
+          "name": "public_url",
+          "line": 18,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "public_addresses",
+          "line": 35,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "PinnedHTTPS",
+          "line": 48,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "read_response",
+          "line": 70,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "fetch",
+          "line": 89,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "search",
+          "line": 128,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/knowledge_worker.py",
+      "sha256": "4c2013a3cf4b5f99449e0f6565ded083f3e5da2e8b4c7ae6deb047f349a3075d",
+      "lines": 80,
+      "docstring": "Bounded subprocess entry point; only caller-created JSON requests are accepted.",
+      "imports": [
+        ".common",
+        ".knowledge_documents",
+        ".knowledge_embed",
+        ".knowledge_web",
+        ".profiles",
+        ".resource_gate",
+        "base64",
+        "contextlib",
+        "os",
+        "psutil",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "supervised",
+          "line": 13,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "watch_parent",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "main",
+          "line": 31,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "dispatch",
+          "line": 43,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/lab_bench.py",
+      "sha256": "4e2aea02163119bb193c56a1a9670fa86c94554d2bafe8b29067e0ce9dad3682",
+      "lines": 34,
+      "docstring": "Actual gateway request measurements; no fabricated coding or physical approval.",
+      "imports": [
+        ".common",
+        ".probe",
+        ".profiles",
+        "statistics",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "benchmark",
+          "line": 8,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "summarize",
+          "line": 27,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/lab_deploy.py",
+      "sha256": "a0fc58aaf75d129549b935aff28adfa907d2f405e5054a2d9a8aa5a9cf13eee3",
+      "lines": 153,
+      "docstring": "Verified, explicitly supervised Windows lab deployment. No production activation.\nOperator supplies reviewed artifacts and measured incremental budgets; pins are candidates.",
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".governor",
+        ".lab_monitor",
+        ".lab_runtime",
+        ".lab_service",
+        ".ledger",
+        ".profiles",
+        ".resource_gate",
+        ".winjob",
+        "asyncio",
+        "hashlib",
+        "os",
+        "pathlib",
+        "platform",
+        "psutil",
+        "secrets",
+        "subprocess",
+        "time",
+        "uvicorn",
+        "yaml"
+      ],
+      "definitions": [
+        {
+          "name": "render_trial",
+          "line": 28,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run_windows",
+          "line": 88,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "execution_hash",
+          "line": 144,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "trial_profile",
+          "line": 148,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/lab_monitor.py",
+      "sha256": "c7b7e9f8c5b34cd92ab29df43bdeca725859a8f64525e08bb20224b1dbe7ff40",
+      "lines": 73,
+      "docstring": "Independent lab watchdog and actual global-memory telemetry. No WDDM emulation.",
+      "imports": [
+        ".common",
+        ".governor",
+        ".hardware",
+        ".profiles",
+        "asyncio",
+        "platform",
+        "psutil",
+        "pynvml",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "GlobalSampler",
+          "line": 9,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "fingerprint",
+          "line": 31,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "Watchdog",
+          "line": 36,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/lab_runtime.py",
+      "sha256": "6c2ba46283c5750336d0c226c296f7a2d7bae77cdcb9bd395f66788807c6dbef",
+      "lines": 118,
+      "docstring": "Private, bounded HTTP seam for the pinned llama-swap/llama.cpp lab.\nNo direct generation, arbitrary URL forwarding, retry or model substitution.",
+      "imports": [
+        ".common",
+        ".profiles",
+        ".protocol",
+        "asyncio",
+        "httpx"
+      ],
+      "definitions": [
+        {
+          "name": "require_identity_encoding",
+          "line": 13,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "SwapRuntime",
+          "line": 18,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "verify_usage",
+          "line": 106,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "verify_choice",
+          "line": 114,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/lab_service.py",
+      "sha256": "ebcf57cf4561dc2898ec6375c26d2d90d50833f1b996c70daebee505d9421cfe",
+      "lines": 294,
+      "docstring": "Restricted, single-profile lab API. Only generation crosses the client boundary.\nThe same path is exercised against socket-level test doubles. Not production approval.",
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".governor",
+        ".requests",
+        ".resource_gate",
+        "asyncio",
+        "fastapi",
+        "fastapi.responses",
+        "hmac",
+        "re",
+        "sqlite3",
+        "starlette.requests",
+        "time",
+        "uuid"
+      ],
+      "definitions": [
+        {
+          "name": "ClientAdmission",
+          "line": 18,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "RequestRejected",
+          "line": 49,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "LabService",
+          "line": 52,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "create_app",
+          "line": 197,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/ledger.py",
+      "sha256": "b8511bbc0f4d87cdbfd40fdbb24566f0bf25253e7229f8f84ce9f05de0896558",
+      "lines": 180,
+      "docstring": "SQLite contract ledger. Prototype control-plane only; no runtime lifecycle mutation.\nA DB is a shared arbitration domain, not a Windows host-wide mutex. Production is gated.",
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".profiles",
+        "__future__",
+        "contextlib",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "time",
+        "uuid"
+      ],
+      "definitions": [
+        {
+          "name": "Ledger",
+          "line": 12,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m3_bundle.py",
+      "sha256": "446e4443e81eee022f8f9ac7436680d34f51e9e3c97455e3ee79a21199814a99",
+      "lines": 73,
+      "docstring": "Bind M3 advisory evidence to exact local files and registered identities.\nHashes establish content integrity, not trusted collection or physical provenance.\nThis is a read-only lab operation; nothing is launched or promoted.",
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".m3_evidence",
+        ".profiles",
+        ".registry",
+        "pathlib"
+      ],
+      "definitions": [
+        {
+          "name": "verify_bundle",
+          "line": 13,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "verify_registered_architect",
+          "line": 63,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m3_evidence.py",
+      "sha256": "cbe33293c4faf8572917a0fad0becf04af84b530837ee5d086fec89c75ef11c3",
+      "lines": 198,
+      "docstring": "Offline M3 paired qualification. No self-reported document can enable live inference.\nThe lab must supply independently produced, content-hashed evidence; this module\nchecks consistency and derives metrics, not authenticity of physical measurements.",
+      "imports": [
+        ".architect",
+        ".common",
+        ".governor",
+        ".profiles"
+      ],
+      "definitions": [
+        {
+          "name": "suite",
+          "line": 14,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "trace",
+          "line": 34,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run_result",
+          "line": 69,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "compare",
+          "line": 130,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "rank_trials",
+          "line": 156,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m4_deploy.py",
+      "sha256": "687604bfeb2550ef670273c14030dbad757c08a876296521522c2df5df9c127c",
+      "lines": 114,
+      "docstring": "Opt-in dual-model Windows lab. Reuses the v0.5 audited renderer and job.\nNo production promotion, no automatic fallback, no ZCode installation.",
+      "imports": [
+        ".common",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".lab_runtime",
+        ".lab_service",
+        ".ledger",
+        ".m4_service",
+        ".profiles",
+        ".resource_gate",
+        ".winjob",
+        "asyncio",
+        "pathlib",
+        "platform",
+        "psutil",
+        "subprocess",
+        "time",
+        "uvicorn",
+        "yaml"
+      ],
+      "definitions": [
+        {
+          "name": "render_dual",
+          "line": 18,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run_dual",
+          "line": 60,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m4_probe.py",
+      "sha256": "1402e6ae8e48921c34b35762c05bf233dfc219e4155328f96161da3a9532b3be",
+      "lines": 36,
+      "docstring": "Bounded sequential switch probe. No real tools or commands executed.",
+      "imports": [
+        ".common",
+        ".probe"
+      ],
+      "definitions": [
+        {
+          "name": "probe",
+          "line": 6,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run",
+          "line": 35,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m4_service.py",
+      "sha256": "d9b87d7a6aa8d7220df488cb48a1f2eedb4b8d2a1219478ac65884fbea3612fd",
+      "lines": 49,
+      "docstring": "Two aliases, one lease and one upstream lifecycle owner. LAB ONLY.",
+      "imports": [
+        ".common",
+        ".lab_service",
+        ".profiles",
+        "asyncio"
+      ],
+      "definitions": [
+        {
+          "name": "plan_id",
+          "line": 8,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "DualLabService",
+          "line": 19,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m4_workflow.py",
+      "sha256": "81255bc74bf0fb94d9a1a6cb3e63477f47745323b160ee9b751d232062fb1372",
+      "lines": 126,
+      "docstring": "Client-side workflow contracts, not an agent runner or command executor.\nZCode owns dispatch, tools and real permissions. This code checks handoff shape\nand ordering; it does not authenticate agent assertions or promote models.",
+      "imports": [
+        ".common",
+        ".profiles",
+        "pathlib",
+        "re",
+        "yaml"
+      ],
+      "definitions": [
+        {
+          "name": "workflow",
+          "line": 24,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "text",
+          "line": 29,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "validate_handoff",
+          "line": 34,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "next_action",
+          "line": 72,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "render_agents",
+          "line": 108,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m5_acceptance.py",
+      "sha256": "8bbd65a6253fce2ed811bc0abf2395c9bdee228aa316d13266150340a70adf86",
+      "lines": 65,
+      "docstring": "Release evidence integrity and eligibility report. Never grants production permission.",
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".profiles"
+      ],
+      "definitions": [
+        {
+          "name": "assess_release",
+          "line": 9,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m5_checks.py",
+      "sha256": "674ca4b4933119ee6e8b565930b383ca572114f2eb192d80e8d0f39798b7a515",
+      "lines": 123,
+      "docstring": "Read-only security probe and sequential lab soak. No tool execution, replay or promotion.",
+      "imports": [
+        ".common",
+        ".probe",
+        ".profiles",
+        "pathlib",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "security_evidence_valid",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "soak_payload",
+          "line": 36,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "security_probe",
+          "line": 43,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "health_identity",
+          "line": 69,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "soak",
+          "line": 77,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run_security",
+          "line": 118,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run_soak",
+          "line": 122,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/m5_release.py",
+      "sha256": "a0cc050849e99f02152ecb93d22b3d8f6230cf6e324f19226043d4628075342f",
+      "lines": 117,
+      "docstring": "Verified, offline release staging and rollback. No runtime activation or execution.\nThe caller must obtain the expected manifest digest through a trusted channel.\nSQLite serializes release selection; a release pointer is not an inference lease.",
+      "imports": [
+        ".common",
+        ".profiles",
+        "contextlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "tempfile"
+      ],
+      "definitions": [
+        {
+          "name": "permitted",
+          "line": 15,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "inventory",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "verify",
+          "line": 39,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "ReleaseStore",
+          "line": 54,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/memory_recall.py",
+      "sha256": "431ea932164b3f9eb92314ef9c755b4041b48fc722be90412e81f8647cb53dfb",
+      "lines": 73,
+      "docstring": "Deterministic, scoped recall of original archived messages, not model-generated facts.",
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".profiles",
+        "itertools",
+        "re",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "tokens",
+          "line": 9,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "archived_records",
+          "line": 13,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "reviewed_records",
+          "line": 19,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "promote",
+          "line": 25,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "recall",
+          "line": 42,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "resolve",
+          "line": 59,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/model_fetch.py",
+      "sha256": "233feec394ee75284859624058fabc69361f3df21c1d5306f191d7fb15c2b44d",
+      "lines": 38,
+      "docstring": "Revision-pinned, opt-in artifact acquisition. Never load repository code.",
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        "huggingface_hub",
+        "pathlib",
+        "shutil"
+      ],
+      "definitions": [
+        {
+          "name": "model_record",
+          "line": 10,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "fetch_model",
+          "line": 16,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/native_build.py",
+      "sha256": "236c86e5f55e03897159e39f633b6c118476def4276e23c631b428104d366802",
+      "lines": 143,
+      "docstring": "Build supplied, hash-verified upstream snapshots without a Git checkout.\nEach run gets an isolated source copy, a build directory and a truthful receipt.\nNo automatic dependency downloads, model execution or promotion.",
+      "imports": [
+        ".common",
+        ".profiles",
+        ".source_bundle",
+        "os",
+        "pathlib",
+        "platform",
+        "re",
+        "shutil",
+        "subprocess",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "cmake_commands",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "go_version",
+          "line": 37,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "go_required",
+          "line": 43,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "stage_cuda_libraries",
+          "line": 49,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "cuda_compiler",
+          "line": 70,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "build_native",
+          "line": 80,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/operations.py",
+      "sha256": "0f146ffbb11764d9fb81298093dac69ffd7f6be4dff5fa36283f8a45df04570a",
+      "lines": 50,
+      "docstring": "Read-only installation diagnostics. No model activation, network, or IDE mutation.",
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".hardware",
+        ".install",
+        "pathlib",
+        "shutil",
+        "sqlite3"
+      ],
+      "definitions": [
+        {
+          "name": "doctor",
+          "line": 12,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/parallel_probe.py",
+      "sha256": "ea11995d6de74c8206513a4fab2c21d6fec382a02a09e0a0158b3da71798b392",
+      "lines": 54,
+      "docstring": "Isolated native two-slot experiment. Never alters ALIE's single-lease service.\nThe operator owns the native process and its resource/containment monitoring.",
+      "imports": [
+        ".common",
+        ".lab_runtime",
+        ".profiles",
+        ".protocol",
+        "concurrent.futures",
+        "httpx",
+        "threading",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "probe",
+          "line": 12,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/parity.py",
+      "sha256": "18acfd5b00323ac3a7f164bc8f58eb1a9eea18d3ba23696c70112d8517034eeb",
+      "lines": 33,
+      "docstring": "M1 native token-count parity probe: standalone, already-loaded isolated runtime only.",
+      "imports": [
+        ".common",
+        ".probe"
+      ],
+      "definitions": [
+        {
+          "name": "get_json",
+          "line": 5,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "idle_slot",
+          "line": 8,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "parity",
+          "line": 16,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/probe.py",
+      "sha256": "1aa0bf97b849b8d7a54f9f93c7926496f1cab734dfbde27b042f61c815ec6842",
+      "lines": 73,
+      "docstring": "Sequential lab probes. No runtime startup, no retry, no tool execution.",
+      "imports": [
+        ".common",
+        ".protocol",
+        "httpx",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "bounded_json",
+          "line": 9,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "chat",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run",
+          "line": 42,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "local_client",
+          "line": 71,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/profiles.py",
+      "sha256": "7cd2aa6471686a58009abe3d1fd4d01222e2684af2d39145b62c86b1ba83bf96",
+      "lines": 103,
+      "docstring": "Immutable profile/evidence validation. Local operator inputs, not remote API data.",
+      "imports": [
+        ".common",
+        "__future__",
+        "dataclasses",
+        "math"
+      ],
+      "definitions": [
+        {
+          "name": "integer",
+          "line": 11,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "number",
+          "line": 16,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "exact",
+          "line": 21,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "budget",
+          "line": 25,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "Profile",
+          "line": 30,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "assess",
+          "line": 66,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "rank",
+          "line": 92,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/protocol.py",
+      "sha256": "d8f3dbce051ca1cb2a366dc8900a600acd862c0be11c32c1cb0faa1e956d2cf9",
+      "lines": 134,
+      "docstring": "Strict lab protocol validator; never executes model-generated tools.",
+      "imports": [
+        ".common",
+        "__future__",
+        "jsonschema"
+      ],
+      "definitions": [
+        {
+          "name": "SSE",
+          "line": 6,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "Completion",
+          "line": 39,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "validate_json_completion",
+          "line": 120,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/registry.py",
+      "sha256": "3ecc258b7d53adb29e6ad02010919f61ddb4c2b6010e78aa6e78594f671056ce",
+      "lines": 56,
+      "docstring": "Content-addressed local records. No runtime launch, network install or activation.",
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".profiles",
+        "pathlib"
+      ],
+      "definitions": [
+        {
+          "name": "manifest",
+          "line": 9,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "Registry",
+          "line": 29,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/requests.py",
+      "sha256": "9153b97bdb6011f494be975e170dbee67028deb5dd9a2cbaf83f210e5e919a9f",
+      "lines": 123,
+      "docstring": "Closed text-only MVP request contract; no execution of model-generated tools.",
+      "imports": [
+        ".common",
+        ".profiles",
+        "__future__",
+        "jsonschema",
+        "jsonschema.exceptions",
+        "re"
+      ],
+      "definitions": [
+        {
+          "name": "require_text",
+          "line": 12,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "name",
+          "line": 16,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "walk_schema",
+          "line": 27,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "tools_check",
+          "line": 47,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "normalize",
+          "line": 66,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "normalize_body",
+          "line": 71,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/research_plan.py",
+      "sha256": "23bf7ab561fc7135180304db8fcb484b9fa709c7c4f685c91afecd33959a654a",
+      "lines": 46,
+      "docstring": "One explicitly bounded, operator-approved research operation.\nNo autonomous query expansion or external actions. Local evidence never becomes outbound input.",
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        "time",
+        "uuid"
+      ],
+      "definitions": [
+        {
+          "name": "research",
+          "line": 11,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/resource_gate.py",
+      "sha256": "ea04027cbc3f3f588adc8f0e6a6167c62c9bf53f9a193c67881169568c7c7fe6",
+      "lines": 77,
+      "docstring": "Cooperating native-host workloads share one OS-owned lock. Not a security sandbox.",
+      "imports": [
+        ".common",
+        ".hardware",
+        "errno",
+        "fcntl",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "psutil",
+        "stat",
+        "sys"
+      ],
+      "definitions": [
+        {
+          "name": "ResourceBusy",
+          "line": 10,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "default_gate",
+          "line": 14,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "ResourceGate",
+          "line": 23,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "memory_check",
+          "line": 69,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/source_bundle.py",
+      "sha256": "82c82a67a0851aa69e58cd772c78030dded7a12f7c7377c8278965d8452f4950",
+      "lines": 167,
+      "docstring": "Offline import of reviewed source snapshots. Never executes upstream code.\nArchive hashes identify supplied bytes, NOT an independently verified Git commit.",
+      "imports": [
+        ".common",
+        "__future__",
+        "hashlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "stat",
+        "tempfile",
+        "zipfile"
+      ],
+      "definitions": [
+        {
+          "name": "portable_name",
+          "line": 15,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "tree_inventory",
+          "line": 27,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "source_gaps",
+          "line": 46,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "verify_snapshot",
+          "line": 61,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "import_bundle",
+          "line": 67,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "restore_bundle",
+          "line": 114,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/state_backup.py",
+      "sha256": "b1a6e6fbacf0eb2466e9a4e9ca06376c1806d9584739bfdbb0496f1e52246ca4",
+      "lines": 84,
+      "docstring": "Offline, non-overwriting snapshots of operator-owned agent/knowledge DBs.\nUses SQLite VACUUM INTO, not a file copy of a potentially WAL-backed database.\nA restore is deliberately to a NEW path; never reactivate an inference lease.",
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".db_scope",
+        ".resource_gate",
+        "bisect",
+        "contextlib",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "tempfile",
+        "time"
+      ],
+      "definitions": [
+        {
+          "name": "verify_state",
+          "line": 19,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "snapshot_state",
+          "line": 52,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/test_runner.py",
+      "sha256": "8d01bb580145135acb3031c270d6eab53b64ce55ee3ae19d349ff126b778ac45",
+      "lines": 31,
+      "docstring": "Run installation regressions in bounded subprocesses, with failure diagnostics.",
+      "imports": [
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ],
+      "definitions": [
+        {
+          "name": "groups",
+          "line": 7,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "run",
+          "line": 14,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "alie/winjob.py",
+      "sha256": "1af459ea8f1637924de25b6f6657bbf6fc947072937ca2acb9f22a0db67b2d35",
+      "lines": 84,
+      "docstring": "Windows-only containment for the *llama-swap service*, not individual models.\nRequires pywin32. Child starts suspended and is assigned before resuming.\nNo production approval; native Windows execution must be qualified.",
+      "imports": [
+        ".common",
+        "os",
+        "psutil",
+        "re",
+        "subprocess",
+        "time",
+        "win32api",
+        "win32con",
+        "win32event",
+        "win32job",
+        "win32process",
+        "winerror"
+      ],
+      "definitions": [
+        {
+          "name": "WindowsJob",
+          "line": 9,
+          "kind": "ClassDef"
+        }
+      ]
+    }
+  ]
+}

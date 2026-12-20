@@ -1,0 +1,26 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from alie.install import restore_core,CORE
+from alie.source_bundle import verify_snapshot
+from alie.m5_release import ReleaseStore,verify
+from alie.common import read_json,digest,sha256_file
+from alie.cli import main
+from alie.knowledge_store import KnowledgeStore
+from alie.operations import doctor
+import sys
+old,current=map(Path,sys.argv[1:3])
+with TemporaryDirectory(prefix='alie5-real-') as tmp:
+    root=Path(tmp)
+    source, catalog=restore_core(Path.cwd(),root/'native')
+    for n in CORE:
+        r=verify_snapshot(source/n,catalog['snapshots'][n]);print('Restored native source:',n,r['files'],r['tree_sha256'])
+    again,_=restore_core(Path.cwd(),root/'native');assert again==source;print('Repeated source verification: PASS')
+    s=ReleaseStore(root/'store');ids=[]
+    for p in (old,current):
+        m=read_json(p/'release.manifest.json');rid=digest(m);verify(p,m,rid);assert s.stage(p,m,rid)==rid;ids.append(rid);print('Staged verified release:',rid,'files',len(m['files']))
+    s.select(ids[0],None);s.select(ids[1],ids[0]);assert s.rollback(ids[1])['current']==ids[0];assert s.select(ids[1],ids[0])['current']==ids[1];assert not s.status()['runtime_start_authorized'];print('Real-release staging, selection, rollback, reselection: PASS (no runtime activation)')
+    k=root/'knowledge.db';store=KnowledgeStore(k,'demo');store.ingest('code','one.py','one','def sample_function():\n    return 42\n','test')
+    b=root/'backup.db';r=root/'restore.db';assert main(['backup','--source',str(k),'--destination',str(b),'--domain','knowledge'])==0
+    assert main(['restore','--source',str(b),'--destination',str(r),'--domain','knowledge','--expected-sha256',sha256_file(b),'--offline-reviewed'])==0
+    assert KnowledgeStore(r,'demo').search('sample_function')['results'];print('Actual backup / hash-bound restore / search: PASS')
+    missing=root/'missing';d=doctor(missing);assert not d['installation_checks_passed'] and not missing.exists();print('Missing-install doctor: PASS, read-only')

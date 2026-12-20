@@ -1,0 +1,35 @@
+{
+  "cases": {
+    "100": {
+      "database_bytes": 315392,
+      "first_ingest_s": 0.11252579299980425,
+      "incremental_edit_s": 0.07524388700039708,
+      "median_unchanged_s": 0.06834973500008346,
+      "output": "71f983a6e27a1b17dd3d4bb77e07f2b46ea1e4960443452c7e98c605f71054a7",
+      "unchanged_peak_traced_bytes": 4450605,
+      "unchanged_wall_s": [
+        0.06834973500008346,
+        0.06754854499922658,
+        0.06933895600013784
+      ]
+    },
+    "1000": {
+      "database_bytes": 2363392,
+      "first_ingest_s": 0.9282595499989839,
+      "incremental_edit_s": 1.9617573079995054,
+      "median_unchanged_s": 1.3150055280002562,
+      "output": "79f0c80d15d7206e6c5d901a8e6ba7dd30540bbb91f1b3dfa6faea715b4c1996",
+      "unchanged_peak_traced_bytes": 6565650,
+      "unchanged_wall_s": [
+        1.1684865219995118,
+        1.3150055280002562,
+        1.4850815890004014
+      ]
+    }
+  },
+  "driver_sha256": "908d2038c052b644fcbf363b4f2362ff6d4d1f6fdbabb02506c280c2e8d1be50",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "scope": "disposable real Git and SQLite; tracked text only; no neural model",
+  "version": "0.3.5"
+}

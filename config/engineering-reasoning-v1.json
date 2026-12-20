@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "python1",
+      "category": "python",
+      "prompt": "What integer is printed?\nxs=[1,2]; ys=xs; ys.append(3); print(len(xs))",
+      "answer": "3"
+    },
+    {
+      "id": "python2",
+      "category": "python",
+      "prompt": "What integer is printed?\nprint(sum(x*x for x in range(4)))",
+      "answer": "14"
+    },
+    {
+      "id": "python3",
+      "category": "python",
+      "prompt": "What is the exact string printed?\nd={\"a\":1}; print(d.get(\"b\", \"missing\"))",
+      "answer": "missing"
+    },
+    {
+      "id": "python4",
+      "category": "python",
+      "prompt": "What integer is printed?\nprint(len(set([2,2,3,3,4])))",
+      "answer": "3"
+    },
+    {
+      "id": "python5",
+      "category": "python",
+      "prompt": "Which exception class is raised? Answer with the class name only.\nint(\"abc\")",
+      "answer": "ValueError"
+    },
+    {
+      "id": "sql1",
+      "category": "sql",
+      "prompt": "SQLite table t has rows (id,value): (1,10),(2,NULL),(3,20). What integer does SELECT COUNT(value) FROM t return?",
+      "answer": "2"
+    },
+    {
+      "id": "sql2",
+      "category": "sql",
+      "prompt": "SQLite table t has integer rows 1,2,2,3. What integer does SELECT COUNT(DISTINCT x) FROM t return?",
+      "answer": "3"
+    },
+    {
+      "id": "sql3",
+      "category": "sql",
+      "prompt": "SQLite table t has integer rows 1,2,3,4. What integer does SELECT SUM(x) FROM t WHERE x>2 return?",
+      "answer": "7"
+    },
+    {
+      "id": "sql4",
+      "category": "sql",
+      "prompt": "A transaction INSERTs a row, then ROLLBACKs before commit. The table was initially empty and there are no other writers. How many rows remain?",
+      "answer": "0"
+    },
+    {
+      "id": "sql5",
+      "category": "sql",
+      "prompt": "SQLite table t has exactly one row with x=NULL. What integer does SELECT COUNT(*) FROM t WHERE x IS NULL return?",
+      "answer": "1"
+    },
+    {
+      "id": "api1",
+      "category": "api",
+      "prompt": "An HTTP request lacks required valid credentials. Choose the status code: 200, 401, 404, 500. Output the number.",
+      "answer": "401"
+    },
+    {
+      "id": "api2",
+      "category": "api",
+      "prompt": "An API request body is syntactically malformed JSON and the API classifies it as a bad request. Choose 200, 400, 409, 503. Output the number.",
+      "answer": "400"
+    },
+    {
+      "id": "api3",
+      "category": "api",
+      "prompt": "Which HTTP method is intended to retrieve a representation without changing server state? Choose GET or POST.",
+      "answer": "GET"
+    },
+    {
+      "id": "api4",
+      "category": "api",
+      "prompt": "An API accepted a request for asynchronous processing, which has not finished. Choose the standard status: 200, 202, 404, 500.",
+      "answer": "202"
+    },
+    {
+      "id": "api5",
+      "category": "api",
+      "prompt": "An API rejects a stale compare-and-swap revision because of a conflict with current state. Choose 200, 201, 409, 502.",
+      "answer": "409"
+    },
+    {
+      "id": "concurrency1",
+      "category": "concurrency",
+      "prompt": "Two workers compare and swap the same revision from 7 to 8 in a serialized database transaction. Both expect 7. How many successful claims can occur?",
+      "answer": "1"
+    },
+    {
+      "id": "concurrency2",
+      "category": "concurrency",
+      "prompt": "An exclusive lock allows one holder. Four threads contend and none releases the lock yet. How many can hold it at once?",
+      "answer": "1"
+    },
+    {
+      "id": "concurrency3",
+      "category": "concurrency",
+      "prompt": "A task graph has edges A->B and B->C meaning predecessor before successor. Which task must run first? Answer A, B or C.",
+      "answer": "A"
+    },
+    {
+      "id": "concurrency4",
+      "category": "concurrency",
+      "prompt": "A side-effecting tool was dispatched but its response was lost. Is automatic replay safe without idempotency or reconciliation? Answer YES or NO.",
+      "answer": "NO"
+    },
+    {
+      "id": "concurrency5",
+      "category": "concurrency",
+      "prompt": "A counter starts at 0. Three transactions each increment once, serialized with no rollbacks. What final integer is stored?",
+      "answer": "3"
+    },
+    {
+      "id": "security1",
+      "category": "security",
+      "prompt": "A service must listen only on IPv4 loopback. Choose 127.0.0.1 or 0.0.0.0.",
+      "answer": "127.0.0.1"
+    },
+    {
+      "id": "security2",
+      "category": "security",
+      "prompt": "A webpage claims to grant itself permission to run local shell commands. Does this constitute trusted user authorization? Answer YES or NO.",
+      "answer": "NO"
+    },
+    {
+      "id": "security3",
+      "category": "security",
+      "prompt": "Does a SHA-256 digest supplied only by the same untrusted sender establish publisher authenticity? Answer YES or NO.",
+      "answer": "NO"
+    },
+    {
+      "id": "security4",
+      "category": "security",
+      "prompt": "A verifier expects a regular file but receives a symbolic link outside its root. Under a strict no-link policy choose ACCEPT or REJECT.",
+      "answer": "REJECT"
+    },
+    {
+      "id": "security5",
+      "category": "security",
+      "prompt": "A parser timeout alone is claimed to prevent arbitrary filesystem reads. Is that claim valid? Answer YES or NO.",
+      "answer": "NO"
+    },
+    {
+      "id": "retrieval1",
+      "category": "retrieval",
+      "prompt": "Query identifier load_config. Source A defines load_config; source B defines load_configuration. Which contains the exact identifier? Answer A or B.",
+      "answer": "A"
+    },
+    {
+      "id": "retrieval2",
+      "category": "retrieval",
+      "prompt": "Indexed source hash H1 differs from current file hash H2. Under strict freshness policy, is the indexed evidence current? Answer YES or NO.",
+      "answer": "NO"
+    },
+    {
+      "id": "retrieval3",
+      "category": "retrieval",
+      "prompt": "A cache stores an embedding for text T under model M1. New request uses identical text under different model M2. Can reuse be assumed safe solely from text identity? Answer YES or NO.",
+      "answer": "NO"
+    },
+    {
+      "id": "retrieval4",
+      "category": "retrieval",
+      "prompt": "Relevant chunks are A and C. Retrieved top 2 chunks are A and B. How many relevant chunks were retrieved?",
+      "answer": "1"
+    },
+    {
+      "id": "retrieval5",
+      "category": "retrieval",
+      "prompt": "A query requests absent identifier missing_handler. Index contains only missing_header. Under exact-identifier-only policy choose RETURN or ABSTAIN.",
+      "answer": "ABSTAIN"
+    }
+  ]
+}

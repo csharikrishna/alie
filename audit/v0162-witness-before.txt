@@ -1,0 +1,280 @@
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+_____________ test_preflight_rejects_inconsistent_data[duplicate] ______________
+
+change = 'duplicate'
+
+    @pytest.mark.parametrize('change', ['duplicate','impossible','hot','invalid_time','ram'])
+    def test_preflight_rejects_inconsistent_data(change):
+        s=snap()
+        if change=='duplicate':s['gpus'].append(dict(s['gpus'][0]))
+        elif change=='impossible':s['gpus'][0]['vram_free']=s['gpus'][0]['vram_total']+1
+        elif change=='hot':s['gpus'][0]['temperature_c']=90
+        elif change=='invalid_time':s['measured_monotonic']=True
+        else:s['ram_total']=s['ram_available']-1
+>       with pytest.raises(ContractError):hardware.preflight(s,'GPU-a',1,1,1,1 if change=='invalid_time' else 101)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:20: Failed
+_____________ test_preflight_rejects_inconsistent_data[impossible] _____________
+
+change = 'impossible'
+
+    @pytest.mark.parametrize('change', ['duplicate','impossible','hot','invalid_time','ram'])
+    def test_preflight_rejects_inconsistent_data(change):
+        s=snap()
+        if change=='duplicate':s['gpus'].append(dict(s['gpus'][0]))
+        elif change=='impossible':s['gpus'][0]['vram_free']=s['gpus'][0]['vram_total']+1
+        elif change=='hot':s['gpus'][0]['temperature_c']=90
+        elif change=='invalid_time':s['measured_monotonic']=True
+        else:s['ram_total']=s['ram_available']-1
+>       with pytest.raises(ContractError):hardware.preflight(s,'GPU-a',1,1,1,1 if change=='invalid_time' else 101)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:20: Failed
+________________ test_preflight_rejects_inconsistent_data[hot] _________________
+
+change = 'hot'
+
+    @pytest.mark.parametrize('change', ['duplicate','impossible','hot','invalid_time','ram'])
+    def test_preflight_rejects_inconsistent_data(change):
+        s=snap()
+        if change=='duplicate':s['gpus'].append(dict(s['gpus'][0]))
+        elif change=='impossible':s['gpus'][0]['vram_free']=s['gpus'][0]['vram_total']+1
+        elif change=='hot':s['gpus'][0]['temperature_c']=90
+        elif change=='invalid_time':s['measured_monotonic']=True
+        else:s['ram_total']=s['ram_available']-1
+>       with pytest.raises(ContractError):hardware.preflight(s,'GPU-a',1,1,1,1 if change=='invalid_time' else 101)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:20: Failed
+____________ test_preflight_rejects_inconsistent_data[invalid_time] ____________
+
+change = 'invalid_time'
+
+    @pytest.mark.parametrize('change', ['duplicate','impossible','hot','invalid_time','ram'])
+    def test_preflight_rejects_inconsistent_data(change):
+        s=snap()
+        if change=='duplicate':s['gpus'].append(dict(s['gpus'][0]))
+        elif change=='impossible':s['gpus'][0]['vram_free']=s['gpus'][0]['vram_total']+1
+        elif change=='hot':s['gpus'][0]['temperature_c']=90
+        elif change=='invalid_time':s['measured_monotonic']=True
+        else:s['ram_total']=s['ram_available']-1
+>       with pytest.raises(ContractError):hardware.preflight(s,'GPU-a',1,1,1,1 if change=='invalid_time' else 101)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:20: Failed
+________________ test_preflight_rejects_inconsistent_data[ram] _________________
+
+change = 'ram'
+
+    @pytest.mark.parametrize('change', ['duplicate','impossible','hot','invalid_time','ram'])
+    def test_preflight_rejects_inconsistent_data(change):
+        s=snap()
+        if change=='duplicate':s['gpus'].append(dict(s['gpus'][0]))
+        elif change=='impossible':s['gpus'][0]['vram_free']=s['gpus'][0]['vram_total']+1
+        elif change=='hot':s['gpus'][0]['temperature_c']=90
+        elif change=='invalid_time':s['measured_monotonic']=True
+        else:s['ram_total']=s['ram_available']-1
+>       with pytest.raises(ContractError):hardware.preflight(s,'GPU-a',1,1,1,1 if change=='invalid_time' else 101)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:20: Failed
+_____________________ test_resource_gate_rejects_hardlink ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_resource_gate_rejects_har0')
+
+    def test_resource_gate_rejects_hardlink(tmp_path):
+        a=tmp_path/'a';a.write_bytes(b'keep')
+        try:os.link(a,tmp_path/'lock')
+        except OSError:pytest.skip('hardlink unavailable')
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:26: Failed
+___________________________ test_db_rejects_hardlink ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_db_rejects_hardlink0')
+
+    def test_db_rejects_hardlink(tmp_path):
+        from alie.agent_store import AgentStore
+        AgentStore(tmp_path/'a')
+        try:os.link(tmp_path/'a',tmp_path/'b')
+        except OSError:pytest.skip('hardlink unavailable')
+>       with pytest.raises(ContractError):AgentStore(tmp_path/'b')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:35: Failed
+__________________ test_watchdog_rejects_negative_reservation __________________
+
+    def test_watchdog_rejects_negative_reservation():
+        async def go():
+            w=Watchdog(lambda:{'t':100,'ram':2**33,'vram':2**33,'commit':2**33},clock=lambda:101)
+            with pytest.raises(ContractError):await w.check({'ram':-1,'vram':0,'commit':0})
+>       asyncio.run(go())
+
+tests/test_v0162_witness_tmp.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def go():
+        w=Watchdog(lambda:{'t':100,'ram':2**33,'vram':2**33,'commit':2**33},clock=lambda:101)
+>       with pytest.raises(ContractError):await w.check({'ram':-1,'vram':0,'commit':0})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:40: Failed
+_________________ test_calibration_plan_rejects_mixed_runtime __________________
+
+    def test_calibration_plan_rejects_mixed_runtime():
+        a,b=profile(),profile(context=16384,runtime_hash='9'*64)
+>       with pytest.raises(ContractError):calibration.plan([a.record,b.record],a.id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:45: Failed
+_____________ test_calibration_rejects_noncomparable_prompt_counts _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_calibration_rejects_nonco0')
+
+    def test_calibration_rejects_noncomparable_prompt_counts(tmp_path):
+        a,b=profile(),profile(context=16384)
+        def trial(p,*_):
+            r=result(p)
+            if p.id==b.id:r['measurements'][0]['prompt_tokens']+=1
+            return r
+        r=calibration.execute([a.record,b.record],a.id,tmp_path/'run',trial)
+>       assert not r['completed'] and r['recommended_profile'] is None
+E       assert (not True)
+
+tests/test_v0162_witness_tmp.py:54: AssertionError
+_________________ test_calibration_physical_evidence_required __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_calibration_physical_evid0')
+
+    def test_calibration_physical_evidence_required(tmp_path):
+        a=profile()
+        r=calibration.execute([a.record],a.id,tmp_path/'run',lambda p,*_:result(p,environment='windows_lab'))
+>       assert not r['completed'] and 'resource evidence' in r['detail']
+E       assert (not True)
+
+tests/test_v0162_witness_tmp.py:59: AssertionError
+_______________ test_invalid_offline_type_rejected_before_writes _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_invalid_offline_type_reje0')
+
+    def test_invalid_offline_type_rejected_before_writes(tmp_path):
+        from alie.install import install
+>       with pytest.raises(ContractError,match='offline'):install(tmp_path,tmp_path/'work',offline='false')
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v0162_witness_tmp.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = PosixPath('/tmp/pytest-of-root/pytest-113/test_invalid_offline_type_reje0')
+work = PosixPath('/tmp/pytest-of-root/pytest-113/test_invalid_offline_type_reje0/work')
+architect = None, archive = None, supplement = None, jobs = 2
+
+    def install(repo,work,architect=None,archive=None,supplement=None,jobs=2,*,offline=False):
+        from .profiles import integer
+        integer(jobs,1,4)
+        repo,work=Path(repo).absolute(),Path(work).absolute()
+        for root in (repo,work):
+            for p in (root,*root.parents):reject_link(p)
+>       if platform.system()!='Windows': raise ContractError('setup requires native Windows x64')
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: setup requires native Windows x64
+
+alie/install.py:178: ContractError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_invalid_offline_type_reje0')
+
+    def test_invalid_offline_type_rejected_before_writes(tmp_path):
+        from alie.install import install
+>       with pytest.raises(ContractError,match='offline'):install(tmp_path,tmp_path/'work',offline='false')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'offline'
+E         Actual message: 'setup requires native Windows x64'
+
+tests/test_v0162_witness_tmp.py:63: AssertionError
+_____________________ test_bounded_json_rejects_directory ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_bounded_json_rejects_dire0')
+
+    def test_bounded_json_rejects_directory(tmp_path):
+        from alie.knowledge_cli import read_json_bounded
+>       with pytest.raises(ContractError):read_json_bounded(tmp_path)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v0162_witness_tmp.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/knowledge_cli.py:19: in read_json_bounded
+    with path.open('rb') as f: b=f.read(maximum+1)
+         ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-113/test_bounded_json_rejects_dire0')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IsADirectoryError: [Errno 21] Is a directory: '/tmp/pytest-of-root/pytest-113/test_bounded_json_rejects_dire0'
+
+/usr/lib/python3.13/pathlib/_local.py:539: IsADirectoryError
+__________________ test_lifecycle_rejects_invalid_transitions __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-113/test_lifecycle_rejects_invalid0')
+
+    def test_lifecycle_rejects_invalid_transitions(tmp_path):
+        from alie.lifecycle import ForegroundRun,read_state
+        r=ForegroundRun(tmp_path)
+>       with pytest.raises(ContractError):r.publish('ready')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0162_witness_tmp.py:73: Failed
+=========================== short test summary info ============================
+FAILED tests/test_v0162_witness_tmp.py::test_preflight_rejects_inconsistent_data[duplicate] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_preflight_rejects_inconsistent_data[impossible] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_preflight_rejects_inconsistent_data[hot] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_preflight_rejects_inconsistent_data[invalid_time] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_preflight_rejects_inconsistent_data[ram] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_resource_gate_rejects_hardlink - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_db_rejects_hardlink - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_watchdog_rejects_negative_reservation - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_calibration_plan_rejects_mixed_runtime - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0162_witness_tmp.py::test_calibration_rejects_noncomparable_prompt_counts - assert (not True)
+FAILED tests/test_v0162_witness_tmp.py::test_calibration_physical_evidence_required - assert (not True)
+FAILED tests/test_v0162_witness_tmp.py::test_invalid_offline_type_rejected_before_writes - AssertionError: Regex pattern did not match.
+  Expected regex: 'offline'
+  Actual message: 'setup requires native Windows x64'
+FAILED tests/test_v0162_witness_tmp.py::test_bounded_json_rejects_directory - IsADirectoryError: [Errno 21] Is a directory: '/tmp/pytest-of-root/pytest-113/test_bounded_json_rejects_dire0'
+FAILED tests/test_v0162_witness_tmp.py::test_lifecycle_rejects_invalid_transitions - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+14 failed in 1.52s

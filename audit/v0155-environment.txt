@@ -1,0 +1,7 @@
+Python 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
+Platform Linux-6.18.64-x86_64-with-glibc2.41
+SQLite 3.46.1
+PowerShell available: False
+Native sqlite-vec reused from dev3: 88a7e926682cde30d724ca76e671ac9a92120d57a61df2ad1810b98e6d8aaec3
+Baseline manifest: 351/351 verified
+No physical Windows, CUDA model or live IDE qualification performed.

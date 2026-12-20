@@ -1,0 +1,5 @@
+{
+  "action": "stop",
+  "reason": "manual reconciliation required",
+  "checkpoint": "de0cdf00d29259d809202bb706fbf728cf208dbe0e290c732910b3adb22d8b7f"
+}

@@ -1,0 +1,258 @@
+{
+  "actual_query_plans": {
+    "legacy": {
+      "plan": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH agent_events USING INDEX agent_event_scope (workflow=? AND agent=?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "version": 0
+    },
+    "migrated": {
+      "plan": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH agent_events USING INDEX agent_revision_unique (workflow=? AND agent=?)"
+        ]
+      ],
+      "version": 1
+    }
+  },
+  "cases": {
+    "fresh_gateway_import": {
+      "median_first_tool_s": 0.0005922019990975969,
+      "median_import_s": 1.8807834020008158,
+      "median_rss_import": 131399680,
+      "median_rss_text_only": 131399680,
+      "median_rss_tool": 131403776,
+      "median_text_only_s": 2.92370004899567e-05,
+      "observations": [
+        {
+          "first_tool_s": 0.0005627969985653181,
+          "import_s": 1.876487690000431,
+          "rss_import": 131424256,
+          "rss_text_only": 131424256,
+          "rss_tool": 131428352,
+          "schema_loaded_at_import": true,
+          "text_only_s": 2.9205999453552067e-05
+        },
+        {
+          "first_tool_s": 0.0008619069994892925,
+          "import_s": 2.0204407870005525,
+          "rss_import": 131379200,
+          "rss_text_only": 131379200,
+          "rss_tool": 131383296,
+          "schema_loaded_at_import": true,
+          "text_only_s": 3.788799949688837e-05
+        },
+        {
+          "first_tool_s": 0.0005922019990975969,
+          "import_s": 1.8807834020008158,
+          "rss_import": 131399680,
+          "rss_text_only": 131399680,
+          "rss_tool": 131403776,
+          "schema_loaded_at_import": true,
+          "text_only_s": 2.92370004899567e-05
+        }
+      ]
+    },
+    "overview_16": {
+      "agents": 16,
+      "checkpoint_loads": 64,
+      "cpu_s": [
+        0.02697393299999984,
+        0.02566133500000012,
+        0.024145492000000157
+      ],
+      "edges": 48,
+      "median_cpu_s": 0.02566133500000012,
+      "median_wall_s": 0.02583185000003141,
+      "output": "c2be7165ca2537e6f6b5f9bc45ed8372ae8359f405a3eed119fc2552afae5c80",
+      "python_peak_traced_bytes": 95405,
+      "wall_s": [
+        0.026986397999280598,
+        0.02583185000003141,
+        0.024148782998963725
+      ]
+    },
+    "overview_32": {
+      "agents": 32,
+      "checkpoint_loads": 224,
+      "cpu_s": [
+        0.10686259200000015,
+        0.059663283000000344,
+        0.0695089219999998
+      ],
+      "edges": 192,
+      "median_cpu_s": 0.0695089219999998,
+      "median_wall_s": 0.06952267799897527,
+      "output": "79ddf89ef13891cc19b6720cbda5855586838a90703971f79ef3cfdb2b26f4f2",
+      "python_peak_traced_bytes": 164046,
+      "wall_s": [
+        0.10873986700062233,
+        0.059793079999508336,
+        0.06952267799897527
+      ]
+    },
+    "overview_64": {
+      "agents": 64,
+      "checkpoint_loads": 832,
+      "cpu_s": [
+        0.23845936100000031,
+        0.40156467600000045,
+        0.2681054789999999
+      ],
+      "edges": 768,
+      "median_cpu_s": 0.2681054789999999,
+      "median_wall_s": 0.26829246600027545,
+      "output": "4cb7461899b65ff3b204110273710e6e0e3e86c1484a174e04812e7147b407a8",
+      "python_peak_traced_bytes": 326811,
+      "wall_s": [
+        0.23849071599943272,
+        0.4018620299993927,
+        0.26829246600027545
+      ]
+    },
+    "quota_10000_per_table": {
+      "cpu_s": [
+        0.0034324309999993474,
+        0.009536358999999273,
+        0.008025929999999626
+      ],
+      "median_cpu_s": 0.008025929999999626,
+      "median_wall_s": 0.008028305001062108,
+      "output": true,
+      "python_peak_traced_bytes": 1813,
+      "sql_statements": 6,
+      "wall_s": [
+        0.00344171200049459,
+        0.009538754000459448,
+        0.008028305001062108
+      ]
+    },
+    "quota_1000_per_table": {
+      "cpu_s": [
+        0.0002956000000002845,
+        0.00024001500000014886,
+        0.00024051000000024914
+      ],
+      "median_cpu_s": 0.00024051000000024914,
+      "median_wall_s": 0.00024096000015561003,
+      "output": true,
+      "python_peak_traced_bytes": 1781,
+      "sql_statements": 6,
+      "wall_s": [
+        0.00029848200028936844,
+        0.00024066900004982017,
+        0.00024096000015561003
+      ]
+    },
+    "quota_100_per_table": {
+      "cpu_s": [
+        0.0008193719999995963,
+        3.942800000000801e-05,
+        3.666200000029818e-05
+      ],
+      "median_cpu_s": 3.942800000000801e-05,
+      "median_wall_s": 4.012999852420762e-05,
+      "output": true,
+      "python_peak_traced_bytes": 1749,
+      "sql_statements": 6,
+      "wall_s": [
+        0.0008265540000138571,
+        4.012999852420762e-05,
+        3.7152000004425645e-05
+      ]
+    },
+    "unchanged_repo_16": {
+      "cpu_s": [
+        0.05422103700000047,
+        0.07576626600000047,
+        0.04288268599999956
+      ],
+      "files": 16,
+      "median_cpu_s": 0.05422103700000047,
+      "median_wall_s": 0.07826010700046027,
+      "output": "1ecf444d2bd887712d8a537932d491b2a7066ac831c8316d571658d3f9422300",
+      "python_peak_traced_bytes": 5256985,
+      "sqlite_bytes": 1515520,
+      "tracked_bytes": 249600,
+      "wall_s": [
+        0.07826010700046027,
+        0.1121240080010466,
+        0.06266786699961813
+      ]
+    },
+    "unchanged_repo_64": {
+      "cpu_s": [
+        0.28621034499999976,
+        0.27478467599999945,
+        0.28638022500000027
+      ],
+      "files": 64,
+      "median_cpu_s": 0.28621034499999976,
+      "median_wall_s": 0.31678662299964344,
+      "output": "09d596e8d4d6891c7c0cbee3dc7c9b8ce6c038ab0f389ab333d8b948dd7283ab",
+      "python_peak_traced_bytes": 8345247,
+      "sqlite_bytes": 5799936,
+      "tracked_bytes": 998400,
+      "wall_s": [
+        0.32078116399861756,
+        0.3157987430004141,
+        0.31678662299964344
+      ]
+    },
+    "vector_write": {
+      "cpu_s": [
+        0.017540096999999477,
+        0.030723118000000937,
+        0.038069342000000006
+      ],
+      "dim": 384,
+      "median_cpu_s": 0.030723118000000937,
+      "median_wall_s": 0.032526599999982864,
+      "output": "2290129460ea8189a2247aa1d7adf18d7224907cd62b729ba78e4beeaa9485a9",
+      "payload_bytes": 187392,
+      "python_peak_traced_bytes": 228665,
+      "vectors": 122,
+      "wall_s": [
+        0.02169253200008825,
+        0.032526599999982864,
+        0.04069533299843897
+      ]
+    }
+  },
+  "cleanup": {
+    "handles_after": 4,
+    "handles_before": 4,
+    "note": "allocator retention is not proof of a leak",
+    "operations": 250,
+    "rss_bytes": [
+      132804608,
+      132804608,
+      132804608,
+      132804608,
+      132804608,
+      132804608
+    ]
+  },
+  "logical_cpus": 5,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "repeats": 3,
+  "schema": 1,
+  "scope": "software-only synthetic workloads; no model inference",
+  "sqlite": "3.46.1",
+  "version": "0.3.2"
+}

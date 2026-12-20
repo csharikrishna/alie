@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "archive_sha256": "a1d63ee71ae807a066d564a3a70b1269e66266a16129812c28ff56a8d51f796f",
+  "manifest_sha256": "c8d426c1cff59b973004eab3614d969869327b2889cbac4261a6ea705eeeadeb",
+  "snapshots": {
+    "llama.cpp-pinned": {
+      "name": "llama.cpp-pinned",
+      "url": "https://github.com/ggml-org/llama.cpp.git",
+      "commit": "1579b02545274244eb159d204218d8dfab37baf0",
+      "requested_tag": "v1.1.1",
+      "license_path": "LICENSE",
+      "license_sha256": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285",
+      "known_missing": [
+        "src/models",
+        "tools/mtmd/models/models.h",
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "files": 4392,
+      "bytes": 120765356,
+      "tree_sha256": "13c21530657d7c9e1126111ddd3c529e83599f2972ed1f7ed7bda3d65f4854f2"
+    },
+    "llama-swap-pinned": {
+      "name": "llama-swap-pinned",
+      "url": "https://github.com/mostlygeek/llama-swap.git",
+      "commit": "d7950a921be6863eb08fafd93bc9b410a1cdfa0e",
+      "requested_tag": "v282",
+      "license_path": "LICENSE.md",
+      "license_sha256": "f95094ab3348b91a2c37ef6b6a9f444bf3780689d56be76c69179fbfcf1031c0",
+      "known_missing": [],
+      "files": 1160,
+      "bytes": 14254543,
+      "tree_sha256": "41ab5e5ecd8b4fc48e062f0fbb2bf78d51c4995b82bceb6e619bcae4fba4d012"
+    },
+    "llama.cpp-current": {
+      "name": "llama.cpp-current",
+      "url": "https://github.com/ggml-org/llama.cpp.git",
+      "commit": "e985837fb173deda811150be0f003d585c950504",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285",
+      "known_missing": [
+        "src/models",
+        "tools/mtmd/models/models.h",
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "files": 4629,
+      "bytes": 126051607,
+      "tree_sha256": "75e29b3e3bad4c8681b584fcb69e969c0f1dfd5cdb5faa1e9a253d9cfdfec840"
+    },
+    "llama-swap-current": {
+      "name": "llama-swap-current",
+      "url": "https://github.com/mostlygeek/llama-swap.git",
+      "commit": "092773960f775544c98d5b7734933279537eec2b",
+      "requested_tag": null,
+      "license_path": "LICENSE.md",
+      "license_sha256": "f95094ab3348b91a2c37ef6b6a9f444bf3780689d56be76c69179fbfcf1031c0",
+      "known_missing": [],
+      "files": 1164,
+      "bytes": 14290846,
+      "tree_sha256": "b26c275d1053fa99bb4253d95f3905d6a397c6bab2664cd695270ac46375640b"
+    },
+    "tandem.cpp": {
+      "name": "tandem.cpp",
+      "url": "https://github.com/ewhacc/tandem.cpp.git",
+      "commit": "6bf15136c20b06490b2b4073669fcb0521132b56",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "cf84862d0569e8831211957ad6afc275961f7c006626942d58d8c1de52ce6c76",
+      "known_missing": [
+        "src/models",
+        "tools/mtmd/models/models.h",
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "files": 4500,
+      "bytes": 123831420,
+      "tree_sha256": "32371aef7654459b1fd54937348ff55044a19dfa5d2108402af181ad21cde329"
+    },
+    "RustingStrata": {
+      "name": "RustingStrata",
+      "url": "https://github.com/RustingStudio/RustingStrata.git",
+      "commit": "ca1ec6f62bf5f8623d67531ed8e1d572570932ba",
+      "requested_tag": null,
+      "license_path": "LICENSE.md",
+      "license_sha256": "06508220fa942c00ca24255fff873debc997de7c3d151dd8212020e4a7c4a3e9",
+      "known_missing": [],
+      "files": 483,
+      "bytes": 15713426,
+      "tree_sha256": "281cc8a5ee753997abda596fbb4ff926f39efcb386c9d22f68419d5098293df6"
+    },
+    "moe-cache": {
+      "name": "moe-cache",
+      "url": "https://github.com/IbrahimSiddiqui007/moe-cache.git",
+      "commit": "420973938d68971cdf19f468b189749dd36d8815",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "9d190bfc489713a9040eecbf12a9ed3979b88e0d31b3d0e56694e67c4ee520f7",
+      "known_missing": [],
+      "files": 798,
+      "bytes": 18093862,
+      "tree_sha256": "c05ed302ce4099a974aa92670a6b98a5a561d89c4a8148dcb76fc1c0b70fb5f8"
+    },
+    "GridCore": {
+      "name": "GridCore",
+      "url": "https://github.com/w512/GridCore.git",
+      "commit": "c30f46d57816781a4f9d0b9c864182750470bf47",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "25a2ee8efdee65166747dfc98abaff2c1088245a108364d09c162bd44a108bd2",
+      "known_missing": [],
+      "files": 111,
+      "bytes": 1322244,
+      "tree_sha256": "e5487e574d6a18fa42d6cfc4bc0ff56289d1e45173f4e30f0d63050b584326a8"
+    },
+    "Strata": {
+      "name": "Strata",
+      "url": "https://github.com/Niko1221/Strata.git",
+      "commit": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "949b9b0aada7476006469e58ee4ffb0e0f68c2d9137e90a356757b61a09d37f0",
+      "known_missing": [],
+      "files": 9451,
+      "bytes": 178927657,
+      "tree_sha256": "fb9f9631dfa69767aba0b1cc0c2a864f1124d06eb0c5b7c78ee4ba5fc38ff481"
+    },
+    "PolyStrata": {
+      "name": "PolyStrata",
+      "url": "https://github.com/simplexai-labs/PolyStrata.git",
+      "commit": "88dcc0ab182b7d8c4f74eea74d8712d57bbb4d9d",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "f93600213c509b193a55ee9afb34b63582828911c289f907863e0d3acc8be0d3",
+      "known_missing": [],
+      "files": 9988,
+      "bytes": 173052382,
+      "tree_sha256": "84b61a346a53245407c5006c541a9c98a99ee9dfb8f6c3474a4417d148191939"
+    },
+    "Betelgeuse": {
+      "name": "Betelgeuse",
+      "url": "https://github.com/Betelgeuse-AI/Betelgeuse.git",
+      "commit": "957ba270805487823396c59ea4e09339bb4680b5",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285",
+      "known_missing": [
+        "src/models",
+        "tools/mtmd/models/models.h",
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "files": 4853,
+      "bytes": 131596830,
+      "tree_sha256": "ae3af7fb571175bcdc0e791ddd1cfc702251ab80f8f7fc721360f32366ff8e10"
+    },
+    "ik_llama.cpp": {
+      "name": "ik_llama.cpp",
+      "url": "https://github.com/ikawrakow/ik_llama.cpp.git",
+      "commit": "bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "108649af2140a4b98edbd3be6b19c54ec9d774309da637deb0501f0239a5e708",
+      "known_missing": [],
+      "files": 2776,
+      "bytes": 68457412,
+      "tree_sha256": "f1a00c983e795f1e3cb3167fa0e58f8377278703f8e807e6c601ca3f2eb56962"
+    },
+    "LocalAI": {
+      "name": "LocalAI",
+      "url": "https://github.com/mudler/LocalAI.git",
+      "commit": "35147a67ea05977223ff045626550c1cf8d4b78d",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "e56e593cbd4fb9aa3ad9fdd245babcef3929a56bb0150edd46dc97078046cb34",
+      "known_missing": [],
+      "files": 15041,
+      "bytes": 170957472,
+      "tree_sha256": "649ae092d34c13b348d59cfb770be6c6e4483302a40b4609b4bdd2080855c75c"
+    },
+    "plinth": {
+      "name": "plinth",
+      "url": "https://github.com/Scorp1o117/plinth.git",
+      "commit": "9c2232eaece231af4a203392c91285521c9d50fa",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+      "known_missing": [],
+      "files": 2278,
+      "bytes": 184323594,
+      "tree_sha256": "52ae1a4605ff62662c3cc28a6249562473b296b130d5eef82497d7628ce9aa9c"
+    },
+    "huggingface_hub": {
+      "name": "huggingface_hub",
+      "url": "https://github.com/huggingface/huggingface_hub.git",
+      "commit": "05091b94e5b750494703d5cbc28b4fe87b6b4462",
+      "requested_tag": null,
+      "license_path": "LICENSE",
+      "license_sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+      "known_missing": [],
+      "files": 404,
+      "bytes": 6688734,
+      "tree_sha256": "b51564e2894842353b259ff9add69e2484e027afbfb50156b1a0391899d5ea10"
+    }
+  },
+  "provenance": "User-provided archive, not independently verified Git trees; known incomplete source snapshots."
+}

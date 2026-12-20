@@ -1,0 +1,1 @@
+{"action":"compact-review","workflow":"demo","agent":"worker","revision":0,"keep":2,"source_hash":"REPLACE_WITH_PLAN_SOURCE_HASH","summary":{"facts":[],"decisions":[],"open_tasks":[],"risks":[],"omitted":[]},"requirements":[{"source":"REPLACE_WITH_SOURCE_ID","literal":"8090"}]}

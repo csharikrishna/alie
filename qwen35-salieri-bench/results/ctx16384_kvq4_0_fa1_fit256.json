@@ -1,0 +1,195 @@
+{
+  "tag": "ctx16384_kvq4_0_fa1_fit256",
+  "model": "qwen3.5-4b-salieri:q4_k_m",
+  "num_ctx": 16384,
+  "kv_cache": "q4_0",
+  "flash_attn": "1",
+  "status": "OK",
+  "baseline_gpu": {
+    "total_mib": 4096.0,
+    "used_mib": 0.0,
+    "free_mib": 3935.0,
+    "util_pct": 0.0,
+    "temp_c": 84.4
+  },
+  "baseline_ram_mb": {
+    "used": 7536.3,
+    "avail": 8684.6
+  },
+  "ollama_ps": {
+    "name": "qwen3.5-4b-salieri:q4_k_m",
+    "model": "qwen3.5-4b-salieri:q4_k_m",
+    "size": 3045337332,
+    "digest": "8e7017a214a1245b2f728967f57f2ec836fb443bf98b2f9de341c3e63d884939",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "4.3B",
+      "quantization_level": "Q4_K_M"
+    },
+    "expires_at": "2026-12-19T21:54:13.0651418+05:30",
+    "size_vram": 3045337332,
+    "context_length": 16384,
+    "runner": "llamacpp",
+    "gpu_offload_pct": 100.0,
+    "size_mib": 2904.3,
+    "size_vram_mib": 2904.3
+  },
+  "warmup": {
+    "content": "READY",
+    "thinking": "",
+    "done_reason": "stop",
+    "ttft_s": 4.618,
+    "wall_s": 12.339,
+    "load_s": 4.131,
+    "total_s": 12.238,
+    "prompt_eval_count": 17,
+    "prompt_eval_s": 0.383,
+    "prompt_tps": 44.33,
+    "eval_count": 2,
+    "eval_s": 7.722,
+    "eval_tps": 0.26,
+    "resources": {
+      "samples": 57,
+      "peak_vram_used_mib": 2977.0,
+      "min_vram_free_mib": 959.0,
+      "peak_gpu_util_pct": 25.0,
+      "peak_ram_used_mb": 8944.0,
+      "min_ram_avail_mb": 7276.9
+    }
+  },
+  "tests": [
+    {
+      "name": "short_warm_nothink",
+      "content": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in s:\n        if char in mapping:\n            if not stack or stack[-1] != mapping[char]:\n                return False\n            stack.pop()\n        elif char in '([{':\n            stack.append(char)\n    \n    return len(stack) == 0\n```",
+      "thinking": "",
+      "done_reason": "stop",
+      "ttft_s": 0.446,
+      "wall_s": 3.11,
+      "load_s": 0.01,
+      "total_s": 3.107,
+      "prompt_eval_count": 47,
+      "prompt_eval_s": 0.404,
+      "prompt_tps": 116.35,
+      "eval_count": 101,
+      "eval_s": 2.666,
+      "eval_tps": 37.88,
+      "resources": {
+        "samples": 15,
+        "peak_vram_used_mib": 2971.0,
+        "min_vram_free_mib": 965.0,
+        "peak_gpu_util_pct": 96.0,
+        "peak_ram_used_mb": 8996.5,
+        "min_ram_avail_mb": 7224.4
+      }
+    },
+    {
+      "name": "short_warm_think",
+      "content": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    bracket_map = {')': '(', ']': '[', '}': '{'}\n    \n    for char in s:\n        if char in bracket_map.values():\n            stack.append(char)\n        elif char in bracket_map:\n            if not stack or stack[-1] != bracket_map[char]:\n                return False\n            stack.pop()\n    \n    return len(stack) == 0\n```",
+      "thinking": "I need to write a concise Python function that checks if brackets are balanced in a string. The function should handle (), [], {} and ignore other characters.\n\nLet me think about the approach:\n1. I'll use a stack to track opening brackets\n2. When I encounter an opening bracket, I push it onto the stack\n3. When I encounter a closing bracket, I check if it matches the top of the stack\n4. At the end, the stack should be empty for balanced brackets\n\nLet me write this concisely:\n\n```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    bracket_map = {')': '(', ']': '[', '}': '{'}\n    \n    for char in s:\n        if char in bracket_map.values():\n            stack.append(char)\n        elif char in bracket_map:\n            if not stack or stack[-1] != bracket_map[char]:\n                return False\n            stack.pop()\n    \n    return len(stack) == 0\n```\n\nThis is concise and handles the requirements. Let me verify:\n- It checks () [], {} brackets\n- Ignores other characters (only processes bracket characters)\n- Returns True if balanced, False otherwise\n\nI could make it even more concise using collections.deque or just a simple list. Let me keep it simple with list since it's already concise.\n\nActually, I can make it more concise by using a set for opening brackets and checking membership:\n\n```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    bracket_map = {')': '(', ']': '[', '}': '{'}\n    opens = {'(', '[', '{'}\n    \n    for char in s:\n        if char in opens:\n            stack.append(char)\n        elif char in bracket_map:\n            if stack and stack[-1] == bracket_map[char]:\n                stack.pop()\n            else:\n                return False\n    \n    return len(stack) == 0\n```\n\nThis is good. I'll output just the code block as requested.",
+      "done_reason": "stop",
+      "ttft_s": 0.086,
+      "wall_s": 14.723,
+      "load_s": 0.005,
+      "total_s": 14.722,
+      "prompt_eval_count": 45,
+      "prompt_eval_s": 0.06,
+      "prompt_tps": 749.58,
+      "eval_count": 547,
+      "eval_s": 14.636,
+      "eval_tps": 37.37,
+      "resources": {
+        "samples": 73,
+        "peak_vram_used_mib": 2971.0,
+        "min_vram_free_mib": 965.0,
+        "peak_gpu_util_pct": 97.0,
+        "peak_ram_used_mb": 9049.2,
+        "min_ram_avail_mb": 7171.7
+      }
+    },
+    {
+      "name": "long_multi_needle",
+      "target_tokens": 12451,
+      "needles": {
+        "start": "ALPHA_2824_KESTREL",
+        "mid": "BETA_5506_VECTOR",
+        "end": "GAMMA_4657_PULSE",
+        "sum_value": 531
+      },
+      "parsed": {
+        "token_start": "ALPHA_2824_KESTREL",
+        "token_mid": "BETA_5506_VECTOR",
+        "token_end": "GAMMA_4657_PULSE",
+        "part_sum": 531
+      },
+      "checks": {
+        "start_ok": true,
+        "mid_ok": true,
+        "end_ok": true,
+        "sum_ok": true
+      },
+      "score": "4/4",
+      "silent_truncation_suspected": false,
+      "content": "{\n  \"token_start\": \"ALPHA_2824_KESTREL\",\n  \"token_mid\": \"BETA_5506_VECTOR\",\n  \"token_end\": \"GAMMA_4657_PULSE\",\n  \"part_sum\": 531\n}",
+      "thinking": "",
+      "done_reason": "stop",
+      "ttft_s": 107.66,
+      "wall_s": 109.808,
+      "load_s": 0.006,
+      "total_s": 109.797,
+      "prompt_eval_count": 11864,
+      "prompt_eval_s": 107.609,
+      "prompt_tps": 110.25,
+      "eval_count": 67,
+      "eval_s": 2.148,
+      "eval_tps": 31.2,
+      "resources": {
+        "samples": 532,
+        "peak_vram_used_mib": 2977.0,
+        "min_vram_free_mib": 959.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9242.3,
+        "min_ram_avail_mb": 6978.6
+      }
+    }
+  ],
+  "log_evidence": {
+    "offload": [
+      "common_memory_breakdown_print: | memory breakdown [MiB] | total   free    self   model   context   compute    unaccounted |",
+      "common_memory_breakdown_print: |   - CUDA0 (GTX 1650)   |  4095 = 3296 + (2909 =  2572 +     196 +     140) +       -2110 |",
+      "common_memory_breakdown_print: |   - Host               |                  533 =   497 +       0 +      36                |",
+      "load_tensors: offloading 32 repeating layers to GPU",
+      "load_tensors: offloaded 34/34 layers to GPU",
+      "load_tensors:        CUDA0 model buffer size =  2572.86 MiB",
+      "llama_kv_cache:      CUDA0 KV buffer size =   144.00 MiB",
+      "init_rotation:      CUDA0 rotation buffer size =     2.13 MiB",
+      "llama_memory_recurrent:      CUDA0 RS buffer size =    50.25 MiB",
+      "sched_reserve:      CUDA0 compute buffer size =   135.02 MiB"
+    ],
+    "kv_and_fa": [
+      "time=2026-12-19T21:38:51.983+05:30 level=INFO source=routes.go:2521 msg=\"server config\" env=\"map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: LLAMA_ARG_FIT:on LLAMA_ARG_FIT_TARGET:256 NO_PROXY: OLLAMA_CONTE",
+      "time=2026-12-19T21:39:01.935+05:30 level=INFO source=llama_server.go:494 msg=\"starting llama-server\" cmd=\"C:\\\\Users\\\\cshar\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama\\\\llama-server.exe --model C:\\\\Users\\\\cshar\\\\.ollama\\\\models\\\\blobs\\\\sha256-3bd1db1ad428f117d4ef77ce11d6e749839430e22356a5f7ec6da44",
+      "llama_context: n_ctx                 = 16384",
+      "llama_context: flash_attn            = enabled",
+      "llama_kv_cache:      CUDA0 KV buffer size =   144.00 MiB",
+      "llama_kv_cache: size =  144.00 MiB ( 16384 cells,   8 layers,  1/1 seqs), K (q4_0):   72.00 MiB, V (q4_0):   72.00 MiB",
+      "llama_kv_cache: n_rot_k = 256, n_embd_head_k_all = 256",
+      "llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 256",
+      "llama_memory_recurrent:      CUDA0 RS buffer size =    50.25 MiB",
+      "llama_memory_recurrent: size =   50.25 MiB (     1 cells,  32 layers,  1 seqs  0 rs_seq), R (f32):    2.25 MiB, S (f32):   48.00 MiB, P (f32):    0.00 MiB",
+      "slot   load_model: id  0 | task -1 | new slot, n_ctx = 16384"
+    ],
+    "errors": [],
+    "fit": [
+      "time=2026-12-19T21:38:51.983+05:30 level=INFO source=routes.go:2521 msg=\"server config\" env=\"map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: LLAMA_ARG_FIT:on LLAMA_ARG_FIT_TARGET:256 NO_PROXY: OLLAMA_CONTE",
+      "time=2026-12-19T21:39:01.935+05:30 level=INFO source=llama_server.go:494 msg=\"starting llama-server\" cmd=\"C:\\\\Users\\\\cshar\\\\AppData\\\\Local\\\\Programs\\\\Ollama\\\\lib\\\\ollama\\\\llama-server.exe --model C:\\\\Users\\\\cshar\\\\.ollama\\\\models\\\\blobs\\\\sha256-3bd1db1ad428f117d4ef77ce11d6e749839430e22356a5f7ec6da44",
+      "time=2026-12-19T21:39:01.939+05:30 level=INFO source=sched.go:683 msg=\"gpu memory\" id=0 library=CUDA available=\"2.8 GiB\" free=\"3.2 GiB\" minimum=\"457.0 MiB\" overhead=\"0 B\"",
+      "common_params_fit_impl: projected to use 2909 MiB of device memory vs. 3296 MiB of free device memory"
+    ]
+  },
+  "bench_exit_code": 0
+}

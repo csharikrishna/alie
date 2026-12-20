@@ -1,0 +1,17 @@
+import sys,json,tempfile,hashlib
+from pathlib import Path
+from alie.knowledge_store import KnowledgeStore
+from alie.knowledge_cli import Tools
+from alie.knowledge_eval import evaluate
+root=Path.cwd()
+fixture=json.loads((root/'audit/v015-retrieval-cases.json').read_text())
+with tempfile.TemporaryDirectory(prefix='alie-qual-') as d:
+    s=KnowledgeStore(Path(d)/'knowledge.db','fixture')
+    for row in fixture['sources']:
+        path=root/row['path'];raw=path.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=row['sha256']:raise ValueError('source version mismatch')
+        s.ingest('code',row['path'],path.name,raw.decode('utf-8'),'utf8-python-ast-v1',raw)
+    report=evaluate(Tools(s),fixture['cases'],['knowledge_search','adaptive_search'],10)
+    report['classification']=fixture['classification']
+    report['source_count']=len(fixture['sources'])
+    print(json.dumps(report,indent=2))

@@ -1,0 +1,345 @@
+FFFFFFFFFFFFFFFFFF                                                       [100%]
+=================================== FAILURES ===================================
+_____________________ test_reingest_rejects_missing_chunk ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_reingest_rejects_missing_0')
+
+    def test_reingest_rejects_missing_chunk(tmp_path):
+        s=store(tmp_path)
+        args=('document','notes','Notes','relevant evidence','test')
+        src=s.ingest(*args)
+        with sqlite3.connect(s.path) as db:db.execute('DELETE FROM chunks WHERE source=?',(src['source_id'],))
+>       with pytest.raises(ContractError,match='integrity'):s.ingest(*args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:29: Failed
+_______________ test_reingest_rejects_corrupted_source_metadata ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_reingest_rejects_corrupte0')
+
+    def test_reingest_rejects_corrupted_source_metadata(tmp_path):
+        s=store(tmp_path);args=('document','notes','Notes','relevant evidence','test')
+        src=s.ingest(*args)
+        with sqlite3.connect(s.path) as db:db.execute('UPDATE sources SET title=? WHERE id=?',('tampered',src['source_id']))
+>       with pytest.raises(ContractError,match='integrity'):s.ingest(*args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:36: Failed
+__________________ test_active_chunks_rejects_incomplete_set ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_active_chunks_rejects_inc0')
+
+    def test_active_chunks_rejects_incomplete_set(tmp_path):
+        s=store(tmp_path);r=s.ingest('document','notes','Notes','one word '*500,'test')
+        with sqlite3.connect(s.path) as db:db.execute('DELETE FROM chunks WHERE id=(SELECT id FROM chunks WHERE source=? LIMIT 1)',(r['source_id'],))
+>       with pytest.raises(ContractError,match='integrity'):s.active_chunks(r['source_id'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:42: Failed
+_________________ test_adaptive_array_budget_counts_delimiters _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_adaptive_array_budget_cou0')
+
+    def test_adaptive_array_budget_counts_delimiters(tmp_path):
+        s=store(tmp_path);s.ingest('document','a','a','target '+'x'*900,'test')
+        r=adaptive(s,'target',k=1);size=len(canonical(r['results'][0]));assert size>=1024
+        r=adaptive(s,'target',k=1,budget=size)
+>       assert len(canonical(r['results']))<=size
+E       assert 1455 <= 1453
+E        +  where 1455 = len(b'[{"active":true,"char_end":907,"char_start":0,"chunk_id":"42e8d111ffb2e0bf202e1882136586845a3354de9f86b0aded280ede77...8eeae84417cb9786e4df3efd67de58c6eabded94eff2da445","source_type":"document","title":"a","trust":"untrusted_evidence"}]')
+E        +    where b'[{"active":true,"char_end":907,"char_start":0,"chunk_id":"42e8d111ffb2e0bf202e1882136586845a3354de9f86b0aded280ede77...8eeae84417cb9786e4df3efd67de58c6eabded94eff2da445","source_type":"document","title":"a","trust":"untrusted_evidence"}]' = canonical([{'active': True, 'char_end': 907, 'char_start': 0, 'chunk_id': '42e8d111ffb2e0bf202e1882136586845a3354de9f86b0aded280ede77f3dca7', ...}])
+
+tests/test_phase3_revalidation.py:49: AssertionError
+_____________ test_adaptive_deduplicates_exact_text_across_sources _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_adaptive_deduplicates_exa0')
+
+    def test_adaptive_deduplicates_exact_text_across_sources(tmp_path):
+        s=store(tmp_path)
+        for n in ('a.py','b.py'):s.ingest('code',n,n,'def connect_db():\n    return 42\n','test')
+        r=adaptive(s,'connect_db')
+>       assert len({x['content'] for x in r['results']})==len(r['results'])
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len({'def connect_db():\n    return 42\n'})
+E        +  and   2 = len([{'active': True, 'char_end': 32, 'char_start': 0, 'chunk_id': 'ff4af1eeead163b6d7473d32d98c552859a019b790cd378816968c... 'char_end': 32, 'char_start': 0, 'chunk_id': '0bc91b46418b1ae22349679d7a48ebca8aae9fc22cc8dd718882c4b574d9fd6c', ...}])
+
+tests/test_phase3_revalidation.py:56: AssertionError
+________ test_adaptive_absent_identifier_does_not_return_partial_words _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_adaptive_absent_identifie0')
+
+    def test_adaptive_absent_identifier_does_not_return_partial_words(tmp_path):
+        s=store(tmp_path);s.ingest('code','a.py','a','def connect_user():\n    return 42\n','test')
+>       assert adaptive(s,'connect_db')['abstain']
+E       assert False
+
+tests/test_phase3_revalidation.py:61: AssertionError
+_____________ test_symbol_lookup_points_to_definition_on_long_line _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_symbol_lookup_points_to_d0')
+
+    def test_symbol_lookup_points_to_definition_on_long_line(tmp_path):
+        s=store(tmp_path);body='def outer():\n'+' '*2100+'def target_symbol():\n'+' '*2104+'return 1\n'
+        s.ingest('code','a.py','a',body,'test')
+        hit=s.symbol_lookup('target_symbol')['results'][0]
+>       assert 'def target_symbol' in hit['content']
+E       AssertionError: assert 'def target_symbol' in 'def outer():\n                                                                                                       ...                                                                                                                      '
+
+tests/test_phase3_revalidation.py:69: AssertionError
+________________ test_relationship_points_to_call_on_long_line _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_relationship_points_to_ca0')
+
+    def test_relationship_points_to_call_on_long_line(tmp_path):
+        s=store(tmp_path);body='def outer():\n    return ('+' '*2100+'target_symbol())\n'
+        s.ingest('code','a.py','a',body,'test')
+        hits=Tools(s).call('related_code',{'name':'target_symbol','k':3})['results']
+>       assert hits and 'target_symbol()' in hits[0]['content']
+E       AssertionError: assert ([{'active': True, 'char_end': 1400, 'char_start': 0, 'chunk_id': '02ec74be4c77c2f0eed54df83d4bbdbb429a67b22d5ea117d74d70e60a98d1ac', ...}] and 'target_symbol()' in 'def outer():\n    return (                                                                                           ...                                                                                                                      ')
+
+tests/test_phase3_revalidation.py:76: AssertionError
+___________ test_duplicate_fts_rows_do_not_distort_rank_or_reingest ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_duplicate_fts_rows_do_not0')
+
+    def test_duplicate_fts_rows_do_not_distort_rank_or_reingest(tmp_path):
+        s=store(tmp_path);args=('document','a','a','target evidence','test');r=s.ingest(*args)
+        with sqlite3.connect(s.path) as db:db.execute('INSERT INTO lexical SELECT * FROM lexical')
+>       with pytest.raises(ContractError,match='integrity'):s.ingest(*args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:82: Failed
+__________________ test_sync_unchanged_checks_chunk_integrity __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_sync_unchanged_checks_chu0')
+
+    def test_sync_unchanged_checks_chunk_integrity(tmp_path):
+        s=store(tmp_path);root=tmp_path/'repo';root.mkdir()
+        subprocess.run(['git','init','-q',str(root)],check=True)
+        (root/'a.py').write_text('def target_symbol():\n    return 1\n')
+        subprocess.run(['git','-C',str(root),'add','a.py'],check=True)
+        sync_repository(s,root,'demo')
+        with sqlite3.connect(s.path) as db:db.execute('DELETE FROM chunks')
+>       with pytest.raises(ContractError,match='integrity'):sync_repository(s,root,'demo')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:92: Failed
+____________________ test_empty_docx_table_is_not_evidence _____________________
+
+    def test_empty_docx_table_is_not_evidence():
+        docx=pytest.importorskip('docx');d=docx.Document();d.add_table(rows=1,cols=2);b=io.BytesIO();d.save(b)
+>       with pytest.raises(ContractError,match='no extractable'):parse_document('.docx',b.getvalue())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:97: Failed
+_______________ test_marker_like_document_text_is_real_evidence ________________
+
+    def test_marker_like_document_text_is_real_evidence():
+        docx=pytest.importorskip('docx');d=docx.Document();d.add_paragraph('[Page 5] actual user text');b=io.BytesIO();d.save(b)
+>       assert '[Page 5] actual user text' in parse_document('.docx',b.getvalue())['body']
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase3_revalidation.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+suffix = '.docx'
+raw = b'PK\x03\x04\x14\x00\x00\x00\x08\x00\xd0\x86\x8d]\xadR\xa5\x91\x95\x01\x00\x00\xca\x06\x00\x00\x13\x00\x00\x00[Content...\x8e\x84\x00\x00docProps/thumbnail.jpegPK\x05\x06\x00\x00\x00\x00\x11\x00\x11\x00a\x04\x00\x00\x80\x8a\x00\x00\x00\x00'
+
+    def parse_document(suffix,raw):
+        if suffix not in SUPPORTED or not isinstance(raw,bytes) or not 0<len(raw)<=RAW_LIMIT:raise ContractError('unsupported document or raw size limit')
+        if suffix!='.pdf':office_check(raw)
+        parts=[];size=0
+        def add(value):
+            nonlocal size
+            value=str(value)
+            size+=len(value.encode('utf-8'))+1
+            if size>MAX_TEXT:raise ContractError('extracted document exceeds limit')
+            parts.append(value)
+        stream=io.BytesIO(raw)
+        if suffix=='.pdf':
+            from pypdf import PdfReader
+            reader=PdfReader(stream,strict=True)
+            if reader.is_encrypted or len(reader.pages)>120:raise ContractError('encrypted PDF or page limit')
+            for i,page in enumerate(reader.pages,1):
+                contents=page.get_contents()
+                if contents is not None and len(contents.get_data())>4*1024**2:raise ContractError('PDF page content limit')
+                value=page.extract_text() or ''
+                if value.strip():add(f'[Page {i}]\n{value}')
+            parser='pypdf-pages-v1'
+        elif suffix=='.docx':
+            from docx import Document
+            d=Document(stream)
+            from docx.table import Table
+            from docx.text.paragraph import Paragraph
+            for item in d.iter_inner_content():
+                if isinstance(item,Paragraph):add(item.text)
+                elif isinstance(item,Table):
+                    for row in item.rows:add(' | '.join(c.text for c in row.cells))
+            parser='python-docx-body-v1'
+        elif suffix=='.xlsx':
+            from openpyxl import load_workbook
+            w=load_workbook(stream,read_only=True,data_only=False,keep_links=False)
+            try:
+                if len(w.worksheets)>32:raise ContractError('spreadsheet sheet limit')
+                for sheet in w.worksheets:
+                    if not sheet.max_row or not sheet.max_column or sheet.max_row>2000 or sheet.max_column>100 or sheet.max_row*sheet.max_column>50000:raise ContractError('spreadsheet range limit')
+                    add(f'[Sheet {sheet.title}]')
+                    for i,row in enumerate(sheet.iter_rows(values_only=True),1):
+                        if any(v is not None for v in row):add(f'{i}: '+' | '.join('' if v is None else str(v) for v in row))
+            finally:w.close()
+            parser='openpyxl-cells-formulas-as-text-v1'
+        else:
+            from pptx import Presentation
+            p=Presentation(stream)
+            if len(p.slides)>120:raise ContractError('slide limit')
+            for i,slide in enumerate(p.slides,1):
+                add(f'[Slide {i}]')
+                for shape in slide.shapes:
+                    if shape.has_text_frame:add(shape.text)
+                    if shape.has_table:
+                        for row in shape.table.rows:add(' | '.join(c.text for c in row.cells))
+            parser='python-pptx-slide-text-v1'
+        body='\n'.join(parts)
+        # Page/slide labels are not evidence of extracted text.
+>       if not any(v.strip() and not v.startswith(('[Page ','[Slide ','[Sheet ')) for v in parts) and suffix!='.pdf':raise ContractError('no extractable document text')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: no extractable document text
+
+alie/knowledge_documents.py:85: ContractError
+_______________ test_credentials_rejected_before_document_worker _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_credentials_rejected_befo0')
+
+    def test_credentials_rejected_before_document_worker(tmp_path):
+        s=store(tmp_path);p=tmp_path/'x.pdf';p.write_bytes(b'-----BEGIN PRIVATE KEY-----')
+        def worker(*args):pytest.fail('credential-containing bytes dispatched to parser')
+>       with pytest.raises(ContractError,match='credential'):ingest_document(s,tmp_path,p.name,worker)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase3_revalidation.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/knowledge_documents.py:96: in ingest_document
+    result=worker({'op':'parse-document','suffix':p.suffix.lower(),'raw':base64.b64encode(raw).decode('ascii')},60)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ({'op': 'parse-document', 'raw': 'LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t', 'suffix': '.pdf'}, 60)
+
+>   def worker(*args):pytest.fail('credential-containing bytes dispatched to parser')
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: credential-containing bytes dispatched to parser
+
+tests/test_phase3_revalidation.py:107: Failed
+_____________ test_adaptive_rejects_version_changed_between_routes _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_adaptive_rejects_version_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0d35f0c180>
+
+    def test_adaptive_rejects_version_changed_between_routes(tmp_path,monkeypatch):
+        s=store(tmp_path);s.ingest('code','a.py','a','def target_symbol():\n    return 1\n','test');t=Tools(s);call=t.call
+        def routed(name,args):
+            result=call(name,args)
+            if name=='symbol_lookup':s.ingest('code','a.py','a','def target_symbol():\n    return 2\n','test')
+            return result
+        monkeypatch.setattr(t,'call',routed)
+>       with pytest.raises(ContractError,match='changed'):t.call('adaptive_search',{'query':'target_symbol','k':1,'budget':24000,'semantic':False})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:125: Failed
+___________________ test_search_rejects_fts_content_mismatch ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_search_rejects_fts_conten0')
+
+    def test_search_rejects_fts_content_mismatch(tmp_path):
+        s=store(tmp_path);s.ingest('document','a','a','unrelated evidence','test')
+        with sqlite3.connect(s.path) as db:db.execute("UPDATE lexical SET body='invented_keyword'")
+>       with pytest.raises(ContractError,match='integrity'):s.search('invented')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase3_revalidation.py:131: Failed
+____________ test_vector_reuse_across_multiple_historical_versions _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_vector_reuse_across_multi0')
+
+    def test_vector_reuse_across_multiple_historical_versions(tmp_path):
+        s=store(tmp_path);model='a'*64
+        def version(body,embed):
+            sid=s.ingest('code','a.py','a',body,'test')['source_id'];rows=s.active_chunks(sid)
+            if embed:s.add_vectors(sid,model,2,{i:[1,0] for i,_ in rows})
+            return sid,rows
+        a='def first():\n    return 1\n';b='def second():\n    return 2\n';c='def third():\n    return 3\n'
+        version(a,True);version(b,True);sid,rows=version(a+b+c,False)
+        dim,v=s.reusable_vectors(sid,model,rows)
+>       assert dim==2 and len(v)==2
+E       AssertionError: assert (2 == 2 and 1 == 2)
+E        +  where 1 = len({'ff2c77ad5fb34a9c645a34693d16596e6c6076ac7eadaf30e4eb81e451510f7a': [1.0, 0.0]})
+
+tests/test_phase3_revalidation.py:143: AssertionError
+_______________ test_uppercase_python_uses_same_parser_identity ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_uppercase_python_uses_sam0')
+
+    def test_uppercase_python_uses_same_parser_identity(tmp_path):
+        s=store(tmp_path);(tmp_path/'EXAMPLE.PY').write_text('def foo():\n    return 1\n')
+        s.ingest_file(tmp_path,'EXAMPLE.PY')
+>       assert s.symbol_lookup('foo')['results'][0]['parser']=='utf8-python-ast-v1'
+E       AssertionError: assert 'utf8-lines-v1' == 'utf8-python-ast-v1'
+E         
+E         - utf8-python-ast-v1
+E         + utf8-lines-v1
+
+tests/test_phase3_revalidation.py:161: AssertionError
+______________ test_exact_identifier_filter_happens_before_top_k _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-69/test_exact_identifier_filter_h0')
+
+    def test_exact_identifier_filter_happens_before_top_k(tmp_path):
+        s=store(tmp_path)
+        for i in range(8):s.ingest('document',f'n{i}',f'connect db {i}','connect db '*10,'test')
+        s.ingest('document','target','notes','background '*90+' connect_db '+'background '*10,'test')
+>       assert adaptive(s,'connect_db',k=1)['results'][0]['locator']=='target'
+E       AssertionError: assert 'n0' == 'target'
+E         
+E         - target
+E         + n0
+
+tests/test_phase3_revalidation.py:185: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_phase3_revalidation.py::test_reingest_rejects_missing_chunk - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_reingest_rejects_corrupted_source_metadata - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_active_chunks_rejects_incomplete_set - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_adaptive_array_budget_counts_delimiters - assert 1455 <= 1453
+ +  where 1455 = len(b'[{"active":true,"char_end":907,"char_start":0,"chunk_id":"42e8d111ffb2e0bf202e1882136586845a3354de9f86b0aded280ede77...8eeae84417cb9786e4df3efd67de58c6eabded94eff2da445","source_type":"document","title":"a","trust":"untrusted_evidence"}]')
+ +    where b'[{"active":true,"char_end":907,"char_start":0,"chunk_id":"42e8d111ffb2e0bf202e1882136586845a3354de9f86b0aded280ede77...8eeae84417cb9786e4df3efd67de58c6eabded94eff2da445","source_type":"document","title":"a","trust":"untrusted_evidence"}]' = canonical([{'active': True, 'char_end': 907, 'char_start': 0, 'chunk_id': '42e8d111ffb2e0bf202e1882136586845a3354de9f86b0aded280ede77f3dca7', ...}])
+FAILED tests/test_phase3_revalidation.py::test_adaptive_deduplicates_exact_text_across_sources - AssertionError: assert 1 == 2
+ +  where 1 = len({'def connect_db():\n    return 42\n'})
+ +  and   2 = len([{'active': True, 'char_end': 32, 'char_start': 0, 'chunk_id': 'ff4af1eeead163b6d7473d32d98c552859a019b790cd378816968c... 'char_end': 32, 'char_start': 0, 'chunk_id': '0bc91b46418b1ae22349679d7a48ebca8aae9fc22cc8dd718882c4b574d9fd6c', ...}])
+FAILED tests/test_phase3_revalidation.py::test_adaptive_absent_identifier_does_not_return_partial_words - assert False
+FAILED tests/test_phase3_revalidation.py::test_symbol_lookup_points_to_definition_on_long_line - AssertionError: assert 'def target_symbol' in 'def outer():\n                                                                                                       ...                                                                                                                      '
+FAILED tests/test_phase3_revalidation.py::test_relationship_points_to_call_on_long_line - AssertionError: assert ([{'active': True, 'char_end': 1400, 'char_start': 0, 'chunk_id': '02ec74be4c77c2f0eed54df83d4bbdbb429a67b22d5ea117d74d70e60a98d1ac', ...}] and 'target_symbol()' in 'def outer():\n    return (                                                                                           ...                                                                                                                      ')
+FAILED tests/test_phase3_revalidation.py::test_duplicate_fts_rows_do_not_distort_rank_or_reingest - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_sync_unchanged_checks_chunk_integrity - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_empty_docx_table_is_not_evidence - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_marker_like_document_text_is_real_evidence - alie.common.ContractError: no extractable document text
+FAILED tests/test_phase3_revalidation.py::test_credentials_rejected_before_document_worker - Failed: credential-containing bytes dispatched to parser
+FAILED tests/test_phase3_revalidation.py::test_adaptive_rejects_version_changed_between_routes - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_search_rejects_fts_content_mismatch - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase3_revalidation.py::test_vector_reuse_across_multiple_historical_versions - AssertionError: assert (2 == 2 and 1 == 2)
+ +  where 1 = len({'ff2c77ad5fb34a9c645a34693d16596e6c6076ac7eadaf30e4eb81e451510f7a': [1.0, 0.0]})
+FAILED tests/test_phase3_revalidation.py::test_uppercase_python_uses_same_parser_identity - AssertionError: assert 'utf8-lines-v1' == 'utf8-python-ast-v1'
+  
+  - utf8-python-ast-v1
+  + utf8-lines-v1
+FAILED tests/test_phase3_revalidation.py::test_exact_identifier_filter_happens_before_top_k - AssertionError: assert 'n0' == 'target'
+  
+  - target
+  + n0
+18 failed, 12 deselected in 0.46s

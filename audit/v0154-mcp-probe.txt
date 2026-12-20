@@ -1,0 +1,2 @@
+{"completed": false, "error": "ModuleNotFoundError", "detail": "Check reviewed SDK v2 and dependency installation."}
+exit=1

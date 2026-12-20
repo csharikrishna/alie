@@ -1,0 +1,27 @@
+"""Reproduce the frozen 200-query evaluation and a small adversarial mixed corpus.
+Run from the release root with PYTHONPATH=. python audit/v0153-retrieval-runner.txt --corpus-zip /path/to/dev1.zip
+Use the same archive and script against a separate dev2 environment for comparison.
+"""
+import argparse,json,tempfile,hashlib,zipfile
+from pathlib import Path
+from alie.knowledge_store import KnowledgeStore
+from alie.knowledge_cli import Tools
+from alie.knowledge_eval import evaluate
+
+p=argparse.ArgumentParser();p.add_argument('--corpus-zip',type=Path,required=True);args=p.parse_args()
+fixture=json.loads((Path(__file__).parent/'v015-retrieval-cases.json').read_text())
+with tempfile.TemporaryDirectory(prefix='alie-phase3-') as d,zipfile.ZipFile(args.corpus_zip) as z:
+    s=KnowledgeStore(Path(d)/'frozen.db','fixture')
+    for row in fixture['sources']:
+        names=[n for n in z.namelist() if n.endswith('/'+row['path'])]
+        if len(names)!=1:raise ValueError('ambiguous source in corpus archive')
+        raw=z.read(names[0]);path=Path(row['path'])
+        if hashlib.sha256(raw).hexdigest()!=row['sha256']:raise ValueError('source version mismatch')
+        s.ingest('code',row['path'],path.name,raw.decode('utf-8'),'utf8-python-ast-v1',raw)
+    frozen=evaluate(Tools(s),fixture['cases'],['knowledge_search','adaptive_search'],10)
+    mixed=json.loads((Path(__file__).parent/'v0153-mixed-cases.json').read_text())
+    s=KnowledgeStore(Path(d)/'mixed.db','mixed')
+    for row in mixed['sources']:
+        s.ingest(row['kind'],row['locator'],row['title'],row['body'],'synthetic-text-v1')
+    contrast=evaluate(Tools(s),mixed['cases'],['knowledge_search','adaptive_search'],3)
+    print(json.dumps({'frozen':frozen,'mixed':contrast,'classification':'Frozen AST-derived Python identifiers and small manually labelled synthetic mixed text corpus; not independent semantic evaluation.'},indent=2))

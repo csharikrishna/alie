@@ -1,0 +1,299 @@
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+_______ test_release_staging_retains_source_pack_and_rejects_corruption ________
+tests/test_release_faults.py:32: in test_release_staging_retains_source_pack_and_rejects_corruption
+    assert staged.read_bytes()==pack.read_bytes()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:539: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-19/test_release_staging_retains_s0/releases/releases/06b4cf669779370f1916b49820cfbaf3f7a603b23c4f1d8144cde07927804270/upstream-core.zip'
+________________ test_schema_complexity_rejected_before_runtime ________________
+tests/test_release_faults.py:51: in test_schema_complexity_rejected_before_runtime
+    scenario(tmp_path,upstream,run)
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_release_faults.py:49: in run
+    assert r.status_code==400 and not s.calls and not l.status()['owner']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+________ test_ordinary_property_names_not_mistaken_for_schema_keywords _________
+tests/test_release_faults.py:56: in test_ordinary_property_names_not_mistaken_for_schema_keywords
+    assert normalize_body(dict(BODY,tools=[t]),profile())['tools']==[t]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+alie/requests.py:59: in normalize_body
+    names=tools_check(body.get('tools',[]))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+alie/requests.py:43: in tools_check
+    walk_schema(schema)
+alie/requests.py:25: in walk_schema
+    walk_schema(x,depth+1)
+alie/requests.py:24: in walk_schema
+    if k in ('$ref','$dynamicRef','$recursiveRef','$id','$schema','$anchor','$dynamicAnchor','pattern','patternProperties'):raise ContractError('external or recursive schema references not permitted')
+                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   alie.common.ContractError: external or recursive schema references not permitted
+__________ test_unapproved_wire_tool_or_role_never_forwarded[delta0] ___________
+tests/test_release_faults.py:62: in test_unapproved_wire_tool_or_role_never_forwarded
+    with pytest.raises(ContractError):c.event(event(delta))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+__________ test_unapproved_wire_tool_or_role_never_forwarded[delta1] ___________
+tests/test_release_faults.py:62: in test_unapproved_wire_tool_or_role_never_forwarded
+    with pytest.raises(ContractError):c.event(event(delta))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+___________________ test_malformed_token_total_not_accepted ____________________
+tests/test_release_faults.py:67: in test_malformed_token_total_not_accepted
+    with pytest.raises(ContractError):validate_json_completion(v,'local-worker')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+_ test_commit_failure_after_inference_retains_safety_even_if_quarantine_write_fails _
+tests/test_release_faults.py:87: in test_commit_failure_after_inference_retains_safety_even_if_quarantine_write_fails
+    scenario(tmp_path,upstream,run)
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_release_faults.py:82: in run
+    assert (await c.get('/health')).status_code==503
+E   assert 200 == 503
+E    +  where 200 = <Response [200 OK]>.status_code
+____________ test_storage_read_failure_trips_once_and_blocks_health ____________
+tests/test_release_faults.py:99: in test_storage_read_failure_trips_once_and_blocks_health
+    scenario(tmp_path,upstream,run)
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_release_faults.py:94: in run
+    results=await asyncio.gather(*(c.get('/health') for _ in range(4)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/applications.py:1138: in __call__
+    await super().__call__(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/applications.py:107: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/opt/pyvenv/lib/python3.13/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/routing.py:716: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/routing.py:736: in app
+    await route.handle(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/routing.py:290: in handle
+    await self.app(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:115: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:101: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:355: in app
+    raw_response = await run_endpoint_function(
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:243: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+alie/lab_service.py:136: in health
+    s=service.ledger.status()
+      ^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_release_faults.py:92: in failed
+    def failed():raise sqlite3.DatabaseError('simulated corruption')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.DatabaseError: simulated corruption
+____ test_reserve_breach_after_last_upstream_event_withholds_tool_and_done _____
+tests/test_release_faults.py:117: in test_reserve_breach_after_last_upstream_event_withholds_tool_and_done
+    scenario(tmp_path,upstream,run)
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_release_faults.py:114: in run
+    assert 'lookup_demo' not in r.text and '[DONE]' not in r.text
+E   assert ('lookup_demo' not in 'data: {"id"...: [DONE]\n\n'
+E     
+E     'lookup_demo' is contained here:
+E       {"name": "lookup_demo", "arguments": "{\"key\":\"alpha\"}"}}]}, "finish_reason": null}]}
+E     ?           +++++++++++
+E       
+E       data: {"id": "test1", "model": "local-worker", "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}]}
+E       
+E       data: [DONE]
+E       )
+_____________ test_slow_body_readers_are_bounded_before_admission ______________
+tests/test_release_faults.py:139: in test_slow_body_readers_are_bounded_before_admission
+    scenario(tmp_path,upstream,run)
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_release_faults.py:134: in run
+    assert r.status_code==429 and not s.calls
+E   assert (200 == 429)
+E    +  where 200 = <Response [200 OK]>.status_code
+______ test_sqlite_lock_contention_fails_closed_without_five_second_stall ______
+tests/test_release_faults.py:153: in test_sqlite_lock_contention_fails_closed_without_five_second_stall
+    scenario(tmp_path,upstream,run)
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_release_faults.py:149: in run
+    assert r.status_code==503 and time.monotonic()-before<1.5
+E   assert (503 == 503 and (3619.661344979 - 3614.597951084) < 1.5)
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+E    +  and   3619.661344979 = <built-in function monotonic>()
+E    +    where <built-in function monotonic> = time.monotonic
+________________ test_duplicate_content_headers_cannot_dispatch ________________
+tests/test_release_faults.py:160: in test_duplicate_content_headers_cannot_dispatch
+    scenario(tmp_path,upstream,run)
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_release_faults.py:159: in run
+    assert r.status_code==415 and not s.calls
+E   assert (200 == 415)
+E    +  where 200 = <Response [200 OK]>.status_code
+__________________ test_choice_cannot_smuggle_legacy_message ___________________
+tests/test_release_faults.py:165: in test_choice_cannot_smuggle_legacy_message
+    with pytest.raises(ContractError):Completion('local-worker').event(json.dumps(v))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+_________________ test_interrupted_install_receipt_not_success _________________
+tests/test_release_faults.py:176: in test_interrupted_install_receipt_not_success
+    assert r['status']=='interrupted' and not r['runtime_start_authorized']
+E   AssertionError: assert ('running' == 'interrupted'
+E     
+E     - interrupted
+E     + running)
+=========================== short test summary info ============================
+FAILED tests/test_release_faults.py::test_release_staging_retains_source_pack_and_rejects_corruption - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-19/test_release_staging_retains_s0/releases/releases/06b4cf669779370f1916b49820cfbaf3f7a603b23c4f1d8144cde07927804270/upstream-core.zip'
+FAILED tests/test_release_faults.py::test_schema_complexity_rejected_before_runtime - assert (200 == 400)
+ +  where 200 = <Response [200 OK]>.status_code
+FAILED tests/test_release_faults.py::test_ordinary_property_names_not_mistaken_for_schema_keywords - alie.common.ContractError: external or recursive schema references not permitted
+FAILED tests/test_release_faults.py::test_unapproved_wire_tool_or_role_never_forwarded[delta0] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_release_faults.py::test_unapproved_wire_tool_or_role_never_forwarded[delta1] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_release_faults.py::test_malformed_token_total_not_accepted - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_release_faults.py::test_commit_failure_after_inference_retains_safety_even_if_quarantine_write_fails - assert 200 == 503
+ +  where 200 = <Response [200 OK]>.status_code
+FAILED tests/test_release_faults.py::test_storage_read_failure_trips_once_and_blocks_health - sqlite3.DatabaseError: simulated corruption
+FAILED tests/test_release_faults.py::test_reserve_breach_after_last_upstream_event_withholds_tool_and_done - assert ('lookup_demo' not in 'data: {"id"...: [DONE]\n\n'
+  
+  'lookup_demo' is contained here:
+    {"name": "lookup_demo", "arguments": "{\"key\":\"alpha\"}"}}]}, "finish_reason": null}]}
+  ?           +++++++++++
+    
+    data: {"id": "test1", "model": "local-worker", "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}]}
+    
+    data: [DONE]
+    )
+FAILED tests/test_release_faults.py::test_slow_body_readers_are_bounded_before_admission - assert (200 == 429)
+ +  where 200 = <Response [200 OK]>.status_code
+FAILED tests/test_release_faults.py::test_sqlite_lock_contention_fails_closed_without_five_second_stall - assert (503 == 503 and (3619.661344979 - 3614.597951084) < 1.5)
+ +  where 503 = <Response [503 Service Unavailable]>.status_code
+ +  and   3619.661344979 = <built-in function monotonic>()
+ +    where <built-in function monotonic> = time.monotonic
+FAILED tests/test_release_faults.py::test_duplicate_content_headers_cannot_dispatch - assert (200 == 415)
+ +  where 200 = <Response [200 OK]>.status_code
+FAILED tests/test_release_faults.py::test_choice_cannot_smuggle_legacy_message - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_release_faults.py::test_interrupted_install_receipt_not_success - AssertionError: assert ('running' == 'interrupted'
+  
+  - interrupted
+  + running)
+14 failed in 11.23s

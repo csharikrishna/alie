@@ -1,0 +1,58 @@
+# ALIE Edge Gateway — Example Configuration (Profile B: Default Coding)
+#
+# Usage:
+#   python -m alie.edge --config config/alie_edge.example.yaml
+#
+# Secrets should be supplied via environment variables rather than committed here:
+#   ALIE_EDGE_API_KEY          -> sets gateway_api_key (optional Bearer auth)
+#   ALIE_EDGE_UPSTREAM_API_KEY -> sets upstream_api_key (optional upstream Bearer auth)
+
+# Loopback-only binding (non-loopback hosts are rejected unless allow_non_loopback: true)
+host: "127.0.0.1"
+port: 8000
+allow_non_loopback: false
+
+# External Ollama OpenAI-compatible endpoint (passive GET /api/tags health probe)
+upstream_base_url: "http://127.0.0.1:11434/v1"
+# upstream_api_key: null
+# gateway_api_key: null
+
+# Fallback scope when x-alie-project-id / x-alie-session-id headers are absent
+default_project_id: "default"
+default_session_id: "default"
+
+# Privacy-first feature flags (Profile C enables enable_web_rag: true)
+offline_mode: false
+enable_web_rag: false
+enable_memory: false
+enable_knowledge: false
+
+# Single-flight admission & timeouts
+max_concurrent: 1
+max_queue: 8
+queue_timeout_s: 30.0
+request_timeout_s: 300.0
+health_timeout_s: 2.0
+sse_keepalive_s: 4.0
+max_body_bytes: 16777216  # 16 MiB
+
+# Bounded upstream connection pool
+upstream_max_connections: 16
+upstream_max_keepalive: 8
+
+# Resident-model-aware resource thresholds (external-inference mode)
+# For Profile D (low-VRAM safe mode), pair with Ollama 8k-q8 profile.
+soft_vram_free_mib: 512
+critical_vram_free_mib: 256
+soft_ram_free_mib: 3072
+critical_ram_free_mib: 2048
+
+# Context / evidence token budgets
+web_evidence_max_tokens: 1000
+memory_max_tokens: 400
+context_window: 16384
+
+# Optional privacy-safe rotating JSONL metrics log (no prompts or secrets logged)
+metrics_log_path: null
+metrics_max_bytes: 5242880
+metrics_backup_count: 3

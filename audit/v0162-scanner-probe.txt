@@ -1,0 +1,2 @@
+ALIE refused operation: pip-audit not installed; install the reviewed scanner separately
+exit=1

@@ -1,0 +1,85 @@
+{
+  "version": "0.16.0.dev4",
+  "production_approved": false
+}
+{
+  "schema": 1,
+  "domain": "knowledge",
+  "from_version": 0,
+  "to_version": 1,
+  "source_snapshot_sha256": "4456cdadbb2420666959245b2d4376a9c3faeefb6f7690767dad3d117a9f149d",
+  "sha256": "3eb33dcfa228e1ee888514cd3b8bb6e8acd0d9e957db6c26a5f4f1e57f0b4dca",
+  "source_preserved": true,
+  "runtime_start_authorized": false,
+  "production_approved": false
+}
+source version (0,)
+new version (1,)
+restored search 6
+{
+  "schema": 1,
+  "offline": true,
+  "models": [
+    {
+      "candidate": "worker",
+      "file": "Ornith-1.5-9B-Q6_K.gguf",
+      "bytes": 7558901696,
+      "state": "missing"
+    }
+  ],
+  "missing_weight_bytes": 7558901696,
+  "build_reserve_bytes": 12884901888,
+  "native_reuse": {
+    "runtime": false,
+    "swap": false
+  },
+  "native_bundle_verified": false,
+  "required_tools": [
+    "cmake",
+    "nvcc",
+    "go"
+  ],
+  "disk_free_bytes": 31220023296,
+  "tools": {
+    "cmake": true,
+    "nvcc": false,
+    "go": true
+  },
+  "blockers": [
+    "native Windows x64 required",
+    "build toolchains missing",
+    "offline model artifacts missing"
+  ],
+  "prerequisite_checks_passed": false,
+  "hardware_and_native_precheck_pending": true,
+  "runtime_start_authorized": false,
+  "production_approved": false
+}
+usage: cli.py export-native-bundle [-h] [--repo REPO] --work WORK
+                                   --destination DESTINATION
+                                   --offline-reviewed
+
+options:
+  -h, --help            show this help message and exit
+  --repo REPO
+  --work WORK
+  --destination DESTINATION
+  --offline-reviewed
+usage: cli.py backup-installation [-h] --work WORK --entries ENTRIES
+                                  --destination DESTINATION --offline-reviewed
+
+options:
+  -h, --help            show this help message and exit
+  --work WORK
+  --entries ENTRIES
+  --destination DESTINATION
+  --offline-reviewed
+usage: cli.py reconcile-runtime [-h] --work WORK --run-id RUN_ID
+                                --containment-reviewed
+
+options:
+  -h, --help            show this help message and exit
+  --work WORK
+  --run-id RUN_ID
+  --containment-reviewed
+Actual preserved retrieval evidence: Calibration retains verified evidence. ; result count: 1

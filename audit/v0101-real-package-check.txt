@@ -1,0 +1,1 @@
+Actual full source release staging and selection passed. Both bundled core snapshots restored from staged release and verified against supplied inventories. Staged release reverified.

@@ -1,0 +1,10 @@
+[  0%] Built target llama-common-base
+[  5%] Built target ggml-base
+[  5%] Built target cpp-httplib
+[ 19%] Built target ggml-cpu
+[ 22%] Built target ggml
+[ 55%] Built target llama
+[100%] Built target llama-common
+[100%] Building CXX object tests/CMakeFiles/test-llama-archs.dir/test-llama-archs.cpp.o
+[100%] Linking CXX executable ../bin/test-llama-archs
+[100%] Built target test-llama-archs

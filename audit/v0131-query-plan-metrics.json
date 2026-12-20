@@ -1,0 +1,43 @@
+{
+  "scope": "software-only query plan and two-document labelled lexical metric check; no performance comparison",
+  "historical_requests": 10000,
+  "active_lookup_query_plan": [
+    [
+      4,
+      0,
+      0,
+      "SEARCH requests USING INDEX active_lease (state=?)"
+    ]
+  ],
+  "retrieval": {
+    "suite_sha256": "0eee030c5c8b4fb4afb937a5442bff7f19fdd4eab1b81598fa7af01480dac8d9",
+    "k": 2,
+    "workspace": "audit",
+    "modes": {
+      "knowledge_search": {
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "median_seconds": 0.0017862599997897632,
+        "cases": [
+          {
+            "id": "test",
+            "precision": 0.5,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "seconds": 0.0017862599997897632,
+            "retrieved": [
+              {
+                "locator": "source-one",
+                "chunk_id": "32921016ad9fdaeab3082a438fa32df9a8e36bac2dca4191bd04a3c61089f731"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "notice": "Operator labels; measures retrieval only. No model-reasoning or production approval."
+  }
+}

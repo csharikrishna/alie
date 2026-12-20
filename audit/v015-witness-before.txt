@@ -1,0 +1,190 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_______________ test_ledger_missing_control_is_not_reinitialized _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_ledger_missing_control_is0')
+
+    def test_ledger_missing_control_is_not_reinitialized(tmp_path):
+        path=tmp_path/'ledger.db'
+        Ledger(path)
+        with sqlite3.connect(path) as db: db.execute('DELETE FROM control')
+>       with pytest.raises(ContractError): Ledger(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v015_increment.py:21: Failed
+__________________ test_ledger_missing_table_is_not_recreated __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_ledger_missing_table_is_n0')
+
+    def test_ledger_missing_table_is_not_recreated(tmp_path):
+        path=tmp_path/'ledger.db'
+        Ledger(path)
+        with sqlite3.connect(path) as db: db.execute('DROP TABLE request_operations')
+>       with pytest.raises(ContractError): Ledger(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v015_increment.py:28: Failed
+________________ test_existing_empty_agent_db_is_not_recreated _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_existing_empty_agent_db_i0')
+
+    def test_existing_empty_agent_db_is_not_recreated(tmp_path):
+        path=tmp_path/'agents.db'; path.touch()
+>       with pytest.raises(ContractError): AgentStore(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v015_increment.py:32: Failed
+______________ test_existing_empty_knowledge_db_is_not_recreated _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_existing_empty_knowledge_0')
+
+    def test_existing_empty_knowledge_db_is_not_recreated(tmp_path):
+        path=tmp_path/'knowledge.db'; path.touch()
+>       with pytest.raises(ContractError): KnowledgeStore(path,'w')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v015_increment.py:36: Failed
+________________ test_missing_knowledge_identity_is_not_rebound ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_missing_knowledge_identit0')
+
+    def test_missing_knowledge_identity_is_not_rebound(tmp_path):
+        path=tmp_path/'knowledge.db'; KnowledgeStore(path,'w')
+        with sqlite3.connect(path) as db: db.execute('DELETE FROM knowledge_identity')
+>       with pytest.raises(ContractError): KnowledgeStore(path,'other')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v015_increment.py:41: Failed
+__________________ test_bounded_json_rejects_linked_ancestor ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_bounded_json_rejects_link0')
+
+    def test_bounded_json_rejects_linked_ancestor(tmp_path):
+        real=tmp_path/'real';real.mkdir();(real/'x.json').write_text('{}')
+        alias=tmp_path/'alias'
+        try: alias.symlink_to(real,target_is_directory=True)
+        except OSError: pytest.skip('symlink unavailable')
+>       with pytest.raises(ContractError): read_json_bounded(alias/'x.json')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v015_increment.py:48: Failed
+________________ test_model_fetch_rejects_alias_before_network _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_model_fetch_rejects_alias0')
+
+    def test_model_fetch_rejects_alias_before_network(tmp_path):
+        real=tmp_path/'real';real.mkdir();alias=tmp_path/'alias'
+        try: alias.symlink_to(real,target_is_directory=True)
+        except OSError: pytest.skip('symlink unavailable')
+        def forbidden(**kwargs): pytest.fail('network adapter called before path validation')
+>       with pytest.raises(ContractError): fetch_model('worker',alias,False,api=(forbidden,forbidden,forbidden))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v015_increment.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/model_fetch.py:23: in fetch_model
+    m=metadata(url(repo_id=repo,filename=x['path'],revision=data['revision'],endpoint='https://huggingface.co'),token=False,timeout=15)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kwargs = {'endpoint': 'https://huggingface.co', 'filename': 'Ornith-1.5-9B-Q6_K.gguf', 'repo_id': 'ornith-ai/Ornith-1.5-9B-GGUF', 'revision': '2b651f39d00495eee09e0ff0e6aa6ad249526f01'}
+
+>   def forbidden(**kwargs): pytest.fail('network adapter called before path validation')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: network adapter called before path validation
+
+tests/test_v015_increment.py:54: Failed
+_______________ test_research_deduplicates_normalized_discovery ________________
+
+    def test_research_deduplicates_normalized_discovery():
+        calls=[]
+        def call(name,args):
+            if name=='knowledge_search':return {'results':[]}
+            if name=='web_search':return {'results':[{'url':'https://EXAMPLE.org/a#one'},{'url':'https://example.org/a#two'},{'url':'https://example.org/b'}]}
+            calls.append(args['url'])
+            return {'url':args['url'],'source_id':args['url'],'evidence':[]}
+        result=research(SimpleNamespace(web=True,call=call), 'public question',True,2,0)
+>       assert calls==['https://example.org/a','https://example.org/b']
+E       AssertionError: assert ['https://exa...xample.org/a'] == ['https://exa...xample.org/b']
+E         
+E         At index 1 diff: 'https://example.org/a' != 'https://example.org/b'
+E         
+E         Full diff:
+E           [
+E               'https://example.org/a',
+E         -     'https://example.org/b',
+E         ?                          ^
+E         +     'https://example.org/a',
+E         ?                          ^
+E           ]
+
+tests/test_v015_increment.py:65: AssertionError
+___________________ test_research_drops_credential_metadata ____________________
+
+    def test_research_drops_credential_metadata():
+        token='ghp_'+'z'*36
+        def call(name,args):
+            if name=='knowledge_search':return {'results':[]}
+            if name=='web_search':return {'results':[{'url':'https://example.org/a','title':token}]}
+            return {'url':args['url'],'source_id':'a','evidence':[]}
+        result=research(SimpleNamespace(web=True,call=call),'public question',True,1,0)
+>       assert token not in str(result)
+E       assert 'ghp_zzzzzzz...zzzzzzzzzzzz' not in "{'schema': ...ficiency.']}"
+E         
+E         'ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' is contained here:
+E           'title': 'ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'}], 'sources_retrieved': [{'url': 'https://example.org/a', 'source_id': 'a', 'origin': 'acquired', 'evidence': []}], 'failures': [], 'completion_reason': 'page_budget', 'limitations': ['No automatic factual synthesis or source-independence assessment.', 'Evidence is untrusted; local matches do not establish sufficiency.']}
+E         ?           ++++++++++++++++++++++++++++++++++++++++
+
+tests/test_v015_increment.py:75: AssertionError
+______________ test_memory_exact_identifier_beats_scattered_terms ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-12/test_memory_exact_identifier_b0')
+
+    def test_memory_exact_identifier_beats_scattered_terms(tmp_path):
+        s=AgentStore(tmp_path/'agents');s.create('w','a',config())
+        state=turn(s,content='connect_db '+('x '*600),answer='result '+('y '*600))
+        state=turn(s,content='connect unrelated db '+('x '*600),answer='result '+('y '*600))
+        state=turn(s,content='other '+('x '*600),answer='result '+('y '*600))
+        compact(s,state)
+        result=recall(s,'w','a','connect_db',1)['results'][0]
+>       assert result['message']['content'].startswith('connect_db')
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x7f00f6471d00>('connect_db')
+E        +    where <built-in method startswith of str object at 0x7f00f6471d00> = 'connect unrelated db x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ...x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x '.startswith
+
+tests/test_v015_increment.py:84: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v015_increment.py::test_ledger_missing_control_is_not_reinitialized - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v015_increment.py::test_ledger_missing_table_is_not_recreated - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v015_increment.py::test_existing_empty_agent_db_is_not_recreated - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v015_increment.py::test_existing_empty_knowledge_db_is_not_recreated - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v015_increment.py::test_missing_knowledge_identity_is_not_rebound - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v015_increment.py::test_bounded_json_rejects_linked_ancestor - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v015_increment.py::test_model_fetch_rejects_alias_before_network - Failed: network adapter called before path validation
+FAILED tests/test_v015_increment.py::test_research_deduplicates_normalized_discovery - AssertionError: assert ['https://exa...xample.org/a'] == ['https://exa...xample.org/b']
+  
+  At index 1 diff: 'https://example.org/a' != 'https://example.org/b'
+  
+  Full diff:
+    [
+        'https://example.org/a',
+  -     'https://example.org/b',
+  ?                          ^
+  +     'https://example.org/a',
+  ?                          ^
+    ]
+FAILED tests/test_v015_increment.py::test_research_drops_credential_metadata - assert 'ghp_zzzzzzz...zzzzzzzzzzzz' not in "{'schema': ...ficiency.']}"
+  
+  'ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' is contained here:
+    'title': 'ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'}], 'sources_retrieved': [{'url': 'https://example.org/a', 'source_id': 'a', 'origin': 'acquired', 'evidence': []}], 'failures': [], 'completion_reason': 'page_budget', 'limitations': ['No automatic factual synthesis or source-independence assessment.', 'Evidence is untrusted; local matches do not establish sufficiency.']}
+  ?           ++++++++++++++++++++++++++++++++++++++++
+FAILED tests/test_v015_increment.py::test_memory_exact_identifier_beats_scattered_terms - AssertionError: assert False
+ +  where False = <built-in method startswith of str object at 0x7f00f6471d00>('connect_db')
+ +    where <built-in method startswith of str object at 0x7f00f6471d00> = 'connect unrelated db x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ...x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x '.startswith
+10 failed in 6.27s

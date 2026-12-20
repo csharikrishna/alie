@@ -1,0 +1,130 @@
+=== test_agent_memory.py exit=0 ===
+.............                                                            [100%]
+13 passed in 7.76s
+
+=== test_core.py exit=0 ===
+......................                                                   [100%]
+22 passed in 0.16s
+
+=== test_final_integration.py exit=0 ===
+..............                                                           [100%]
+14 passed in 15.90s
+
+=== test_install.py exit=0 ===
+............                                                             [100%]
+12 passed in 3.06s
+
+=== test_knowledge.py exit=0 ===
+.....................................                                    [100%]
+37 passed in 3.77s
+
+=== test_lab.py exit=0 ===
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 14.12s
+
+=== test_m2.py exit=0 ===
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 2.63s
+
+=== test_m3.py exit=0 ===
+.......................................................                  [100%]
+55 passed in 3.31s
+
+=== test_m4.py exit=0 ===
+...................                                                      [100%]
+19 passed in 11.64s
+
+=== test_m5.py exit=0 ===
+..............                                                           [100%]
+14 passed in 11.24s
+
+=== test_m6.py exit=0 ===
+...............                                                          [100%]
+15 passed in 3.23s
+
+=== test_master_audit.py exit=0 ===
+............                                                             [100%]
+12 passed in 2.60s
+
+=== test_native_build.py exit=0 ===
+.............                                                            [100%]
+13 passed in 7.92s
+
+=== test_phase2_revalidation.py exit=0 ===
+..............                                                           [100%]
+14 passed in 6.43s
+
+=== test_phase3_revalidation.py exit=0 ===
+..............................                                           [100%]
+30 passed in 2.70s
+
+=== test_phase4_revalidation.py exit=0 ===
+......................                                                   [100%]
+22 passed in 10.83s
+
+=== test_phase5_qualification.py exit=0 ===
+.....                                                                    [100%]
+5 passed in 3.99s
+
+=== test_phase5_revalidation.py exit=0 ===
+..................                                                       [100%]
+18 passed in 2.88s
+
+=== test_protocol.py exit=0 ===
+..................                                                       [100%]
+18 passed in 2.20s
+
+=== test_release_faults.py exit=0 ===
+...............                                                          [100%]
+15 passed in 8.97s
+
+=== test_resilience.py exit=0 ===
+............                                                             [100%]
+12 passed in 9.85s
+
+=== test_restore.py exit=0 ===
+......                                                                   [100%]
+6 passed in 6.39s
+
+=== test_six_pillars.py exit=0 ===
+.................                                                        [100%]
+17 passed in 11.58s
+
+=== test_v0141_refinement.py exit=0 ===
+.............                                                            [100%]
+13 passed in 6.22s
+
+=== test_v014_maturity.py exit=0 ===
+.............                                                            [100%]
+13 passed in 3.43s
+
+=== test_v015_increment.py exit=0 ===
+................                                                         [100%]
+16 passed in 3.38s
+
+=== test_v0162_revalidation.py exit=0 ===
+...................................                                      [100%]
+35 passed in 2.32s
+
+=== test_v0163_phase12.py exit=0 ===
+...................                                                      [100%]
+19 passed in 4.31s
+
+=== test_v0164_phase23.py exit=0 ===
+........................                                                 [100%]
+24 passed in 7.33s
+
+=== test_v0165_phase34.py exit=0 ===
+.........................                                                [100%]
+25 passed in 15.33s
+
+=== test_v016_ci.py exit=0 ===
+..                                                                       [100%]
+2 passed in 6.06s
+
+=== test_v016_operations.py exit=0 ===
+....................                                                     [100%]
+20 passed in 3.96s
+
+MODULES=32 EXIT=0

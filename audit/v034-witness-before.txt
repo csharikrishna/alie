@@ -1,0 +1,325 @@
+F....F.FFFF.FFFFF.                                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_recall_hashes_only_winners ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd220dca060>
+
+    def test_recall_hashes_only_winners(monkeypatch):
+        messages=[{'role':'user','content':'irrelevant history '+str(i)} for i in range(300)]
+        messages += [{'role':'assistant','content':'needle '+str(i)} for i in range(10)]
+        fixture=ArchiveFixture([{'revision':4,'archive':{'messages':messages}}]);calls=[]
+        monkeypatch.setattr(mr,'digest',lambda x:(calls.append(x),digest(x))[1])
+        result=mr.recall(fixture,'w','a','needle',3)
+>       assert len(calls)==3 and [x['message_index'] for x in result['results']]==[309,308,307]
+E       AssertionError: assert (310 == 3)
+E        +  where 310 = len([['w', 'a', 4, 0, {'content': 'irrelevant history 0', 'role': 'user'}], ['w', 'a', 4, 1, {'content': 'irrelevant histo...: 'irrelevant history 4', 'role': 'user'}], ['w', 'a', 4, 5, {'content': 'irrelevant history 5', 'role': 'user'}], ...])
+
+tests/test_v034_intelligence.py:32: AssertionError
+__________________ test_embedding_dedup_in_real_sqlite_source __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_embedding_dedup_in_real_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd220dc9f30>
+
+    def test_embedding_dedup_in_real_sqlite_source(tmp_path,monkeypatch):
+        t,calls=semantic_tools(tmp_path,monkeypatch)
+        sid=t.store.ingest('document','repeat','Repeat','a'*4000,'test')['source_id'];rows=t.store.active_chunks(sid)
+        assert len(rows)>len(set(v for _,v in rows))
+        result=t.index(sid)
+>       assert result['computed_chunks']==len(set(v for _,v in rows))
+E       AssertionError: assert 4 == 2
+E        +  where 2 = len({'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'})
+E        +    where {'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'} = set(<generator object test_embedding_dedup_in_real_sqlite_source.<locals>.<genexpr> at 0x7fd220db32a0>)
+
+tests/test_v034_intelligence.py:78: AssertionError
+__________ test_lexical_first_skips_embedding_only_for_full_coverage ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_lexical_first_skips_embed0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd220ea85a0>
+
+    def test_lexical_first_skips_embedding_only_for_full_coverage(tmp_path,monkeypatch):
+        t,calls=semantic_tools(tmp_path,monkeypatch)
+        for i in range(2):
+            sid=t.store.ingest('document',f'd{i}',f'Doc {i}',f'cache invalidation policy {i}','test')['source_id'];t.index(sid)
+        calls.clear();args={'query':'cache invalidation','k':2,'budget':12000,'semantic':True}
+>       full=t.call('adaptive_search',{**args,'lexical_first':True})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v034_intelligence.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/knowledge_cli.py:62: in call
+    result=self._call(name,args)
+           ^^^^^^^^^^^^^^^^^^^^^
+alie/knowledge_cli.py:73: in _call
+    exact(args,('query','k','budget','semantic'))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+obj = {'budget': 12000, 'k': 2, 'lexical_first': True, 'query': 'cache invalidation', ...}
+fields = ('query', 'k', 'budget', 'semantic')
+
+    def exact(obj, fields):
+        if not isinstance(obj,dict) or set(obj)!=set(fields):
+>           raise ContractError('unexpected or missing record fields')
+E           alie.common.ContractError: unexpected or missing record fields
+
+alie/profiles.py:23: ContractError
+______________ test_lexical_first_checks_budget_and_authorization ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_lexical_first_checks_budg0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd220ea8af0>
+
+    def test_lexical_first_checks_budget_and_authorization(tmp_path,monkeypatch):
+        t,calls=semantic_tools(tmp_path,monkeypatch)
+        for i in range(2):
+            sid=t.store.ingest('document',f'd{i}',f'Doc {i}',f'cache invalidation {i} '+'x'*850,'test')['source_id'];t.index(sid)
+        calls.clear();args={'query':'cache invalidation','k':2,'budget':1024,'semantic':True,'lexical_first':True}
+>       assert t.call('adaptive_search',args)['semantic_executed'] and len(calls)==1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v034_intelligence.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/knowledge_cli.py:62: in call
+    result=self._call(name,args)
+           ^^^^^^^^^^^^^^^^^^^^^
+alie/knowledge_cli.py:73: in _call
+    exact(args,('query','k','budget','semantic'))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+obj = {'budget': 1024, 'k': 2, 'lexical_first': True, 'query': 'cache invalidation', ...}
+fields = ('query', 'k', 'budget', 'semantic')
+
+    def exact(obj, fields):
+        if not isinstance(obj,dict) or set(obj)!=set(fields):
+>           raise ContractError('unexpected or missing record fields')
+E           alie.common.ContractError: unexpected or missing record fields
+
+alie/profiles.py:23: ContractError
+_____ test_research_budget_counts_whole_records_without_reencoding_report ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd220fd0450>
+
+    def test_research_budget_counts_whole_records_without_reencoding_report(monkeypatch):
+        class Tools:
+            web=False
+            def call(self,name,args):
+                assert name=='knowledge_search'
+                return {'results':[{'content':'é'*4000},{'content':'x'*7000},{'content':'y'*10000}]}
+        encoded=[]
+        def observed(value):
+            if isinstance(value,dict) and 'research_id' in value:encoded.append(1)
+            return canonical(value)
+        monkeypatch.setattr(rp,'canonical',observed)
+        result=rp.research(Tools(),'policy',False,1,0)
+        assert result['completion_reason']=='result_budget' and len(result['local_evidence'])==2
+>       assert len(canonical(result))<=24000 and len(encoded)==1
+E       assert (15403 <= 24000 and 3 == 1)
+E        +  where 15403 = len(b'{"completion_reason":"result_budget","failures":[],"limitations":["No automatic factual synthesis or source-independ...":"policy","research_id":"55721f10ca3d43b6a123c4a17e9f77c2","schema":1,"sources_discovered":[],"sources_retrieved":[]}')
+E        +    where b'{"completion_reason":"result_budget","failures":[],"limitations":["No automatic factual synthesis or source-independ...":"policy","research_id":"55721f10ca3d43b6a123c4a17e9f77c2","schema":1,"sources_discovered":[],"sources_retrieved":[]}' = canonical({'completion_reason': 'result_budget', 'failures': [], 'limitations': ['No automatic factual synthesis or source-indep...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}], ...})
+E        +  and   3 = len([1, 1, 1])
+
+tests/test_v034_intelligence.py:128: AssertionError
+___________________ test_advance_reads_each_checkpoint_once ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_advance_reads_each_checkp0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd220fd0850>
+
+    def test_advance_reads_each_checkpoint_once(tmp_path,monkeypatch):
+        s=AgentStore(tmp_path/'agent.db');s.create('w','a',config());s.create('w','b',config())
+        calls=[];original=s._load
+        def load(db,w,a):calls.append(a);return original(db,w,a)
+        monkeypatch.setattr(s,'_load',load)
+        result=advance(s,'w','a',0,8090,'k'*40,lambda *a:pytest.fail('no model call'))
+>       assert result['action']=='await_input' and calls==['a','b']
+E       AssertionError: assert ('await_input' == 'await_input'
+E         
+E           await_input and ['a', 'a', 'b'] == ['a', 'b']
+E         
+E         At index 1 diff: 'a' != 'b'
+E         Left contains one more item: 'b'
+E         
+E         Full diff:
+E           [
+E         +     'a',
+E               'a',
+E               'b',
+E           ])
+
+tests/test_v034_intelligence.py:137: AssertionError
+_______ test_extractive_compaction_is_zero_model_read_only_and_reviewed ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_extractive_compaction_is_0')
+
+    def test_extractive_compaction_is_zero_model_read_only_and_reviewed(tmp_path):
+        s,state,plan,ref=history(tmp_path)
+        cmd={'action':'compact-extractive','workflow':'w','agent':'a','revision':state['revision'],'keep':1,'selections':[{'source':ref,'literal':'src/config.py'}]}
+>       r=dispatch(s,cmd,8090)
+          ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v034_intelligence.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <alie.agent_store.AgentStore object at 0x7fd2211aa710>
+cmd = {'action': 'compact-extractive', 'agent': 'a', 'keep': 1, 'revision': 7, ...}
+port = 8090, key = None
+
+    def dispatch(store,cmd,port,key=None):
+        if not isinstance(cmd,dict):raise ContractError('command object required')
+        action=cmd.get('action');w=cmd.get('workflow');a=cmd.get('agent');rev=cmd.get('revision')
+        fields={'create':('config',),'get':(),'append':('revision','content'),'run':('revision',),'advance':('revision',),'tool-start':('revision',),'tool-deny':('revision','reason'),'tool-result':('revision','operation','content'),'uncertain':('revision','operation'),'reconcile':('revision','operation','note'),'complete':('revision','completion'),'compact-plan':('revision','keep'),'compact-propose':('revision','keep'),'compact-review':('revision','keep','source_hash','summary','requirements'),'compact-apply':('revision','keep','source_hash','summary','reviewed'),'export':(),'events':('after','limit'),'overview':(),'recall':('query','k'),'select-memory':('revision','ids'),'govern-constraints':('revision','constraints','reviewed'),'retire-memory':('revision','id','reason','reviewed'),'memory-inventory':(),'reduce-output-budget':('revision','max_tokens','reviewed'),'promote-memory':('revision','category','content','sources','importance','supersedes','reviewed')}
+>       if action not in fields:raise ContractError('unknown agent action')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: unknown agent action
+
+alie/agent_cli.py:24: ContractError
+___________________ test_extractive_rejects_invented_excerpt ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_extractive_rejects_invent0')
+
+    def test_extractive_rejects_invented_excerpt(tmp_path):
+        s,state,plan,ref=history(tmp_path)
+        with pytest.raises(ContractError,match='not present'):
+>           dispatch(s,{'action':'compact-extractive','workflow':'w','agent':'a','revision':state['revision'],'keep':1,'selections':[{'source':ref,'literal':'invented claim'}]},8090)
+
+tests/test_v034_intelligence.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <alie.agent_store.AgentStore object at 0x7fd220dcbe10>
+cmd = {'action': 'compact-extractive', 'agent': 'a', 'keep': 1, 'revision': 7, ...}
+port = 8090, key = None
+
+    def dispatch(store,cmd,port,key=None):
+        if not isinstance(cmd,dict):raise ContractError('command object required')
+        action=cmd.get('action');w=cmd.get('workflow');a=cmd.get('agent');rev=cmd.get('revision')
+        fields={'create':('config',),'get':(),'append':('revision','content'),'run':('revision',),'advance':('revision',),'tool-start':('revision',),'tool-deny':('revision','reason'),'tool-result':('revision','operation','content'),'uncertain':('revision','operation'),'reconcile':('revision','operation','note'),'complete':('revision','completion'),'compact-plan':('revision','keep'),'compact-propose':('revision','keep'),'compact-review':('revision','keep','source_hash','summary','requirements'),'compact-apply':('revision','keep','source_hash','summary','reviewed'),'export':(),'events':('after','limit'),'overview':(),'recall':('query','k'),'select-memory':('revision','ids'),'govern-constraints':('revision','constraints','reviewed'),'retire-memory':('revision','id','reason','reviewed'),'memory-inventory':(),'reduce-output-budget':('revision','max_tokens','reviewed'),'promote-memory':('revision','category','content','sources','importance','supersedes','reviewed')}
+>       if action not in fields:raise ContractError('unknown agent action')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: unknown agent action
+
+alie/agent_cli.py:24: ContractError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_extractive_rejects_invent0')
+
+    def test_extractive_rejects_invented_excerpt(tmp_path):
+        s,state,plan,ref=history(tmp_path)
+>       with pytest.raises(ContractError,match='not present'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not present'
+E         Actual message: 'unknown agent action'
+
+tests/test_v034_intelligence.py:170: AssertionError
+_______ test_context_preview_matches_actual_request_and_preserves_state ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_context_preview_matches_a0')
+
+    def test_context_preview_matches_actual_request_and_preserves_state(tmp_path):
+        s,state,plan,ref=history(tmp_path)
+>       proposal=dispatch(s,{'action':'compact-extractive','workflow':'w','agent':'a','revision':state['revision'],'keep':1,'selections':[{'source':ref,'literal':'src/config.py'}]},8090)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v034_intelligence.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <alie.agent_store.AgentStore object at 0x7fd220dcb230>
+cmd = {'action': 'compact-extractive', 'agent': 'a', 'keep': 1, 'revision': 7, ...}
+port = 8090, key = None
+
+    def dispatch(store,cmd,port,key=None):
+        if not isinstance(cmd,dict):raise ContractError('command object required')
+        action=cmd.get('action');w=cmd.get('workflow');a=cmd.get('agent');rev=cmd.get('revision')
+        fields={'create':('config',),'get':(),'append':('revision','content'),'run':('revision',),'advance':('revision',),'tool-start':('revision',),'tool-deny':('revision','reason'),'tool-result':('revision','operation','content'),'uncertain':('revision','operation'),'reconcile':('revision','operation','note'),'complete':('revision','completion'),'compact-plan':('revision','keep'),'compact-propose':('revision','keep'),'compact-review':('revision','keep','source_hash','summary','requirements'),'compact-apply':('revision','keep','source_hash','summary','reviewed'),'export':(),'events':('after','limit'),'overview':(),'recall':('query','k'),'select-memory':('revision','ids'),'govern-constraints':('revision','constraints','reviewed'),'retire-memory':('revision','id','reason','reviewed'),'memory-inventory':(),'reduce-output-budget':('revision','max_tokens','reviewed'),'promote-memory':('revision','category','content','sources','importance','supersedes','reviewed')}
+>       if action not in fields:raise ContractError('unknown agent action')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: unknown agent action
+
+alie/agent_cli.py:24: ContractError
+__________ test_lexical_first_evaluation_reports_semantic_call_count ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-658/test_lexical_first_evaluation_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd221191a90>
+
+    def test_lexical_first_evaluation_reports_semantic_call_count(tmp_path,monkeypatch):
+        from alie.knowledge_eval import evaluate
+        t,calls=semantic_tools(tmp_path,monkeypatch)
+        sid=t.store.ingest('document','d','Doc','cache invalidation policy','test')['source_id'];t.index(sid)
+        calls.clear();cases=[{'id':'exact','query':'cache invalidation','relevant_locators':['d']},{'id':'partial','query':'cache missingword','relevant_locators':['d']}]
+>       r=evaluate(t,cases,['adaptive_lexical_first'],1)['modes']['adaptive_lexical_first']
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v034_intelligence.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tools = <alie.knowledge_cli.Tools object at 0x7fd220e04510>
+cases = [{'id': 'exact', 'query': 'cache invalidation', 'relevant_locators': ['d']}, {'id': 'partial', 'query': 'cache missingword', 'relevant_locators': ['d']}]
+modes = ['adaptive_lexical_first'], k = 1
+
+    def evaluate(tools,cases,modes,k):
+        k=limit_int(k,1,12)
+        allowed={'knowledge_search','hybrid_search','reranked_search','adaptive_search'}
+>       if not isinstance(modes,list) or not 1<=len(modes)<=4 or any(m not in allowed for m in modes) or len(set(modes))!=len(modes):raise ContractError('invalid evaluation modes')
+                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: invalid evaluation modes
+
+alie/knowledge_eval.py:13: ContractError
+_______ test_resolution_stops_message_hashing_but_validates_all_archives _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd220e107d0>
+
+    def test_resolution_stops_message_hashing_but_validates_all_archives(monkeypatch):
+        messages=[{'role':'user','content':f'archived message {i}'} for i in range(100)]
+        target=digest(['w','a',1,0,messages[0]])
+        records=[{'revision':1,'archive':{'messages':messages}},{'revision':2,'archive':{'messages':messages}}]
+        class Counted(ArchiveFixture):
+            validated=[]
+            def _archives(self,*args):
+                for item in self.archives:
+                    self.validated.append(item['revision']);yield item
+        f=Counted(records);calls=[]
+        monkeypatch.setattr(mr,'digest',lambda x:(calls.append(x),digest(x))[1])
+        result=mr.resolve(f,None,{'workflow':'w','agent':'a'},[target])
+>       assert result[0]['id']==target and len(calls)==1 and f.validated==[1,2]
+E       AssertionError: assert ('853077a8406b...f48c447d856c4' == '853077a8406b...f48c447d856c4'
+E         
+E         Skipping 53 identical leading characters in diff, use -v to show
+E           8c447d856c4 and 200 == 1)
+E        +  where 200 = len([['w', 'a', 1, 0, {'content': 'archived message 0', 'role': 'user'}], ['w', 'a', 1, 1, {'content': 'archived message 1...ent': 'archived message 4', 'role': 'user'}], ['w', 'a', 1, 5, {'content': 'archived message 5', 'role': 'user'}], ...])
+
+tests/test_v034_intelligence.py:209: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v034_intelligence.py::test_recall_hashes_only_winners - AssertionError: assert (310 == 3)
+ +  where 310 = len([['w', 'a', 4, 0, {'content': 'irrelevant history 0', 'role': 'user'}], ['w', 'a', 4, 1, {'content': 'irrelevant histo...: 'irrelevant history 4', 'role': 'user'}], ['w', 'a', 4, 5, {'content': 'irrelevant history 5', 'role': 'user'}], ...])
+FAILED tests/test_v034_intelligence.py::test_embedding_dedup_in_real_sqlite_source - AssertionError: assert 4 == 2
+ +  where 2 = len({'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'})
+ +    where {'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'} = set(<generator object test_embedding_dedup_in_real_sqlite_source.<locals>.<genexpr> at 0x7fd220db32a0>)
+FAILED tests/test_v034_intelligence.py::test_lexical_first_skips_embedding_only_for_full_coverage - alie.common.ContractError: unexpected or missing record fields
+FAILED tests/test_v034_intelligence.py::test_lexical_first_checks_budget_and_authorization - alie.common.ContractError: unexpected or missing record fields
+FAILED tests/test_v034_intelligence.py::test_research_budget_counts_whole_records_without_reencoding_report - assert (15403 <= 24000 and 3 == 1)
+ +  where 15403 = len(b'{"completion_reason":"result_budget","failures":[],"limitations":["No automatic factual synthesis or source-independ...":"policy","research_id":"55721f10ca3d43b6a123c4a17e9f77c2","schema":1,"sources_discovered":[],"sources_retrieved":[]}')
+ +    where b'{"completion_reason":"result_budget","failures":[],"limitations":["No automatic factual synthesis or source-independ...":"policy","research_id":"55721f10ca3d43b6a123c4a17e9f77c2","schema":1,"sources_discovered":[],"sources_retrieved":[]}' = canonical({'completion_reason': 'result_budget', 'failures': [], 'limitations': ['No automatic factual synthesis or source-indep...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}], ...})
+ +  and   3 = len([1, 1, 1])
+FAILED tests/test_v034_intelligence.py::test_advance_reads_each_checkpoint_once - AssertionError: assert ('await_input' == 'await_input'
+  
+    await_input and ['a', 'a', 'b'] == ['a', 'b']
+  
+  At index 1 diff: 'a' != 'b'
+  Left contains one more item: 'b'
+  
+  Full diff:
+    [
+  +     'a',
+        'a',
+        'b',
+    ])
+FAILED tests/test_v034_intelligence.py::test_extractive_compaction_is_zero_model_read_only_and_reviewed - alie.common.ContractError: unknown agent action
+FAILED tests/test_v034_intelligence.py::test_extractive_rejects_invented_excerpt - AssertionError: Regex pattern did not match.
+  Expected regex: 'not present'
+  Actual message: 'unknown agent action'
+FAILED tests/test_v034_intelligence.py::test_context_preview_matches_actual_request_and_preserves_state - alie.common.ContractError: unknown agent action
+FAILED tests/test_v034_intelligence.py::test_lexical_first_evaluation_reports_semantic_call_count - alie.common.ContractError: invalid evaluation modes
+FAILED tests/test_v034_intelligence.py::test_resolution_stops_message_hashing_but_validates_all_archives - AssertionError: assert ('853077a8406b...f48c447d856c4' == '853077a8406b...f48c447d856c4'
+  
+  Skipping 53 identical leading characters in diff, use -v to show
+    8c447d856c4 and 200 == 1)
+ +  where 200 = len([['w', 'a', 1, 0, {'content': 'archived message 0', 'role': 'user'}], ['w', 'a', 1, 1, {'content': 'archived message 1...ent': 'archived message 4', 'role': 'user'}], ['w', 'a', 1, 5, {'content': 'archived message 5', 'role': 'user'}], ...])
+11 failed, 7 passed in 2.37s

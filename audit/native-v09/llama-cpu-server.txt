@@ -1,0 +1,35 @@
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.00.005.438 I srv  llama_server: initializing ...
+0.00.005.468 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.005.645 I srv  init_listene: The UI is disabled
+0.00.005.659 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.007.866 I srv    load_model: loading model '/tmp/alie-v09-fixtures/llama-dense.gguf'
+0.00.012.980 I cmn          init: llama threadpool init, n_threads = 2
+0.00.015.049 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 256, kv_unified = 'false'
+0.00.016.075 I srv  server_run_i: model loaded
+0.00.016.133 I srv  server_on_li: listening on http://127.0.0.1:53971
+0.00.117.780 W srv    operator(): unauthorized: Invalid API Key
+0.00.119.943 W common_chat_input_tokenize: token pieces do not match the text, parsing without token ids
+0.00.121.021 W common_chat_input_tokenize: token pieces do not match the text, parsing without token ids
+0.00.121.392 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.00.121.451 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+0.00.124.658 I slot print_timing: id  0 | task 1 | prompt eval time =       1.17 ms /    11 tokens (    0.11 ms per token,  9417.81 tokens per second)
+0.00.124.668 I slot print_timing: id  0 | task 1 |        eval time =       2.00 ms /     8 tokens (    0.29 ms per token,  3494.76 tokens per second)
+0.00.124.668 I slot print_timing: id  0 | task 1 |       total time =       3.17 ms /    19 tokens
+0.00.124.672 I slot print_timing: id  0 | task 1 |    graphs reused =          6
+0.00.124.672 I slot print_timing: id  0 | task 1 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.00.124.696 I slot      release: id  0 | task 1 | stop processing: n_tokens = 18, truncated = 0
+0.00.125.824 W common_chat_input_tokenize: token pieces do not match the text, parsing without token ids
+0.00.126.125 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.611
+0.00.126.152 I slot launch_slot_: id  0 | task 10 | processing task, is_child = 0
+0.00.126.161 W slot   operator(): id  0 | task 10 | need to evaluate at least 1 token for each active slot (n_past = 11, task.n_tokens() = 11)
+0.00.126.161 W slot   operator(): id  0 | task 10 | n_past was set to 10
+0.00.128.171 I slot print_timing: id  0 | task 10 | prompt eval time =       0.37 ms /     1 tokens (    0.37 ms per token,  2695.42 tokens per second)
+0.00.128.173 I slot print_timing: id  0 | task 10 |        eval time =       1.63 ms /     8 tokens (    0.23 ms per token,  4297.11 tokens per second)
+0.00.128.174 I slot print_timing: id  0 | task 10 |       total time =       2.00 ms /     9 tokens
+0.00.128.174 I slot print_timing: id  0 | task 10 |    graphs reused =         14
+0.00.128.175 I slot print_timing: id  0 | task 10 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.00.128.182 I slot      release: id  0 | task 10 | stop processing: n_tokens = 18, truncated = 0
+0.00.129.732 I srv    operator(): operator(): cleaning up before exit...

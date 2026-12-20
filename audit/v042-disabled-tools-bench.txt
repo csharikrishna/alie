@@ -1,0 +1,13 @@
+# Reproduce from either extracted source root with dependencies installed:
+# python -B - < audit/v042-disabled-tools-bench.txt
+from alie.zcode_compat import select_tools
+import sys,time,statistics,tracemalloc,json
+sys.path.insert(0,'tests')
+from test_zcode_compat import _light_profile, _tool
+p=_light_profile();tools=[_tool(n) for n in ('Read','Edit','Write','Bash')]+[_tool('Tool'+str(i)) for i in range(51)]
+for _ in range(5):select_tools(tools,[],p,tool_choice='none')
+t=[]
+for _ in range(100):
+    t0=time.perf_counter_ns();r=select_tools(tools,[],p,tool_choice='none');t.append((time.perf_counter_ns()-t0)/1e6)
+tracemalloc.start();r=select_tools(tools,[],p,tool_choice='none');_,peak=tracemalloc.get_traced_memory();tracemalloc.stop()
+print(json.dumps({'median_ms':statistics.median(t),'samples_ms':t,'peak_traced_bytes':peak,'offered_tools':len(tools),'retained_tools':len(r.model_tools),'tool_choice':r.tool_choice}))

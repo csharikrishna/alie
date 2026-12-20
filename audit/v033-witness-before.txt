@@ -1,0 +1,264 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+______________________ test_read_does_not_reserve_writer _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_read_does_not_reserve_wri0')
+
+    def test_read_does_not_reserve_writer(tmp_path):
+        store=AgentStore(tmp_path/'agent.db');store.create('w','a',config())
+        with closing(sqlite3.connect(store.path,timeout=.05)) as writer:
+            writer.execute('BEGIN IMMEDIATE')
+>           assert store.get('w','a')['revision']==0
+                   ^^^^^^^^^^^^^^^^^^
+
+../../work/tests/test_v033_efficiency.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/agent_store.py:131: in get
+    with self.tx() as db:return self._load(db,w,a)
+         ^^^^^^^^^
+/usr/lib/python3.13/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <alie.agent_store.AgentStore object at 0x7f5221eeda90>
+initializing = False
+
+    @contextmanager
+    def tx(self,initializing=False):
+        check_path(self.path)
+        db=sqlite3.connect(self.path.as_uri()+'?mode=rw',uri=True,timeout=1,isolation_level=None)
+        try:
+>           db.execute('PRAGMA synchronous=FULL');db.execute('BEGIN IMMEDIATE')
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: database is locked
+
+alie/agent_store.py:77: OperationalError
+___________________ test_read_contract_no_write_and_cleanup ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_read_contract_no_write_an0')
+
+    def test_read_contract_no_write_and_cleanup(tmp_path):
+        store=AgentStore(tmp_path/'agent.db');store.create('w','a',config())
+>       with store.read() as db:
+             ^^^^^^^^^^
+E       AttributeError: 'AgentStore' object has no attribute 'read'
+
+../../work/tests/test_v033_efficiency.py:29: AttributeError
+___________________ test_overview_loads_each_checkpoint_once ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_overview_loads_each_check0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5221ef2190>
+
+    def test_overview_loads_each_checkpoint_once(tmp_path,monkeypatch):
+        store=AgentStore(tmp_path/'agent.db');store.create('w','base',config())
+        for i in range(12):store.create('w',f'a{i:02d}',config(deps=['base']))
+        old=store._load;calls=[]
+        def counted(db,w,a):calls.append(a);return old(db,w,a)
+        monkeypatch.setattr(store,'_load',counted)
+        result=store.overview('w')['agents']
+>       assert len(calls)==len(result)==13 and len(set(calls))==13
+E       AssertionError: assert (25 == 13)
+E        +  where 25 = len(['a00', 'base', 'a01', 'base', 'a02', 'base', ...])
+E        +  and   13 = len([{'active_context_bytes': 2, 'active_message_count': 0, 'agent': 'a00', 'blocked_by': ['base'], ...}, {'active_context...base'], ...}, {'active_context_bytes': 2, 'active_message_count': 0, 'agent': 'a05', 'blocked_by': ['base'], ...}, ...])
+
+../../work/tests/test_v033_efficiency.py:43: AssertionError
+_______________________ test_quota_queries_and_rollback ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_quota_queries_and_rollbac0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5221ef23f0>
+
+    def test_quota_queries_and_rollback(tmp_path,monkeypatch):
+        import alie.agent_store as m
+        store=AgentStore(tmp_path/'agent.db');store.create('w','a',config());store.create('other','b',config())
+        with store.tx() as db:
+            statements=[];db.set_trace_callback(statements.append);store._limits(db,'w');db.set_trace_callback(None)
+>           assert len(statements)==3
+E           assert 6 == 3
+E            +  where 6 = len(["SELECT coalesce(sum(length(payload)),0) FROM agent_states WHERE workflow='w'", "SELECT coalesce(sum(length(payload))...ELECT coalesce(sum(length(payload)),0) FROM agent_archive', 'SELECT coalesce(sum(length(detail)),0) FROM agent_events'])
+
+../../work/tests/test_v033_efficiency.py:67: AssertionError
+_________________________ test_lazy_schema_validation __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_lazy_schema_validation0')
+
+    def test_lazy_schema_validation(tmp_path):
+        code='''import sys
+    from alie.agent_store import AgentStore
+    from alie.requests import tools_check
+    from alie.common import ContractError
+    assert 'jsonschema' not in sys.modules
+    assert tools_check([])==set()
+    assert 'jsonschema' not in sys.modules
+    assert tools_check([{'type':'function','function':{'name':'x','parameters':{'type':'object'}}}])=={'x'}
+    assert 'jsonschema' in sys.modules
+    try:tools_check([{'type':'function','function':{'name':'x','parameters':{'type':'object','minProperties':-1}}}])
+    except ContractError:pass
+    else:raise AssertionError('invalid schema accepted')
+    '''
+>       subprocess.run([sys.executable,'-B','-c',code],check=True,timeout=30)
+
+../../work/tests/test_v033_efficiency.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = 30, check = True
+popenargs = (['/opt/pyvenv/bin/python', '-B', '-c', "import sys\nfrom alie.agent_store import AgentStore\nfrom alie.requests impor...'object','minProperties':-1}}}])\nexcept ContractError:pass\nelse:raise AssertionError('invalid schema accepted')\n"],)
+kwargs = {}
+process = <Popen: returncode: 1 args: ['/opt/pyvenv/bin/python', '-B', '-c', "import s...>
+stdout = None, stderr = None, retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/opt/pyvenv/bin/python', '-B', '-c', "import sys\nfrom alie.agent_store import AgentStore\nfrom alie.requests import tools_check\nfrom alie.common import ContractError\nassert 'jsonschema' not in sys.modules\nassert tools_check([])==set()\nassert 'jsonschema' not in sys.modules\nassert tools_check([{'type':'function','function':{'name':'x','parameters':{'type':'object'}}}])=={'x'}\nassert 'jsonschema' in sys.modules\ntry:tools_check([{'type':'function','function':{'name':'x','parameters':{'type':'object','minProperties':-1}}}])\nexcept ContractError:pass\nelse:raise AssertionError('invalid schema accepted')\n"]' returned non-zero exit status 1.
+
+/usr/lib/python3.13/subprocess.py:577: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    assert 'jsonschema' not in sys.modules
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+________________ test_repository_does_not_select_all_old_bodies ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_repository_does_not_selec0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5221e8e8d0>
+
+    def test_repository_does_not_select_all_old_bodies(tmp_path,monkeypatch):
+        from contextlib import contextmanager
+        repo=tmp_path/'repo';repo.mkdir();subprocess.run(['git','init','-q',str(repo)],check=True)
+        (repo/'x.txt').write_text('example\n');subprocess.run(['git','-C',str(repo),'add','.'],check=True)
+        store=KnowledgeStore(tmp_path/'k.db','w');sync_repository(store,repo,'project')
+        orig=store.connect;sql=[]
+        @contextmanager
+        def traced(*args,**kw):
+            with orig(*args,**kw) as db:
+                db.set_trace_callback(sql.append);yield db
+        monkeypatch.setattr(store,'connect',traced)
+        assert sync_repository(store,repo,'project')['unchanged']==1
+        inventory=[q for q in sql if 'substr(locator' in q]
+>       assert len(inventory)==1 and ',raw,body,' not in inventory[0]
+E       assert (1 == 1 and ',raw,body,' not in "SELECT id,l...,'document')"
+E        +  where 1 = len(["SELECT id,locator,kind,raw_sha,raw,body,sha,parser,title,active FROM sources WHERE workspace='w' AND active=1 AND substr(locator,1,13)='repo/project/' AND kind IN ('code','document')"])
+E         
+E         ',raw,body,' is contained here:
+E           SELECT id,locator,kind,raw_sha,raw,body,sha,parser,title,active FROM sources WHERE workspace='w' AND active=1 AND substr(locator,1,13)='repo/project/' AND kind IN ('code','document')
+E         ?                               ++++++++++)
+
+../../work/tests/test_v033_efficiency.py:135: AssertionError
+__________________ test_standalone_ingestion_uses_shared_gate __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_standalone_ingestion_uses0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f521b2d85a0>
+
+    def test_standalone_ingestion_uses_shared_gate(tmp_path,monkeypatch):
+        import alie.resource_gate as resources
+        gate=resources.ResourceGate(tmp_path/'shared.lock')
+        monkeypatch.setattr(resources,'default_gate',lambda:resources.ResourceGate(gate.path))
+        monkeypatch.setattr(resources,'memory_check',lambda **kw:None)
+        store=KnowledgeStore(tmp_path/'db','w')
+        with gate:
+>           with pytest.raises(resources.ResourceBusy):store.ingest('document','a','A','content','text')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'alie.resource_gate.ResourceBusy'>
+
+../../work/tests/test_v033_efficiency.py:157: Failed
+__________________ test_coordinated_low_memory_releases_gate ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-527/test_coordinated_low_memory_re0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f521b2d9590>
+
+    def test_coordinated_low_memory_releases_gate(tmp_path,monkeypatch):
+        import alie.resource_gate as resources
+        path=tmp_path/'shared.lock'
+        monkeypatch.setattr(resources,'default_gate',lambda:resources.ResourceGate(path))
+        def fail(**kw):raise ContractError('reserve unavailable')
+        monkeypatch.setattr(resources,'memory_check',fail)
+        store=KnowledgeStore(tmp_path/'db','w')
+>       with pytest.raises(ContractError,match='reserve'):store.ingest('document','a','A','content','text')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+../../work/tests/test_v033_efficiency.py:176: Failed
+=========================== short test summary info ============================
+FAILED ../../work/tests/test_v033_efficiency.py::test_read_does_not_reserve_writer - sqlite3.OperationalError: database is locked
+FAILED ../../work/tests/test_v033_efficiency.py::test_read_contract_no_write_and_cleanup - AttributeError: 'AgentStore' object has no attribute 'read'
+FAILED ../../work/tests/test_v033_efficiency.py::test_overview_loads_each_checkpoint_once - AssertionError: assert (25 == 13)
+ +  where 25 = len(['a00', 'base', 'a01', 'base', 'a02', 'base', ...])
+ +  and   13 = len([{'active_context_bytes': 2, 'active_message_count': 0, 'agent': 'a00', 'blocked_by': ['base'], ...}, {'active_context...base'], ...}, {'active_context_bytes': 2, 'active_message_count': 0, 'agent': 'a05', 'blocked_by': ['base'], ...}, ...])
+FAILED ../../work/tests/test_v033_efficiency.py::test_quota_queries_and_rollback - assert 6 == 3
+ +  where 6 = len(["SELECT coalesce(sum(length(payload)),0) FROM agent_states WHERE workflow='w'", "SELECT coalesce(sum(length(payload))...ELECT coalesce(sum(length(payload)),0) FROM agent_archive', 'SELECT coalesce(sum(length(detail)),0) FROM agent_events'])
+FAILED ../../work/tests/test_v033_efficiency.py::test_lazy_schema_validation - subprocess.CalledProcessError: Command '['/opt/pyvenv/bin/python', '-B', '-c', "import sys\nfrom alie.agent_store import AgentStore\nfrom alie.requests import tools_check\nfrom alie.common import ContractError\nassert 'jsonschema' not in sys.modules\nassert tools_check([])==set()\nassert 'jsonschema' not in sys.modules\nassert tools_check([{'type':'function','function':{'name':'x','parameters':{'type':'object'}}}])=={'x'}\nassert 'jsonschema' in sys.modules\ntry:tools_check([{'type':'function','function':{'name':'x','parameters':{'type':'object','minProperties':-1}}}])\nexcept ContractError:pass\nelse:raise AssertionError('invalid schema accepted')\n"]' returned non-zero exit status 1.
+FAILED ../../work/tests/test_v033_efficiency.py::test_repository_does_not_select_all_old_bodies - assert (1 == 1 and ',raw,body,' not in "SELECT id,l...,'document')"
+ +  where 1 = len(["SELECT id,locator,kind,raw_sha,raw,body,sha,parser,title,active FROM sources WHERE workspace='w' AND active=1 AND substr(locator,1,13)='repo/project/' AND kind IN ('code','document')"])
+  
+  ',raw,body,' is contained here:
+    SELECT id,locator,kind,raw_sha,raw,body,sha,parser,title,active FROM sources WHERE workspace='w' AND active=1 AND substr(locator,1,13)='repo/project/' AND kind IN ('code','document')
+  ?                               ++++++++++)
+FAILED ../../work/tests/test_v033_efficiency.py::test_standalone_ingestion_uses_shared_gate - Failed: DID NOT RAISE <class 'alie.resource_gate.ResourceBusy'>
+FAILED ../../work/tests/test_v033_efficiency.py::test_coordinated_low_memory_releases_gate - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+8 failed, 8 deselected in 6.49s

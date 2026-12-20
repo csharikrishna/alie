@@ -1,0 +1,42 @@
+import json,tempfile,sqlite3,socket,io
+from pathlib import Path
+from email.message import Message
+from alie.common import ContractError,atomic_write,safe_relative
+from alie.knowledge_store import KnowledgeStore
+from alie.install import setup_lock
+from alie import knowledge_web as web
+out={}
+with tempfile.TemporaryDirectory() as d:
+ root=Path(d);(root/'real').mkdir();(root/'link').symlink_to(root/'real',target_is_directory=True)
+ try:atomic_write(root/'link'/'out',b'fixture');out['atomic_parent_link']='unsafe_write_allowed'
+ except ContractError:out['atomic_parent_link']='rejected'
+ (root/'real'/'child').mkdir();(root/'real'/'child'/'a').write_text('fixture')
+ try:safe_relative(root/'link'/'child','a');out['artifact_parent_link']='unsafe_path_allowed'
+ except ContractError:out['artifact_parent_link']='rejected'
+ try:
+  with setup_lock(root/'link'/'child'):pass
+  out['setup_parent_link']='unsafe_lock_allowed'
+ except ContractError:out['setup_parent_link']='rejected'
+ p=root/'db';s=KnowledgeStore(p,'w')
+ try:s.ingest('code','a.py','a','key="ghp_'+'a'*36+'"','test');out['direct_secret_ingest']='unsafe_ingest_allowed'
+ except ContractError:out['direct_secret_ingest']='rejected'
+ s.ingest('document','b','b','evidence','test')
+ with sqlite3.connect(p) as db:db.execute('DROP TABLE chunks')
+ try:KnowledgeStore(p,'w');out['missing_table']='silently_recreated'
+ except ContractError:out['missing_table']='rejected'
+ hosts=[]
+ class Response:
+  status=302
+  headers=Message()
+  headers['Location']='https://other.example.org/?key=ghp_'+'a'*36
+ class Conn:
+  def __init__(self,*a):pass
+  def request(self,*a,**k):pass
+  def getresponse(self):return Response()
+  def close(self):pass
+ def dns(host):hosts.append(host);return [(socket.AF_INET,('8.8.8.8',443))]
+ web.PinnedHTTPS=Conn;web.public_addresses=dns
+ try:web.fetch('https://example.org/')
+ except ContractError:pass
+ out['redirect_credential']='rejected' if hosts==['example.org'] else 'second_destination_contacted'
+print(json.dumps(out,indent=2))

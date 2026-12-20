@@ -1,0 +1,1 @@
+{"root":"D:/ALIE/models/reviewed-reranker","files":{"onnx/model.onnx":"<actual-reviewed-sha256>","tokenizer.json":"<actual-reviewed-sha256>"},"package_version":"0.9.1","model":"Xenova/ms-marco-MiniLM-L-6-v2"}

@@ -1,0 +1,43 @@
+[
+  {
+    "name": "codegen_lru_ttl",
+    "passed": false,
+    "test_output": "_test_suite (unittest.loader._FailedTest._test_suite) ... ERROR\n\n======================================================================\nERROR: _test_suite (unittest.loader._FailedTest._test_suite)\n----------------------------------------------------------------------\nImportError: Failed to import test module: _test_suite\nTraceback (most recent call last):\n  File \"C:\\Users\\cshar\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb__pcdvbju\\_test_suite.py\", line 3, in <module>\n    from lru_ttl import LRUTTLCache\nImportError: cannot import name 'LRUTTLCache' from 'lru_ttl' (C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb__pcdvbju\\lru_ttl.py)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)",
+    "prompt_eval_count": 245,
+    "prompt_tps": 132.16,
+    "eval_count": 4096,
+    "eval_tps": 31.12,
+    "wall_s": 137.245,
+    "ttft_s": 5.634,
+    "done_reason": "length",
+    "resources": {
+      "samples": 660,
+      "peak_vram_used_mib": 3103.0,
+      "min_vram_free_mib": 833.0,
+      "peak_gpu_util_pct": 100.0,
+      "peak_ram_used_mb": 9313.3,
+      "min_ram_avail_mb": 6907.6
+    }
+  },
+  {
+    "name": "multifile_reasoning",
+    "passed": false,
+    "changed_files": [],
+    "test_output": "JSON parse error: Expecting value: line 1 column 1 (char 0)",
+    "prompt_eval_count": 402,
+    "prompt_tps": 112.19,
+    "eval_count": 4096,
+    "eval_tps": 27.36,
+    "wall_s": 153.379,
+    "ttft_s": 3.652,
+    "done_reason": "length",
+    "resources": {
+      "samples": 732,
+      "peak_vram_used_mib": 3103.0,
+      "min_vram_free_mib": 833.0,
+      "peak_gpu_util_pct": 100.0,
+      "peak_ram_used_mb": 9547.4,
+      "min_ram_avail_mb": 6673.5
+    }
+  }
+]

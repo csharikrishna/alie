@@ -1,0 +1,41 @@
+{
+  "changed_original_files": [
+    "README.md",
+    "alie/__init__.py",
+    "alie/memory_recall.py",
+    "pyproject.toml"
+  ],
+  "new_files_before_this_record": [
+    "alie/phase5_compare.py",
+    "alie/phase5_qualify.py",
+    "alie/phase5_workloads.py",
+    "audit/V035_PHASE5_REVALIDATION.md",
+    "audit/v035-baseline-regression.txt",
+    "audit/v035-final-regression.txt",
+    "audit/v035-paired-pre-refinement.json",
+    "audit/v035-paired-run.txt",
+    "audit/v035-paired-software.json",
+    "audit/v035-pre-refinement-regression.txt",
+    "audit/v035-rank-refinement.json",
+    "audit/v035-repository-after.json",
+    "audit/v035-repository-before.json",
+    "audit/v035-repository-driver.txt",
+    "audit/v035-sbom.json",
+    "docs/V035_PHASE5_QUALIFICATION.md",
+    "tests/test_v035_phase5.py"
+  ],
+  "preserved_original_tests": 38,
+  "parsed_python_files": 140,
+  "upstreams": {
+    "upstream-core.zip": {
+      "entries": 6057,
+      "sha256": "e069c18f2d59604609c2746818c128d1159b499304dac42d5d8cef7f412fcd93",
+      "baseline_equal": true
+    },
+    "knowledge-vec-source.zip": {
+      "entries": 10,
+      "sha256": "5d6db2672163226b96018c39b5cb3a02370ff57f2f6625fb7eff87464ade5316",
+      "baseline_equal": true
+    }
+  }
+}

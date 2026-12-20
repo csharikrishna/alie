@@ -1,0 +1,421 @@
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+____________ test_completed_responses_still_consume_admission_slots ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_completed_responses_still0')
+upstream = (<test_lab.State object at 0x7ff01446b0e0>, [33363, 44013])
+
+    def test_completed_responses_still_consume_admission_slots(tmp_path, upstream):
+        async def run(c, l, svc, s):
+            app = create_app(svc, KEY)
+            release = asyncio.Event()
+            tasks = []
+            try:
+                # Sequential generation finishes, but each response body is blocked.
+                for _ in range(8):
+                    entered = asyncio.Event()
+                    async def send(message, signal=entered):
+                        if message['type'] == 'http.response.body':
+                            signal.set()
+                            await release.wait()
+                    tasks.append(asyncio.create_task(raw_request(app, send)))
+                    await asyncio.wait_for(entered.wait(), 3)
+                    assert l.status()['owner'] is None
+                assert s.calls.count((False, '/v1/chat/completions')) == 8
+                r = await c.post('/v1/chat/completions', json=BODY)
+                assert r.status_code == 429
+                assert s.calls.count((False, '/v1/chat/completions')) == 8
+            finally:
+                release.set()
+                await asyncio.gather(*tasks, return_exceptions=True)
+            assert svc.readers == 0 and s.abort == 0
+            assert (await c.post('/v1/chat/completions', json=BODY)).status_code == 200
+>       scenario(tmp_path, upstream, run)
+
+tests/test_resilience.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7ff014362350>
+l = <alie.ledger.Ledger object at 0x7ff0146401a0>
+svc = <alie.lab_service.LabService object at 0x7ff014312510>
+s = <test_lab.State object at 0x7ff01446b0e0>
+
+    async def run(c, l, svc, s):
+        app = create_app(svc, KEY)
+        release = asyncio.Event()
+        tasks = []
+        try:
+            # Sequential generation finishes, but each response body is blocked.
+            for _ in range(8):
+                entered = asyncio.Event()
+                async def send(message, signal=entered):
+                    if message['type'] == 'http.response.body':
+                        signal.set()
+                        await release.wait()
+                tasks.append(asyncio.create_task(raw_request(app, send)))
+                await asyncio.wait_for(entered.wait(), 3)
+                assert l.status()['owner'] is None
+            assert s.calls.count((False, '/v1/chat/completions')) == 8
+            r = await c.post('/v1/chat/completions', json=BODY)
+>           assert r.status_code == 429
+E           assert 200 == 429
+E            +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_resilience.py:62: AssertionError
+__________ test_downstream_write_deadline_releases_only_http_capacity __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_downstream_write_deadline0')
+upstream = (<test_lab.State object at 0x7ff01478bb10>, [35353, 42707])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff014376780>
+
+    def test_downstream_write_deadline_releases_only_http_capacity(tmp_path, upstream, monkeypatch):
+        from alie import lab_service
+        monkeypatch.setattr(lab_service, 'CLIENT_SEND_TIMEOUT', .1, raising=False)
+        async def run(c, l, svc, s):
+            async def send(message):
+                if message['type'] == 'http.response.body':
+                    await asyncio.sleep(.5)
+            # Generation already finished and native idle was proven. A delivery
+            # timeout must not quarantine unrelated future generations.
+            with pytest.raises(TimeoutError):
+                await raw_request(create_app(svc, KEY), send)
+            assert svc.readers == 0 and l.status()['owner'] is None
+            assert l.status()['state'] == 'READY' and s.abort == 0
+            assert (await c.post('/v1/chat/completions', json=BODY)).status_code == 200
+>       scenario(tmp_path, upstream, run)
+
+tests/test_resilience.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7ff014356210>
+l = <alie.ledger.Ledger object at 0x7ff014363b10>
+svc = <alie.lab_service.LabService object at 0x7ff01438f890>
+s = <test_lab.State object at 0x7ff01478bb10>
+
+    async def run(c, l, svc, s):
+        async def send(message):
+            if message['type'] == 'http.response.body':
+                await asyncio.sleep(.5)
+        # Generation already finished and native idle was proven. A delivery
+        # timeout must not quarantine unrelated future generations.
+>       with pytest.raises(TimeoutError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'TimeoutError'>
+
+tests/test_resilience.py:81: Failed
+___ test_watchdog_containment_begins_before_cancellation_resistant_io_stops ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_watchdog_containment_begi0')
+upstream = (<test_lab.State object at 0x7ff0143639d0>, [40891, 33989])
+
+    def test_watchdog_containment_begins_before_cancellation_resistant_io_stops(tmp_path, upstream):
+        async def run(c, l, svc, s):
+            entered, cancelled, release = (asyncio.Event() for _ in range(3))
+            async def slow(body):
+                entered.set()
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    cancelled.set()
+                    await release.wait()
+                    raise
+            svc.runtime.prepare = slow
+            svc.deadline = .2
+            async def emit(_): pass
+            task = asyncio.create_task(svc.execute(BODY, emit))
+            try:
+                await asyncio.wait_for(entered.wait(), 1)
+                await asyncio.wait_for(cancelled.wait(), 1)
+                # The native operation is still unwinding. Containment and health
+                # cannot depend on it returning from cancellation first.
+                for _ in range(40):
+                    if s.abort: break
+                    await asyncio.sleep(.01)
+                assert svc.faulted and s.abort == 1 and not task.done()
+                assert (await c.get('/health')).status_code == 503
+                assert (await c.post('/v1/chat/completions', json=BODY)).status_code == 503
+            finally:
+                release.set()
+                await asyncio.gather(task, return_exceptions=True)
+            assert l.status()['owner'] and l.status()['state'] == 'QUARANTINED'
+>       scenario(tmp_path, upstream, run)
+
+tests/test_resilience.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7ff014352150>
+l = <alie.ledger.Ledger object at 0x7ff01438ee90>
+svc = <alie.lab_service.LabService object at 0x7ff01438e490>
+s = <test_lab.State object at 0x7ff0143639d0>
+
+    async def run(c, l, svc, s):
+        entered, cancelled, release = (asyncio.Event() for _ in range(3))
+        async def slow(body):
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                cancelled.set()
+                await release.wait()
+                raise
+        svc.runtime.prepare = slow
+        svc.deadline = .2
+        async def emit(_): pass
+        task = asyncio.create_task(svc.execute(BODY, emit))
+        try:
+            await asyncio.wait_for(entered.wait(), 1)
+            await asyncio.wait_for(cancelled.wait(), 1)
+            # The native operation is still unwinding. Containment and health
+            # cannot depend on it returning from cancellation first.
+            for _ in range(40):
+                if s.abort: break
+                await asyncio.sleep(.01)
+>           assert svc.faulted and s.abort == 1 and not task.done()
+E           assert (False)
+E            +  where False = <alie.lab_service.LabService object at 0x7ff01438e490>.faulted
+
+tests/test_resilience.py:112: AssertionError
+__________ test_verified_artifact_cannot_be_an_internal_symbolic_link __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_verified_artifact_cannot_0')
+
+    def test_verified_artifact_cannot_be_an_internal_symbolic_link(tmp_path):
+        root = tmp_path/'artifacts'; root.mkdir()
+        original = root/'original.bin'; original.write_bytes(b'valid fixture')
+        alias = root/'alias.bin'
+        try:
+            alias.symlink_to(original)
+        except (OSError, NotImplementedError):
+            pytest.skip('host cannot create symlinks')
+        entry = {'path': 'alias.bin', 'bytes': original.stat().st_size, 'sha256': sha256_file(original)}
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_resilience.py:131: Failed
+________ test_windows_device_aliases_are_not_artifact_paths[CONIN$.txt] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_windows_device_aliases_ar0')
+name = 'CONIN$.txt'
+
+    @pytest.mark.parametrize('name', ['CONIN$.txt', 'CONOUT$', 'NUL .txt', 'COM1 .dll'])
+    def test_windows_device_aliases_are_not_artifact_paths(tmp_path, name):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_resilience.py:139: Failed
+_________ test_windows_device_aliases_are_not_artifact_paths[CONOUT$] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_windows_device_aliases_ar1')
+name = 'CONOUT$'
+
+    @pytest.mark.parametrize('name', ['CONIN$.txt', 'CONOUT$', 'NUL .txt', 'COM1 .dll'])
+    def test_windows_device_aliases_are_not_artifact_paths(tmp_path, name):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_resilience.py:139: Failed
+_________ test_windows_device_aliases_are_not_artifact_paths[NUL .txt] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_windows_device_aliases_ar2')
+name = 'NUL .txt'
+
+    @pytest.mark.parametrize('name', ['CONIN$.txt', 'CONOUT$', 'NUL .txt', 'COM1 .dll'])
+    def test_windows_device_aliases_are_not_artifact_paths(tmp_path, name):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_resilience.py:139: Failed
+________ test_windows_device_aliases_are_not_artifact_paths[COM1 .dll] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_windows_device_aliases_ar3')
+name = 'COM1 .dll'
+
+    @pytest.mark.parametrize('name', ['CONIN$.txt', 'CONOUT$', 'NUL .txt', 'COM1 .dll'])
+    def test_windows_device_aliases_are_not_artifact_paths(tmp_path, name):
+>       with pytest.raises(ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_resilience.py:139: Failed
+__________ test_interrupted_bootstrap_blocks_previous_install_receipt __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_interrupted_bootstrap_blo0')
+
+    def test_interrupted_bootstrap_blocks_previous_install_receipt(tmp_path):
+        from alie.install import launch_worker, report_write
+        report_write(tmp_path/'install.json', {'status': 'installed_unqualified'})
+        (tmp_path/'bootstrap.pending').write_text('interrupted dependency update')
+        with pytest.raises(ContractError, match='setup did not finish'):
+>           launch_worker(tmp_path, tmp_path/'peaks.json')
+
+tests/test_resilience.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/install.py:213: in launch_worker
+    manifest=read_json(work/'worker.manifest.json'); host,gpu=target_gpu(work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+alie/common.py:60: in read_json
+    return strict_json(path.read_bytes())
+                       ^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-40/test_interrupted_bootstrap_blo0/worker.manifest.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-40/test_interrupted_bootstrap_blo0/worker.manifest.json'
+
+/usr/lib/python3.13/pathlib/_local.py:539: FileNotFoundError
+_______________ test_queue_queries_do_not_scan_terminal_history ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_queue_queries_do_not_scan0')
+
+    def test_queue_queries_do_not_scan_terminal_history(tmp_path):
+        l = Ledger(tmp_path/'state.db')
+        with l.tx() as db:
+            db.executemany("INSERT INTO requests VALUES(?,0,?,1,0,'SUCCEEDED','succeeded')",
+                           ((str(i), 'a'*64) for i in range(10000)))
+            db.execute("INSERT INTO requests VALUES('queued',0,?,1,10,'QUEUED',NULL)", ('a'*64,))
+        with l.read() as db:
+            order = db.execute("EXPLAIN QUERY PLAN SELECT * FROM requests WHERE state='QUEUED' ORDER BY rowid LIMIT 1").fetchall()
+            expiry = db.execute("EXPLAIN QUERY PLAN UPDATE requests SET state='FAILED',outcome='queue_timeout' WHERE state='QUEUED' AND expires<=?", (11,)).fetchall()
+>           assert any('queued_order' in r['detail'] for r in order)
+E           assert False
+E            +  where False = any(<generator object test_queue_queries_do_not_scan_terminal_history.<locals>.<genexpr> at 0x7ff0141382b0>)
+
+tests/test_resilience.py:160: AssertionError
+____________ test_encoded_upstream_response_rejected_before_decode _____________
+
+    def test_encoded_upstream_response_rejected_before_decode():
+        from alie.lab_runtime import SwapRuntime
+        seen = []
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args): pass
+            def do_GET(self):
+                seen.append(self.headers.get('Accept-Encoding'))
+                compressed = gzip.compress(b'{"status":"ok"}')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Encoding', 'gzip')
+                self.send_header('Content-Length', str(len(compressed)))
+                self.end_headers()
+                self.wfile.write(compressed)
+        server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        async def run():
+            port = server.server_port
+            rt = SwapRuntime(port, 8091 if port != 8091 else 8092, PRIVATE, lambda _: True)
+            try:
+                with pytest.raises(ContractError, match='encoded upstream'):
+                    await rt._json(rt.swap, 'GET', '/health', port=port)
+                assert seen == ['identity']
+            finally:
+                await rt.close()
+>       try: asyncio.run(run())
+             ^^^^^^^^^^^^^^^^^^
+
+tests/test_resilience.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        port = server.server_port
+        rt = SwapRuntime(port, 8091 if port != 8091 else 8092, PRIVATE, lambda _: True)
+        try:
+>           with pytest.raises(ContractError, match='encoded upstream'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_resilience.py:185: Failed
+_________________ test_sse_comment_flood_has_complexity_bound __________________
+
+    def test_sse_comment_flood_has_complexity_bound():
+        parser = SSE()
+>       with pytest.raises(ContractError, match='line count'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_resilience.py:196: Failed
+=========================== short test summary info ============================
+FAILED tests/test_resilience.py::test_completed_responses_still_consume_admission_slots - assert 200 == 429
+ +  where 200 = <Response [200 OK]>.status_code
+FAILED tests/test_resilience.py::test_downstream_write_deadline_releases_only_http_capacity - Failed: DID NOT RAISE <class 'TimeoutError'>
+FAILED tests/test_resilience.py::test_watchdog_containment_begins_before_cancellation_resistant_io_stops - assert (False)
+ +  where False = <alie.lab_service.LabService object at 0x7ff01438e490>.faulted
+FAILED tests/test_resilience.py::test_verified_artifact_cannot_be_an_internal_symbolic_link - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_resilience.py::test_windows_device_aliases_are_not_artifact_paths[CONIN$.txt] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_resilience.py::test_windows_device_aliases_are_not_artifact_paths[CONOUT$] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_resilience.py::test_windows_device_aliases_are_not_artifact_paths[NUL .txt] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_resilience.py::test_windows_device_aliases_are_not_artifact_paths[COM1 .dll] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_resilience.py::test_interrupted_bootstrap_blocks_previous_install_receipt - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-40/test_interrupted_bootstrap_blo0/worker.manifest.json'
+FAILED tests/test_resilience.py::test_queue_queries_do_not_scan_terminal_history - assert False
+ +  where False = any(<generator object test_queue_queries_do_not_scan_terminal_history.<locals>.<genexpr> at 0x7ff0141382b0>)
+FAILED tests/test_resilience.py::test_encoded_upstream_response_rejected_before_decode - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_resilience.py::test_sse_comment_flood_has_complexity_bound - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+12 failed in 6.35s

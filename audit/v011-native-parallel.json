@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "native_slots": 2,
+  "slot_context": 256,
+  "observed_overlap": true,
+  "wall_s": 0.03899809699942125,
+  "requests": [
+    {
+      "id": "chatcmpl-qJB0BCI3FaANpG0c27tPMcvd5qi4rBm0",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 86,
+        "total_tokens": 118,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_s": 0.02362539200021274
+    },
+    {
+      "id": "chatcmpl-OcBh9ETDhMIukbqgFNy2ArSb55Ur1XqQ",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 74,
+        "total_tokens": 106,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_s": 0.023335642000347434
+    }
+  ],
+  "idle_verified": true,
+  "production_approved": false,
+  "gateway_parallel_enabled": false,
+  "note": "Requires independent resource and correctness qualification; overlap not guaranteed.",
+  "scope": "Linux CPU tiny random-weight Llama fixture; no physical GPU validation"
+}

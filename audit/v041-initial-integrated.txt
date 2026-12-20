@@ -1,0 +1,167 @@
+test_core.py 0 ......................                                                   [100%]
+22 passed in 0.16s
+
+test_install.py 0 ............                                                             [100%]
+12 passed in 0.54s
+
+test_knowledge.py 0 ......................................                                   [100%]
+38 passed in 2.83s
+
+test_agent_memory.py 0 .............                                                            [100%]
+13 passed in 4.75s
+
+test_m2.py 0 ........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 0.72s
+
+test_m3.py 0 .......................................................                  [100%]
+55 passed in 0.77s
+
+test_final_integration.py 0 ..............                                                           [100%]
+14 passed in 11.77s
+
+test_m6.py 0 ...............                                                          [100%]
+15 passed in 0.50s
+
+test_lab.py 0 ...........s.......                                                      [100%]
+18 passed, 1 skipped in 13.29s
+
+test_m5.py 0 ..............                                                           [100%]
+14 passed in 6.95s
+
+test_m4.py 0 ...................                                                      [100%]
+19 passed in 7.85s
+
+test_master_audit.py 0 ............                                                             [100%]
+12 passed in 1.55s
+
+test_phase2_revalidation.py 0 ..............                                                           [100%]
+14 passed in 0.98s
+
+test_phase3_revalidation.py 0 ..............................                                           [100%]
+30 passed in 0.55s
+
+test_phase5_qualification.py 0 .....                                                                    [100%]
+5 passed in 0.13s
+
+test_native_build.py 0 .............                                                            [100%]
+13 passed in 2.88s
+
+test_phase5_revalidation.py 0 ..................                                                       [100%]
+18 passed in 0.67s
+
+test_phase4_revalidation.py 0 ......................                                                   [100%]
+22 passed in 3.45s
+
+test_protocol.py 0 ..................                                                       [100%]
+18 passed in 0.95s
+
+test_restore.py 0 ......                                                                   [100%]
+6 passed in 0.46s
+
+test_resilience.py 0 ............                                                             [100%]
+12 passed in 3.38s
+
+test_v0141_refinement.py 0 .............                                                            [100%]
+13 passed in 0.64s
+
+test_release_faults.py 0 .................                                                        [100%]
+17 passed in 6.29s
+
+test_v014_maturity.py 0 .............                                                            [100%]
+13 passed in 0.73s
+
+test_v015_increment.py 0 ................                                                         [100%]
+16 passed in 0.61s
+
+test_v0162_revalidation.py 0 ...................................                                      [100%]
+35 passed in 0.65s
+
+test_v0163_phase12.py 0 ...................                                                      [100%]
+19 passed in 0.88s
+
+test_v0164_phase23.py 0 ........................                                                 [100%]
+24 passed in 0.93s
+
+test_six_pillars.py 0 .................                                                        [100%]
+17 passed in 7.15s
+
+test_v016_ci.py 0 ..                                                                       [100%]
+2 passed in 0.39s
+
+test_v030_performance.py 0 ......................                                                   [100%]
+22 passed in 0.43s
+
+test_v016_operations.py 0 .....................                                                    [100%]
+21 passed in 1.70s
+
+test_v031_phase1.py 0 ..................                                                       [100%]
+18 passed in 0.44s
+
+test_v032_phase2.py 0 .........................................                                [100%]
+41 passed in 0.46s
+
+test_v0165_phase34.py 0 ..........................                                               [100%]
+26 passed in 5.38s
+
+test_v034_intelligence.py 0 ..................                                                       [100%]
+18 passed in 0.72s
+
+test_v020_qualification.py 0 .....................                                                    [100%]
+21 passed in 6.00s
+
+test_v033_efficiency.py 0 ..................                                                       [100%]
+18 passed in 2.67s
+
+test_v040_phase2_calibration.py 0 .....                                                                    [100%]
+5 passed in 0.40s
+
+test_v040_phase4_core.py 0 ........                                                                 [100%]
+8 passed in 0.54s
+
+test_v040_phase5_install.py 1 ...F                                                                     [100%]
+=================================== FAILURES ===================================
+___________________ test_powershell_scripts_and_docs_surface ___________________
+
+    def test_powershell_scripts_and_docs_surface():
+        install_ps1 = (REPO / 'Install-ALIE.ps1').read_text(encoding='utf-8')
+        setup_ps1 = (REPO / 'scripts' / 'Setup-ALIE.ps1').read_text(encoding='utf-8')
+        for token in ('UltraLight', 'Balanced', 'Performance', 'CPUOnly', '$Knowledge', '$Research', '$Architect', '$Calibrate', '$ConfigureZCode', '$Offline'):
+            assert token in install_ps1, f'Missing {token} in Install-ALIE.ps1'
+        for token in ('UltraLight', 'Balanced', 'Performance', 'CPUOnly', '$Calibrate', '$ConfigureZCode', '$CPUOnly'):
+            assert token in setup_ps1, f'Missing {token} in Setup-ALIE.ps1'
+    
+>       assert alie.__version__ == '0.4.0'
+E       AssertionError: assert '0.4.1' == '0.4.0'
+E         
+E         - 0.4.0
+E         ?     ^
+E         + 0.4.1
+E         ?     ^
+
+tests/test_v040_phase5_install.py:146: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v040_phase5_install.py::test_powershell_scripts_and_docs_surface - AssertionError: assert '0.4.1' == '0.4.0'
+  
+  - 0.4.0
+  ?     ^
+  + 0.4.1
+  ?     ^
+1 failed, 3 passed in 0.34s
+
+test_v035_phase5.py 0 ........................                                                 [100%]
+24 passed in 4.58s
+
+test_v040_phase4_rag.py 0 ......                                                                   [100%]
+6 passed in 1.58s
+
+test_v040_phase5_secops.py 0 ........                                                                 [100%]
+8 passed in 1.62s
+
+test_v041_finalization.py 0 ..............                                                           [100%]
+14 passed in 1.27s
+
+test_zcode_compat.py 0 .........                                                                [100%]
+9 passed in 2.03s
+
+SUMMARY 46 modules failed modules 1

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "base_archive_sha256": "a1d63ee71ae807a066d564a3a70b1269e66266a16129812c28ff56a8d51f796f",
+  "supplement_sha256": "b6be4f1a587933c9b2000e1897f2685e93e51a1d7a2feb3ca75c5b5c6ea7ab2f",
+  "manifest_sha256": "c8d426c1cff59b973004eab3614d969869327b2889cbac4261a6ea705eeeadeb",
+  "added": {
+    "tandem.cpp": 503,
+    "llama.cpp-pinned": 503,
+    "llama.cpp-current": 504,
+    "llama-swap-pinned": 2,
+    "Betelgeuse": 504
+  },
+  "snapshots": {
+    "Betelgeuse": {
+      "files": 5357,
+      "bytes": 214270421,
+      "tree_sha256": "34f6c46e3850b459e6f8bb17d79c598d3e3f48720dda17905505d3486de4685d",
+      "known_missing": [
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "commit": "957ba270805487823396c59ea4e09339bb4680b5",
+      "name": "Betelgeuse"
+    },
+    "llama-swap-pinned": {
+      "files": 1162,
+      "bytes": 14255068,
+      "tree_sha256": "22b1b481334d8424e1193f0e2cbf447507aaf62f75018bb1da5f4237b8869912",
+      "known_missing": [],
+      "commit": "d7950a921be6863eb08fafd93bc9b410a1cdfa0e",
+      "name": "llama-swap-pinned"
+    },
+    "llama.cpp-current": {
+      "files": 5133,
+      "bytes": 208742959,
+      "tree_sha256": "b0c8b36ac67e583034c341d1faa8b059b17f4ad3da1927019304ddc146b53bb4",
+      "known_missing": [
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "commit": "e985837fb173deda811150be0f003d585c950504",
+      "name": "llama.cpp-current"
+    },
+    "llama.cpp-pinned": {
+      "files": 4895,
+      "bytes": 203387771,
+      "tree_sha256": "9a5ad5c6045f984ccd8a18b9ddd2444d6709d8e6c583b9899268c1759bd29a62",
+      "known_missing": [
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "commit": "1579b02545274244eb159d204218d8dfab37baf0",
+      "name": "llama.cpp-pinned"
+    },
+    "tandem.cpp": {
+      "files": 5003,
+      "bytes": 206468303,
+      "tree_sha256": "7eddf5cc3aa1ac2a98da9b69ea1d3e325d906363725a71042ef0d229fea968d3",
+      "known_missing": [
+        "ggml/ggml.pc.in (standalone ggml build)"
+      ],
+      "commit": "6bf15136c20b06490b2b4073669fcb0521132b56",
+      "name": "tandem.cpp"
+    }
+  }
+}

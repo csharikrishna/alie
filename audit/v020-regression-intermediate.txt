@@ -1,0 +1,362 @@
+=== test_agent_memory.py exit=0 ===
+.............                                                            [100%]
+13 passed in 8.19s
+
+=== test_core.py exit=0 ===
+......................                                                   [100%]
+22 passed in 0.21s
+
+=== test_final_integration.py exit=1 ===
+...........F..                                                           [100%]
+=================================== FAILURES ===================================
+________________ test_consolidated_desktop_acceptance_real_http ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-136/test_consolidated_desktop_acce0')
+upstream = (<test_lab.State object at 0x7f2127aaa270>, [37253, 42151])
+
+    def test_consolidated_desktop_acceptance_real_http(tmp_path,upstream):
+        import socket,uvicorn
+        from test_lab import KEY
+        from test_m4 import dual_scenario
+        from alie.lab_service import create_app
+        from alie.desktop_acceptance import collect
+        async def check(c,l,svc,s):
+            sock=socket.socket();sock.bind(('127.0.0.1',0));sock.listen(16);port=sock.getsockname()[1]
+            server=uvicorn.Server(uvicorn.Config(create_app(svc,KEY),log_level='critical',access_log=False,lifespan='off',ws='none'))
+            task=asyncio.create_task(server.serve(sockets=[sock]))
+            try:
+                for _ in range(100):
+                    if server.started:break
+                    await asyncio.sleep(.02)
+                assert server.started
+                result=await asyncio.to_thread(collect,port,KEY,tmp_path/'acceptance',True,0,(),True)
+                assert result['completed'],result
+                assert [r['status'] for r in result['stages']]==['passed']*4
+                assert not result['production_approved'] and svc.switches>=2
+                assert json.loads((tmp_path/'acceptance/summary.json').read_text())==result
+            finally:
+                server.should_exit=True;await asyncio.wait_for(task,5);sock.close()
+>       dual_scenario(tmp_path,upstream,check)
+
+tests/test_final_integration.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_m4.py:35: in dual_scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_m4.py:33: in run
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(svc,KEY)),base_url='http://test',headers={'Authorization':'Bearer '+KEY}) as c:await fn(c,l,svc,s)
+                                                                                                                                                             ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7f2126b3a490>
+l = <alie.ledger.Ledger object at 0x7f21275d02d0>
+svc = <alie.m4_service.DualLabService object at 0x7f2126b4cad0>
+s = <test_lab.State object at 0x7f2127aaa270>
+
+    async def check(c,l,svc,s):
+        sock=socket.socket();sock.bind(('127.0.0.1',0));sock.listen(16);port=sock.getsockname()[1]
+        server=uvicorn.Server(uvicorn.Config(create_app(svc,KEY),log_level='critical',access_log=False,lifespan='off',ws='none'))
+        task=asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            for _ in range(100):
+                if server.started:break
+                await asyncio.sleep(.02)
+            assert server.started
+            result=await asyncio.to_thread(collect,port,KEY,tmp_path/'acceptance',True,0,(),True)
+            assert result['completed'],result
+            assert [r['status'] for r in result['stages']]==['passed']*4
+            assert not result['production_approved'] and svc.switches>=2
+>           assert json.loads((tmp_path/'acceptance/summary.json').read_text())==result
+E           AssertionError: assert {'aliases': [...ccccccc', ...} == {'aliases': [...se, ...}, ...}
+E             
+E             Omitting 15 identical items, use -vv to show
+E             Right contains 1 more item:
+E             {'evidence_bundle': {'files_verified': 5,
+E                                  'limitations': ['Byte integrity only; independent '
+E                                                  'physical and security evidence review '
+E                                                  'required.'],
+E                                  'manifest_id': '910f42b1d554a98aaaad1ad28d6ec7fd167683f3f84db2f4cdb724f4729fa789',
+E                                  'production_approved': False,
+E                                  'release_id': None,
+E                                  'review_eligible': False,
+E                                  'scope': 'smoke'}}
+E             
+E             Full diff:
+E               {
+E                   'aliases': [
+E                       'local-worker',
+E                       'local-architect',
+E                   ],
+E                   'completed': True,
+E                   'context_fixtures': 0,
+E             -     'evidence_bundle': {
+E             -         'files_verified': 5,
+E             -         'limitations': [
+E             -             'Byte integrity only; independent physical and security evidence '
+E             -             'review required.',
+E             -         ],
+E             -         'manifest_id': '910f42b1d554a98aaaad1ad28d6ec7fd167683f3f84db2f4cdb724f4729fa789',
+E             -         'production_approved': False,
+E             -         'release_id': None,
+E             -         'review_eligible': False,
+E             -         'scope': 'smoke',
+E             -     },
+E                   'host_hash': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+E                   'identity': {
+E                       'epoch': 1,
+E                       'instance_id': '62f235482d8e40d19374eaee511f7d1f',
+E                   },
+E                   'limitations': [
+E                       'No WDDM or full repository correctness evidence inferred.',
+E                       'A real ZCode session and independent Windows resource review remain '
+E                       'mandatory.',
+E                   ],
+E                   'mode': 'LAB_ONLY',
+E                   'plan_id': '2a02b71224a310e924c653da379f6d5759b76c47978b0fec0c807a733c78b3e2',
+E                   'production_approved': False,
+E                   'release_id': None,
+E                   'review_eligible': False,
+E                   'schema': 1,
+E                   'smoke': True,
+E                   'soak_seconds': 0,
+E                   'stages': [
+E                       {
+E                           'ended': 1797238332.490411,
+E                           'stage': 'security',
+E                           'started': 1797238332.3826094,
+E                           'status': 'passed',
+E                       },
+E                       {
+E                           'ended': 1797238333.804685,
+E                           'stage': 'local-worker-bench',
+E                           'started': 1797238332.5080364,
+E                           'status': 'passed',
+E                       },
+E                       {
+E                           'ended': 1797238335.069473,
+E                           'stage': 'local-architect-bench',
+E                           'started': 1797238333.8196306,
+E                           'status': 'passed',
+E                       },
+E                       {
+E                           'ended': 1797238336.7331374,
+E                           'stage': 'switching',
+E                           'started': 1797238335.08605,
+E                           'status': 'passed',
+E                       },
+E                   ],
+E               }
+
+tests/test_final_integration.py:167: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_final_integration.py::test_consolidated_desktop_acceptance_real_http - AssertionError: assert {'aliases': [...ccccccc', ...} == {'aliases': [...se, ...}, ...}
+  
+  Omitting 15 identical items, use -vv to show
+  Right contains 1 more item:
+  {'evidence_bundle': {'files_verified': 5,
+                       'limitations': ['Byte integrity only; independent '
+                                       'physical and security evidence review '
+                                       'required.'],
+                       'manifest_id': '910f42b1d554a98aaaad1ad28d6ec7fd167683f3f84db2f4cdb724f4729fa789',
+                       'production_approved': False,
+                       'release_id': None,
+                       'review_eligible': False,
+                       'scope': 'smoke'}}
+  
+  Full diff:
+    {
+        'aliases': [
+            'local-worker',
+            'local-architect',
+        ],
+        'completed': True,
+        'context_fixtures': 0,
+  -     'evidence_bundle': {
+  -         'files_verified': 5,
+  -         'limitations': [
+  -             'Byte integrity only; independent physical and security evidence '
+  -             'review required.',
+  -         ],
+  -         'manifest_id': '910f42b1d554a98aaaad1ad28d6ec7fd167683f3f84db2f4cdb724f4729fa789',
+  -         'production_approved': False,
+  -         'release_id': None,
+  -         'review_eligible': False,
+  -         'scope': 'smoke',
+  -     },
+        'host_hash': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+        'identity': {
+            'epoch': 1,
+            'instance_id': '62f235482d8e40d19374eaee511f7d1f',
+        },
+        'limitations': [
+            'No WDDM or full repository correctness evidence inferred.',
+            'A real ZCode session and independent Windows resource review remain '
+            'mandatory.',
+        ],
+        'mode': 'LAB_ONLY',
+        'plan_id': '2a02b71224a310e924c653da379f6d5759b76c47978b0fec0c807a733c78b3e2',
+        'production_approved': False,
+        'release_id': None,
+        'review_eligible': False,
+        'schema': 1,
+        'smoke': True,
+        'soak_seconds': 0,
+        'stages': [
+            {
+                'ended': 1797238332.490411,
+                'stage': 'security',
+                'started': 1797238332.3826094,
+                'status': 'passed',
+            },
+            {
+                'ended': 1797238333.804685,
+                'stage': 'local-worker-bench',
+                'started': 1797238332.5080364,
+                'status': 'passed',
+            },
+            {
+                'ended': 1797238335.069473,
+                'stage': 'local-architect-bench',
+                'started': 1797238333.8196306,
+                'status': 'passed',
+            },
+            {
+                'ended': 1797238336.7331374,
+                'stage': 'switching',
+                'started': 1797238335.08605,
+                'status': 'passed',
+            },
+        ],
+    }
+1 failed, 13 passed in 17.16s
+
+=== test_install.py exit=0 ===
+............                                                             [100%]
+12 passed in 2.14s
+
+=== test_knowledge.py exit=0 ===
+.....................................                                    [100%]
+37 passed in 3.42s
+
+=== test_lab.py exit=0 ===
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 14.55s
+
+=== test_m2.py exit=0 ===
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 2.42s
+
+=== test_m3.py exit=0 ===
+.......................................................                  [100%]
+55 passed in 2.90s
+
+=== test_m4.py exit=0 ===
+...................                                                      [100%]
+19 passed in 9.48s
+
+=== test_m5.py exit=0 ===
+..............                                                           [100%]
+14 passed in 9.26s
+
+=== test_m6.py exit=0 ===
+...............                                                          [100%]
+15 passed in 2.52s
+
+=== test_master_audit.py exit=0 ===
+............                                                             [100%]
+12 passed in 3.34s
+
+=== test_native_build.py exit=0 ===
+.............                                                            [100%]
+13 passed in 4.78s
+
+=== test_phase2_revalidation.py exit=0 ===
+..............                                                           [100%]
+14 passed in 3.54s
+
+=== test_phase3_revalidation.py exit=0 ===
+..............................                                           [100%]
+30 passed in 0.92s
+
+=== test_phase4_revalidation.py exit=0 ===
+......................                                                   [100%]
+22 passed in 6.42s
+
+=== test_phase5_qualification.py exit=0 ===
+.....                                                                    [100%]
+5 passed in 1.59s
+
+=== test_phase5_revalidation.py exit=0 ===
+..................                                                       [100%]
+18 passed in 2.97s
+
+=== test_protocol.py exit=0 ===
+..................                                                       [100%]
+18 passed in 1.32s
+
+=== test_release_faults.py exit=0 ===
+...............                                                          [100%]
+15 passed in 7.37s
+
+=== test_resilience.py exit=0 ===
+............                                                             [100%]
+12 passed in 6.62s
+
+=== test_restore.py exit=0 ===
+......                                                                   [100%]
+6 passed in 2.17s
+
+=== test_six_pillars.py exit=0 ===
+.................                                                        [100%]
+17 passed in 9.34s
+
+=== test_v0141_refinement.py exit=0 ===
+.............                                                            [100%]
+13 passed in 2.87s
+
+=== test_v014_maturity.py exit=0 ===
+.............                                                            [100%]
+13 passed in 3.31s
+
+=== test_v015_increment.py exit=0 ===
+................                                                         [100%]
+16 passed in 2.47s
+
+=== test_v0162_revalidation.py exit=0 ===
+...................................                                      [100%]
+35 passed in 3.55s
+
+=== test_v0163_phase12.py exit=0 ===
+...................                                                      [100%]
+19 passed in 3.19s
+
+=== test_v0164_phase23.py exit=0 ===
+........................                                                 [100%]
+24 passed in 3.19s
+
+=== test_v0165_phase34.py exit=0 ===
+.........................                                                [100%]
+25 passed in 13.98s
+
+=== test_v016_ci.py exit=0 ===
+..                                                                       [100%]
+2 passed in 5.66s
+
+=== test_v016_operations.py exit=0 ===
+....................                                                     [100%]
+20 passed in 5.22s
+
+=== test_v020_qualification.py exit=0 ===
+.....................                                                    [100%]
+21 passed in 8.80s
+
+MODULES=33 EXIT=1

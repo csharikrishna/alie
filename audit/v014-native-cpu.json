@@ -1,0 +1,48 @@
+{
+  "scope": "native Linux CPU tiny random-weight models; one slot, RAM prompt cache disabled; no CUDA/quality/latency guarantee",
+  "binary_sha256": "4cc2adc04efcbe2424ce5c2495f86bc2a8b204be78607c346c5824b4d2194ac3",
+  "cases": [
+    {
+      "fixture": "llama-dense.gguf",
+      "sha256": "7578eac4277724e12d9a37e57b685916e0e26ef2920c777f9c407ee35cbe9dcd",
+      "rows": [
+        {
+          "input_tokens": 85,
+          "cached_tokens": 0,
+          "wall_s": 0.021116427997185383
+        },
+        {
+          "input_tokens": 85,
+          "cached_tokens": 75,
+          "wall_s": 0.011151484002766665
+        },
+        {
+          "input_tokens": 85,
+          "cached_tokens": 84,
+          "wall_s": 0.008239118000346934
+        }
+      ]
+    },
+    {
+      "fixture": "qwen4exp-moe.gguf",
+      "sha256": "5c81b9fd2777a7f177160b51cd8976a4e63b1dc7ce27a3bb1371bd1e35c3b29e",
+      "rows": [
+        {
+          "input_tokens": 85,
+          "cached_tokens": 0,
+          "wall_s": 0.06962301400199067
+        },
+        {
+          "input_tokens": 85,
+          "cached_tokens": 0,
+          "wall_s": 0.04819915799816954
+        },
+        {
+          "input_tokens": 85,
+          "cached_tokens": 81,
+          "wall_s": 0.010834605996933533
+        }
+      ]
+    }
+  ]
+}

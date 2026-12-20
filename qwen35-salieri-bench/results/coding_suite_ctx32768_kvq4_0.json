@@ -1,0 +1,218 @@
+{
+  "model": "qwen3.5-4b-salieri:q4_k_m",
+  "num_ctx": 32768,
+  "ollama_ps": {
+    "name": "qwen3.5-4b-salieri:q4_k_m",
+    "model": "qwen3.5-4b-salieri:q4_k_m",
+    "size": 3280218356,
+    "digest": "8e7017a214a1245b2f728967f57f2ec836fb443bf98b2f9de341c3e63d884939",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "4.3B",
+      "quantization_level": "Q4_K_M"
+    },
+    "expires_at": "2026-12-19T22:18:28.5339743+05:30",
+    "size_vram": 3280218356,
+    "context_length": 32768,
+    "runner": "llamacpp",
+    "gpu_offload_pct": 100.0,
+    "size_mib": 3128.3,
+    "size_vram_mib": 3128.3
+  },
+  "passed": 4,
+  "total": 6,
+  "results": [
+    {
+      "name": "codegen_lru_ttl",
+      "passed": false,
+      "test_output": "5f8v\\lru_ttl.py\", line 37, in put\n    expires_at = self._clock + (ttl if ttl is not None else self._default_ttl)\n                 ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'function' and 'float'\n\n======================================================================\nERROR: test_expired_not_evicting_live (_test_suite.TestLRUTTL.test_expired_not_evicting_live)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_3sp15f8v\\_test_suite.py\", line 32, in test_expired_not_evicting_live\n    c.put(\"a\", 1, ttl=2.0)\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_3sp15f8v\\lru_ttl.py\", line 37, in put\n    expires_at = self._clock + (ttl if ttl is not None else self._default_ttl)\n                 ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'function' and 'float'\n\n======================================================================\nERROR: test_lru_and_ttl (_test_suite.TestLRUTTL.test_lru_and_ttl)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_3sp15f8v\\_test_suite.py\", line 13, in test_lru_and_ttl\n    c.put(\"a\", 1)\n  File \"C:\\Users\\cshar\\AppData\\Local\\Temp\\salieri_sb_3sp15f8v\\lru_ttl.py\", line 37, in put\n    expires_at = self._clock + (ttl if ttl is not None else self._default_ttl)\n                 ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'function' and 'float'\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nFAILED (errors=3)",
+      "prompt_eval_count": 245,
+      "prompt_tps": 109.96,
+      "eval_count": 1406,
+      "eval_tps": 31.13,
+      "wall_s": 51.628,
+      "ttft_s": 6.459,
+      "done_reason": "stop",
+      "resources": {
+        "samples": 234,
+        "peak_vram_used_mib": 3199.0,
+        "min_vram_free_mib": 737.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9231.8,
+        "min_ram_avail_mb": 6989.1
+      }
+    },
+    {
+      "name": "codegen_intervals",
+      "passed": true,
+      "test_output": "test_merge_gaps (_test_suite.TestIntervals.test_merge_gaps) ... ok\ntest_rooms (_test_suite.TestIntervals.test_rooms) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "prompt_eval_count": 224,
+      "prompt_tps": 121.99,
+      "eval_count": 1993,
+      "eval_tps": 28.72,
+      "wall_s": 71.26,
+      "ttft_s": 1.878,
+      "done_reason": "stop",
+      "resources": {
+        "samples": 343,
+        "peak_vram_used_mib": 3199.0,
+        "min_vram_free_mib": 737.0,
+        "peak_gpu_util_pct": 97.0,
+        "peak_ram_used_mb": 9272.4,
+        "min_ram_avail_mb": 6948.5
+      }
+    },
+    {
+      "name": "debug_rate_limiter",
+      "passed": true,
+      "test_output": "test_concurrency (_test_suite.TestLimiter.test_concurrency) ... ok\ntest_limit_and_boundary (_test_suite.TestLimiter.test_limit_and_boundary) ... ok\ntest_many_expired (_test_suite.TestLimiter.test_many_expired) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.005s\n\nOK",
+      "prompt_eval_count": 336,
+      "prompt_tps": 126.9,
+      "eval_count": 1159,
+      "eval_tps": 29.89,
+      "wall_s": 41.468,
+      "ttft_s": 2.688,
+      "done_reason": "stop",
+      "resources": {
+        "samples": 199,
+        "peak_vram_used_mib": 3201.0,
+        "min_vram_free_mib": 735.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9268.0,
+        "min_ram_avail_mb": 6952.9
+      }
+    },
+    {
+      "name": "multifile_reasoning",
+      "passed": false,
+      "changed_files": [],
+      "test_output": "JSON parse error: Expecting value: line 1 column 1 (char 0)",
+      "prompt_eval_count": 402,
+      "prompt_tps": 112.63,
+      "eval_count": 2048,
+      "eval_tps": 27.65,
+      "wall_s": 77.685,
+      "ttft_s": 3.608,
+      "done_reason": "length",
+      "resources": {
+        "samples": 371,
+        "peak_vram_used_mib": 3201.0,
+        "min_vram_free_mib": 735.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9698.3,
+        "min_ram_avail_mb": 6522.6
+      }
+    },
+    {
+      "name": "structured_output",
+      "passed": true,
+      "parsed": {
+        "exception_type": "KeyError",
+        "fix_steps": [
+          "File: app/server.py",
+          "Line: 88",
+          "Function: handle_request",
+          "Action: return parse_config(raw_bytes)"
+        ],
+        "line_number": 42,
+        "root_cause_file": "app/config_loader.py",
+        "severity": "medium",
+        "summary": "The config loader raised a KeyError because the 'timeout_ms' key was missing from the input dictionary passed to the parse_config function."
+      },
+      "error": null,
+      "prompt_eval_count": 103,
+      "prompt_tps": 99.39,
+      "eval_count": 134,
+      "eval_tps": 25.91,
+      "wall_s": 6.259,
+      "resources": {
+        "samples": 29,
+        "peak_vram_used_mib": 3201.0,
+        "min_vram_free_mib": 735.0,
+        "peak_gpu_util_pct": 97.0,
+        "peak_ram_used_mb": 9619.0,
+        "min_ram_avail_mb": 6601.9
+      }
+    },
+    {
+      "name": "tool_calling_agent",
+      "passed": true,
+      "sandbox_tests_passed": true,
+      "agent_ran_passing_tests": true,
+      "tool_call_count": 6,
+      "raw_xml_leak": false,
+      "turns": 6,
+      "avg_eval_tps": 30.04,
+      "wall_s": 57.217,
+      "trace": [
+        {
+          "turn": 1,
+          "tool_calls": [
+            "list_files"
+          ],
+          "eval_count": 50,
+          "eval_tps": 30.82,
+          "wall_s": 6.071
+        },
+        {
+          "turn": 2,
+          "tool_calls": [
+            "read_file",
+            "read_file"
+          ],
+          "eval_count": 71,
+          "eval_tps": 30.2,
+          "wall_s": 2.872
+        },
+        {
+          "turn": 3,
+          "tool_calls": [
+            "run_tests"
+          ],
+          "eval_count": 364,
+          "eval_tps": 30.07,
+          "wall_s": 14.298
+        },
+        {
+          "turn": 4,
+          "tool_calls": [
+            "write_file"
+          ],
+          "eval_count": 376,
+          "eval_tps": 29.52,
+          "wall_s": 14.705
+        },
+        {
+          "turn": 5,
+          "tool_calls": [
+            "run_tests"
+          ],
+          "eval_count": 30,
+          "eval_tps": 31.54,
+          "wall_s": 2.401
+        },
+        {
+          "turn": 6,
+          "tool_calls": [],
+          "eval_count": 429,
+          "eval_tps": 28.08,
+          "wall_s": 16.211
+        }
+      ],
+      "final_test_output": "test_empty (test_stats_util.T.test_empty) ... ok\ntest_even (test_stats_util.T.test_even) ... ok\ntest_odd (test_stats_util.T.test_odd) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "resources": {
+        "samples": 272,
+        "peak_vram_used_mib": 3201.0,
+        "min_vram_free_mib": 735.0,
+        "peak_gpu_util_pct": 100.0,
+        "peak_ram_used_mb": 9951.6,
+        "min_ram_avail_mb": 6269.3
+      }
+    }
+  ]
+}

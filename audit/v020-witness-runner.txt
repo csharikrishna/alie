@@ -1,0 +1,24 @@
+import tempfile
+from pathlib import Path
+import os
+from unittest.mock import patch
+from alie.common import ContractError,sha256_file,canonical
+from alie import lab_bench,operations
+from alie.m5_acceptance import GATES,assess_release
+class C:
+ def __enter__(self):return self
+ def __exit__(self,*a):pass
+with patch.object(lab_bench,'local_client',return_value=C()),patch.object(lab_bench,'chat',return_value={'tool_calls':0,'finish_reason':'stop','content_chars':2,'usage':None,'elapsed_s':1,'first_payload_s':.1}):
+ r=lab_bench.benchmark(8090,'fixture','local-worker',1,0);print('missing usage benchmark marked complete:',r['completed'])
+with tempfile.TemporaryDirectory() as t:
+ p=Path(t);a=p/'evidence.json';a.write_text('{}');os.link(a,p/'alias.json')
+ rec={'schema':2,'profile':'worker','release_id':'a'*64,'plan_id':'b'*64,'host_hash':'c'*64,'environment':'simulated','gates':{g:{'status':'pending','evidence':None} for g in GATES if g not in ('architect_qualification','switching')},'soak':None};rec['gates']['pinned_build']['evidence']={'path':'evidence.json','sha256':sha256_file(a)}
+ try:assess_release(p,rec);print('hardlinked evidence accepted: True')
+ except ContractError:print('hardlinked evidence accepted: False')
+with tempfile.TemporaryDirectory() as t:
+ p=Path(t);root=p/'artifacts';root.mkdir();groups=[]
+ for n in ('runtime/llama-server.exe','swap/llama-swap.exe','model.gguf'):
+  f=root/n;f.parent.mkdir(exist_ok=True);f.write_bytes(b'GGUFtest');groups.append([{'path':n,'bytes':f.stat().st_size,'sha256':sha256_file(f)}])
+ os.link(root/'model.gguf',p/'alias.gguf');(p/'install.json').write_bytes(canonical({'schema':1,'status':'installed_unqualified','production_approved':False,'runtime_start_authorized':False}))
+ with patch.object(operations,'installed_manifest',return_value=dict(zip(('runtime_files','swap_files','model_files'),groups))):
+  r=operations.doctor(p);print('doctor size-only hardlinked model accepted:',any(x['check']=='worker_artifacts' and x['status']=='passed' for x in r['checks']))

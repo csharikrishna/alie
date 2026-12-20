@@ -1,0 +1,1 @@
+Python 3.13.5, Linux x86_64, SQLite 3.46.1. Native sqlite-vec, cryptography and packaging available. MCP, Trafilatura, Tree-sitter, FastEmbed, pip-audit and PowerShell unavailable. No native Windows CUDA execution, physical hardware benchmark, live-model inference, hosted CI or actual dependency vulnerability scan performed. No publisher signing identity supplied.

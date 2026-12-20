@@ -1,0 +1,8 @@
+--- alie-v0.16.0-dev5 ---
+missing usage benchmark marked complete: True
+hardlinked evidence accepted: True
+doctor size-only hardlinked model accepted: True
+--- alie-v0.2.0 ---
+missing usage benchmark marked complete: False
+hardlinked evidence accepted: False
+doctor size-only hardlinked model accepted: False

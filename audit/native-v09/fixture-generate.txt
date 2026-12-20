@@ -1,0 +1,3 @@
+0.00.002.274 I main: using seed 42, stdev 0.100000
+0.00.305.695 I save_models: 'llama dense' -> /tmp/alie-v09-fixtures/llama-dense.gguf ... (4.54 MB)
+0.00.325.765 I save_models: 'llama MoE' -> /tmp/alie-v09-fixtures/llama-moe.gguf ... (6.79 MB)

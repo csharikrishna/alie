@@ -1,0 +1,46 @@
+# Python & packaging
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Runtime state, databases & local artifacts
+state/
+upstream/
+models/
+*.gguf
+upstream-core.zip
+install.json
+builds/
+artifacts/
+trials/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.pid
+*.meta.json
+*.log
+qwen35-salieri-bench/logs/
+
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+.lab_key
+*.key
+*.pem
+*_secret*
+
+# Editor / OS / local tool history
+.aider*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

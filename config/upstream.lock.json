@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "dependencies": [
+    {"id":"llama-swap", "url":"https://github.com/mostlygeek/llama-swap.git", "tag":"v282", "commit":"d7950a921be6863eb08fafd93bc9b410a1cdfa0e", "audit_paths":["LICENSE.md", "go.mod", "go.sum", "docs/config.example.yaml", "internal/process/process_command.go"]},
+    {"id":"llama.cpp", "url":"https://github.com/ggml-org/llama.cpp.git", "tag":"v1.1.1", "commit":"1579b02545274244eb159d204218d8dfab37baf0", "audit_paths":["LICENSE", "CMakeLists.txt", "tools/server/README.md", "tools/server/server.cpp"]}
+  ]
+}

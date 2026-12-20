@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "version": "0.3.2",
+  "python": "3.13.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "environment": "synthetic software diagnostic workload; no physical GPU",
+  "tensor_diagnostics": [
+    {
+      "tensor_count": 112,
+      "synthetic_file_bytes": 23424,
+      "metadata_only": {
+        "wall_ms": [
+          0.121435,
+          0.135129,
+          0.094025,
+          0.075658,
+          0.342205,
+          0.101471,
+          0.07237
+        ],
+        "median_wall_ms": 0.101471,
+        "traced_python_peak_bytes": 8554,
+        "result_sha256": "e82af5b7bdff4abd5ebc220ecd39bd7be53e61c4bca4bc34b6fd789361501723"
+      },
+      "tensor_inventory": {
+        "wall_ms": [
+          0.759627,
+          0.755002,
+          0.961438,
+          0.769266,
+          1.182056,
+          0.914679,
+          1.032776
+        ],
+        "median_wall_ms": 0.914679,
+        "traced_python_peak_bytes": 36270,
+        "result_sha256": "d9b6c718af2ad902d562538ddc779fa6a0e6f60b6cfd732b8bf85e234145ea80"
+      },
+      "payload_bytes": 16128,
+      "offload_scenario": {
+        "gpu_layers": 16,
+        "gpu_repeating_tensor_payload_bytes": 9216,
+        "cpu_repeating_tensor_payload_bytes": 6912,
+        "unassigned_non_layer_tensor_bytes": 0,
+        "classification": "hypothetical_repeating_layer_split_not_backend_placement"
+      }
+    },
+    {
+      "tensor_count": 1792,
+      "synthetic_file_bytes": 372096,
+      "metadata_only": {
+        "wall_ms": [
+          0.102197,
+          0.077255,
+          0.072396,
+          0.069024,
+          0.157234,
+          0.074992,
+          0.07084
+        ],
+        "median_wall_ms": 0.074992,
+        "traced_python_peak_bytes": 8582,
+        "result_sha256": "c725a28f1641a63e0c9f30700246473c70e21976b90b06531bbe52e33cad90f5"
+      },
+      "tensor_inventory": {
+        "wall_ms": [
+          16.56804,
+          11.537209,
+          12.455931,
+          12.161131,
+          11.323913,
+          12.168306,
+          12.261632
+        ],
+        "median_wall_ms": 12.168306,
+        "traced_python_peak_bytes": 380418,
+        "result_sha256": "e3675b10229fbfb107ee68ed88a57d392d58d9783f1a779fb49bf5afb43ac719"
+      },
+      "payload_bytes": 258048,
+      "offload_scenario": {
+        "gpu_layers": 16,
+        "gpu_repeating_tensor_payload_bytes": 147456,
+        "cpu_repeating_tensor_payload_bytes": 110592,
+        "unassigned_non_layer_tensor_bytes": 0,
+        "classification": "hypothetical_repeating_layer_split_not_backend_placement"
+      }
+    },
+    {
+      "tensor_count": 7168,
+      "synthetic_file_bytes": 1492736,
+      "metadata_only": {
+        "wall_ms": [
+          0.134668,
+          0.078548,
+          0.218744,
+          0.080333,
+          0.067752,
+          0.068816,
+          0.065556
+        ],
+        "median_wall_ms": 0.078548,
+        "traced_python_peak_bytes": 8614,
+        "result_sha256": "c5f51b99d35edb8b5a487ea789e3890b6a0945ce0d0db48f7e865c05c68f6b2d"
+      },
+      "tensor_inventory": {
+        "wall_ms": [
+          55.596468,
+          48.945582,
+          49.190507,
+          52.737113,
+          48.087443,
+          52.875721,
+          47.329345
+        ],
+        "median_wall_ms": 49.190507,
+        "traced_python_peak_bytes": 1781186,
+        "result_sha256": "7f7c918e60bfc73215a4225d9fbb73e53329e030d90fc20dc5fb3101b98a91b2"
+      },
+      "payload_bytes": 1032192,
+      "offload_scenario": {
+        "gpu_layers": 16,
+        "gpu_repeating_tensor_payload_bytes": 589824,
+        "cpu_repeating_tensor_payload_bytes": 442368,
+        "unassigned_non_layer_tensor_bytes": 0,
+        "classification": "hypothetical_repeating_layer_split_not_backend_placement"
+      }
+    }
+  ],
+  "context_advisor": [
+    {
+      "profile_count": 1,
+      "measurement": {
+        "wall_ms": [
+          0.822823,
+          0.793871,
+          0.808821,
+          0.785923,
+          0.651647,
+          0.893183,
+          0.835295
+        ],
+        "median_wall_ms": 0.808821,
+        "traced_python_peak_bytes": 13380,
+        "result_sha256": "482d5aea788f535bfa2b3631033b844763cac0c17efffae484927cefc209fd6b"
+      },
+      "recommended_context": 1024
+    },
+    {
+      "profile_count": 3,
+      "measurement": {
+        "wall_ms": [
+          2.370511,
+          2.827593,
+          2.682313,
+          2.259108,
+          2.249611,
+          2.146145,
+          2.347052
+        ],
+        "median_wall_ms": 2.347052,
+        "traced_python_peak_bytes": 27373,
+        "result_sha256": "0ee9005fabfcbeaf0de47585272ce4830ddeb42c462cd8550fc8eaff5786378d"
+      },
+      "recommended_context": 1024
+    },
+    {
+      "profile_count": 16,
+      "measurement": {
+        "wall_ms": [
+          15.384796,
+          12.975085,
+          14.856234,
+          12.470856,
+          12.827676,
+          13.903817,
+          14.762231
+        ],
+        "median_wall_ms": 13.903817,
+        "traced_python_peak_bytes": 114771,
+        "result_sha256": "0833671fc1f1ea0cb53bb7f834284125a97848a61bfd0cf1b7f09b11b10b79c9"
+      },
+      "recommended_context": 1024
+    }
+  ],
+  "production_approved": false
+}

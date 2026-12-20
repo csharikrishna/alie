@@ -1,0 +1,95 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________________ test_live_freshness_reads_same_source_once __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-21/test_live_freshness_reads_same0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d1e08a0e0>
+
+    def test_live_freshness_reads_same_source_once(tmp_path,monkeypatch):
+        from alie.knowledge_freshness import verify_results
+        from pathlib import Path
+        import hashlib
+        path=tmp_path/'source.py'; path.write_text('def target(): pass\n')
+        h=hashlib.sha256(path.read_bytes()).hexdigest()
+        rows=[{'active':True,'locator':'repo/code/source.py','raw_hash':h} for _ in range(3)]
+        original=Path.open; reads=[]
+        def tracked(self,*args,**kwargs):
+            if self==path:reads.append(self)
+            return original(self,*args,**kwargs)
+        monkeypatch.setattr(Path,'open',tracked)
+        verify_results(rows,tmp_path,'code')
+>       assert len(reads)==1
+E       AssertionError: assert 3 == 1
+E        +  where 3 = len([PosixPath('/tmp/pytest-of-oai/pytest-21/test_live_freshness_reads_same0/source.py'), PosixPath('/tmp/pytest-of-oai/py...freshness_reads_same0/source.py'), PosixPath('/tmp/pytest-of-oai/pytest-21/test_live_freshness_reads_same0/source.py')])
+
+tests/test_v015_increment.py:100: AssertionError
+__________________ test_doctor_reports_hardware_probe_failure __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-oai/pytest-21/test_doctor_reports_hardware_p0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d1e087660>
+
+    def test_doctor_reports_hardware_probe_failure(tmp_path,monkeypatch):
+        from alie import operations
+        def fail(path):raise OSError('private path that must not appear')
+        monkeypatch.setattr(operations,'snapshot',fail)
+>       result=operations.doctor(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v015_increment.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/operations.py:23: in doctor
+    host=snapshot(work)
+         ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-oai/pytest-21/test_doctor_reports_hardware_p0')
+
+>   def fail(path):raise OSError('private path that must not appear')
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: private path that must not appear
+
+tests/test_v015_increment.py:107: OSError
+_______________ test_direct_provider_rejects_credential_snippet ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d28302120>
+
+    def test_direct_provider_rejects_credential_snippet(monkeypatch):
+        from alie import knowledge_web as web
+        from alie.common import canonical
+        from test_knowledge import Response
+        token='ghp_'+'a'*36
+        payload=canonical({'results':[{'url':'https://example.org/bad','content':token},{'url':'https://example.org/good','title':'public info'}]})
+        class Conn:
+            def __init__(self,*args,**kwargs):pass
+            def request(self,*args,**kwargs):pass
+            def getresponse(self):return Response(200,[('Content-Type','application/json')],payload)
+            def close(self):pass
+        monkeypatch.setattr(web.http.client,'HTTPConnection',Conn)
+>       assert [r['url'] for r in web.search('public topic')['results']]==['https://example.org/good']
+E       AssertionError: assert ['https://exa...ple.org/good'] == ['https://example.org/good']
+E         
+E         At index 0 diff: 'https://example.org/bad' != 'https://example.org/good'
+E         Left contains one more item: 'https://example.org/good'
+E         
+E         Full diff:
+E           [
+E         +     'https://example.org/bad',
+E               'https://example.org/good',
+E           ]
+
+tests/test_v015_increment.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v015_increment.py::test_live_freshness_reads_same_source_once - AssertionError: assert 3 == 1
+ +  where 3 = len([PosixPath('/tmp/pytest-of-oai/pytest-21/test_live_freshness_reads_same0/source.py'), PosixPath('/tmp/pytest-of-oai/py...freshness_reads_same0/source.py'), PosixPath('/tmp/pytest-of-oai/pytest-21/test_live_freshness_reads_same0/source.py')])
+FAILED tests/test_v015_increment.py::test_doctor_reports_hardware_probe_failure - OSError: private path that must not appear
+FAILED tests/test_v015_increment.py::test_direct_provider_rejects_credential_snippet - AssertionError: assert ['https://exa...ple.org/good'] == ['https://example.org/good']
+  
+  At index 0 diff: 'https://example.org/bad' != 'https://example.org/good'
+  Left contains one more item: 'https://example.org/good'
+  
+  Full diff:
+    [
+  +     'https://example.org/bad',
+        'https://example.org/good',
+    ]
+3 failed, 10 deselected in 6.54s

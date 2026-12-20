@@ -1,0 +1,219 @@
+{
+  "suite_sha256": "91a0f49011457a5ca425d10cb4a87a8cd3a818e8352a3653ade1734af25ec000",
+  "k": 5,
+  "workspace": "v013-actual-code",
+  "modes": {
+    "knowledge_search": {
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "ndcg_at_k": 1.0,
+      "median_seconds": 0.0020268185007807915,
+      "cases": [
+        {
+          "id": "a",
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.0024517279998690356,
+          "retrieved": [
+            {
+              "locator": "resource_gate.py",
+              "chunk_id": "785e183875b454a2cc904977c5a33f830a4ffd010b638eeab03b2a8bdf75f5af"
+            },
+            {
+              "locator": "resource_gate.py",
+              "chunk_id": "df6f7cb8a1d486786df7c006da486495e843853a3cb53a4077313a9751e23037"
+            },
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "1b2ee980ab306028f3bb05847bbb231d983fb73f16ff1fb734c980af6d10887c"
+            },
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "0af1dda2d23a3692e27b1bfbc013d2fb0fd528c64a2354648cf2fdb6f50cb505"
+            },
+            {
+              "locator": "resource_gate.py",
+              "chunk_id": "ecb1729c8ed6416c6f35df650bfc40fbf0f794543aec1a24a0d4cad741c5a743"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.002058042000498972,
+          "retrieved": [
+            {
+              "locator": "knowledge_documents.py",
+              "chunk_id": "21b5891461e8f4243a0852069bc089aca9c3caba22cbe87bb95ddba3e18dbeaf"
+            },
+            {
+              "locator": "knowledge_documents.py",
+              "chunk_id": "4ffc644137f1d69a2455cc674d756e57b35017bac6538f2bb44ba91edf12701d"
+            },
+            {
+              "locator": "knowledge_repository.py",
+              "chunk_id": "4d71378287c214d74cd3d5a810752a09f773de19cd50f9fb7d7c0141a6330928"
+            },
+            {
+              "locator": "knowledge_web.py",
+              "chunk_id": "3a7427b07b538aacece0d6ed7bde3f0481730011772a396455dd65bca146fb5c"
+            },
+            {
+              "locator": "knowledge_web.py",
+              "chunk_id": "15ae252dd1134cbeeb182951c87ed9162c2e91daf948c4c1461a60c5128094d0"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.002638033000039286,
+          "retrieved": [
+            {
+              "locator": "agent_store.py",
+              "chunk_id": "b2dc0fc74190c47ae69e55a33f5bbf0ba05c25f08313bbc73773f8c4808f6ef1"
+            },
+            {
+              "locator": "agent_store.py",
+              "chunk_id": "6eac49846303a15dfb6af15d10bf7d9295b73cf00be1343537e74b49b20e44d6"
+            },
+            {
+              "locator": "agent_store.py",
+              "chunk_id": "00ed730828a4be3237e0565688b139835d2d7887c3275ecffd5ade205e174d38"
+            },
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "9696f10ddc55053fd5473d2fe3507103d3cddeedd0086574eea571c20b73e08f"
+            },
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "e7c767dadd567a43904cc88a6054b1f516461b1dafe57c315666f6ac210d2690"
+            }
+          ]
+        },
+        {
+          "id": "d",
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.0018041040002572117,
+          "retrieved": [
+            {
+              "locator": "knowledge_repository.py",
+              "chunk_id": "4628cac538422827e3b2a32145a6995d97992b9a47a4b6d4aaf31bffa605ab1a"
+            },
+            {
+              "locator": "knowledge_repository.py",
+              "chunk_id": "6bdcdfb25f4eb2d1cb3645850386d9ca93bb61dcd42d7a1f12c3003a875bcb08"
+            },
+            {
+              "locator": "knowledge_repository.py",
+              "chunk_id": "4716e6d9c5ca690602c546d217a6f5c3c166eec6df33a6a965dc2cf1365fb04a"
+            },
+            {
+              "locator": "knowledge_documents.py",
+              "chunk_id": "04f8222593e0e10a269ccd45c75c3fb3577b2d54ba32740df91f44ce4281ccc0"
+            }
+          ]
+        },
+        {
+          "id": "e",
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.001498374998845975,
+          "retrieved": [
+            {
+              "locator": "knowledge_web.py",
+              "chunk_id": "bca4747a8ecb93609b77f090cb4e15c7808971e58a5f481f2e7357e214627a8b"
+            },
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "9696f10ddc55053fd5473d2fe3507103d3cddeedd0086574eea571c20b73e08f"
+            },
+            {
+              "locator": "knowledge_web.py",
+              "chunk_id": "3a7427b07b538aacece0d6ed7bde3f0481730011772a396455dd65bca146fb5c"
+            },
+            {
+              "locator": "knowledge_web.py",
+              "chunk_id": "3a2c4c664231a4491923fd89b6634ad6683b4f806a3bf39c2596a7ee54cf9126"
+            }
+          ]
+        },
+        {
+          "id": "f",
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg": 1.0,
+          "seconds": 0.001995595001062611,
+          "retrieved": [
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "2386396d982ece5f57208cdac62cf5ac4b020338d656ce1edc7301192aebafa4"
+            },
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "b86600693bd7f8100ac709e881f92f382a223101797ef2eef1039d2691602420"
+            },
+            {
+              "locator": "lab_service.py",
+              "chunk_id": "9ee76ba24cc6ca18420e25b919eed43306bd76279c16990d44b0a29166a3a685"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notice": "Operator labels; measures retrieval only. No model-reasoning or production approval.",
+  "corpus": "Six actual ALIE modules, manually labelled exact-term queries; small smoke corpus, not representative semantic benchmark",
+  "labels": [
+    {
+      "id": "a",
+      "query": "resource gate acquire release msvcrt",
+      "relevant_locators": [
+        "resource_gate.py"
+      ]
+    },
+    {
+      "id": "b",
+      "query": "office_check parser external relationship",
+      "relevant_locators": [
+        "knowledge_documents.py"
+      ]
+    },
+    {
+      "id": "c",
+      "query": "compact_plan summary_check archived",
+      "relevant_locators": [
+        "agent_store.py"
+      ]
+    },
+    {
+      "id": "d",
+      "query": "sync_repository git ls-files",
+      "relevant_locators": [
+        "knowledge_repository.py"
+      ]
+    },
+    {
+      "id": "e",
+      "query": "public_url redirect DNS",
+      "relevant_locators": [
+        "knowledge_web.py"
+      ]
+    },
+    {
+      "id": "f",
+      "query": "watchdog quarantine lab service",
+      "relevant_locators": [
+        "lab_service.py"
+      ]
+    }
+  ]
+}

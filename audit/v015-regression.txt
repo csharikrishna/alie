@@ -1,0 +1,84 @@
+--- test_agent_memory.txt ---
+.............                                                            [100%]
+13 passed in 26.47s
+
+--- test_core.txt ---
+......................                                                   [100%]
+22 passed in 0.69s
+
+--- test_final_integration.txt ---
+..............                                                           [100%]
+14 passed in 52.79s
+
+--- test_install.txt ---
+............                                                             [100%]
+12 passed in 7.06s
+
+--- test_knowledge.txt ---
+.....................................                                    [100%]
+37 passed in 11.55s
+
+--- test_lab.txt ---
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 38.68s
+
+--- test_m2.txt ---
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 16.22s
+
+--- test_m3.txt ---
+.......................................................                  [100%]
+55 passed in 10.39s
+
+--- test_m4.txt ---
+...................                                                      [100%]
+19 passed in 33.43s
+
+--- test_m5.txt ---
+..............                                                           [100%]
+14 passed in 16.16s
+
+--- test_m6.txt ---
+...............                                                          [100%]
+15 passed in 5.88s
+
+--- test_master_audit.txt ---
+............                                                             [100%]
+12 passed in 7.36s
+
+--- test_native_build.txt ---
+.............                                                            [100%]
+13 passed in 11.79s
+
+--- test_protocol.txt ---
+..................                                                       [100%]
+18 passed in 4.54s
+
+--- test_release_faults.txt ---
+...............                                                          [100%]
+15 passed in 17.61s
+
+--- test_resilience.txt ---
+............                                                             [100%]
+12 passed in 18.90s
+
+--- test_restore.txt ---
+......                                                                   [100%]
+6 passed in 7.71s
+
+--- test_six_pillars.txt ---
+.................                                                        [100%]
+17 passed in 28.26s
+
+--- test_v0141_refinement.txt ---
+.............                                                            [100%]
+13 passed in 11.95s
+
+--- test_v014_maturity.txt ---
+.............                                                            [100%]
+13 passed in 15.55s
+
+--- test_v015_increment.txt (final rerun) ---
+................                                                         [100%]
+16 passed in 3.55s

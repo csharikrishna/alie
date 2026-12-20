@@ -1,0 +1,39 @@
+Initial baseline run contained environment-specific failures. Rerun with OAI_IS_JUPYTER_KERNEL=false and a freshly built reviewed sqlite-vec extension.
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+test_agent_memory.py 1 [31m[31m[1m1 failed[0m, [32m12 passed[0m[31m in 26.07s[0m[0m
+test_core.py 0 [32m[32m[1m22 passed[0m[32m in 1.87s[0m[0m
+test_final_integration.py 0 [32m[32m[1m14 passed[0m[32m in 76.50s (0:01:16)[0m[0m
+test_install.py 0 [32m[32m[1m12 passed[0m[32m in 7.77s[0m[0m
+test_knowledge.py 1 [31m[31m[1m1 failed[0m, [32m36 passed[0m[31m in 10.81s[0m[0m
+test_lab.py 0 [32m[32m[1m18 passed[0m, [33m1 skipped[0m[32m in 31.22s[0m[0m
+test_m2.py 0 [32m[32m[1m77 passed[0m[32m in 10.16s[0m[0m
+test_m3.py 0 [32m[32m[1m55 passed[0m[32m in 7.55s[0m[0m
+test_m4.py 0 [32m[32m[1m19 passed[0m[32m in 31.32s[0m[0m
+test_m5.py 0 [32m[32m[1m14 passed[0m[32m in 25.86s[0m[0m
+test_m6.py 0 [32m[32m[1m15 passed[0m[32m in 10.20s[0m[0m
+test_master_audit.py 0 [32m[32m[1m12 passed[0m[32m in 8.37s[0m[0m
+test_native_build.py 0 [32m[32m[1m13 passed[0m[32m in 17.45s[0m[0m
+test_protocol.py 0 [32m[32m[1m18 passed[0m[32m in 8.13s[0m[0m
+test_release_faults.py 0 [32m[32m[1m15 passed[0m[32m in 14.97s[0m[0m
+test_resilience.py 0 [32m[32m[1m12 passed[0m[32m in 11.62s[0m[0m
+test_restore.py 0 [32m[32m[1m6 passed[0m[32m in 8.06s[0m[0m
+test_six_pillars.py 0 [32m[32m[1m17 passed[0m[32m in 32.60s[0m[0m
+test_v0141_refinement.py 0 [32m[32m[1m13 passed[0m[32m in 8.84s[0m[0m
+test_v014_maturity.py 1 [31m[31m[1m1 failed[0m, [32m12 passed[0m[31m in 10.80s[0m[0m
+
+
+.                                                                        [100%]
+1 passed, 12 deselected in 23.05s
+.                                                                        [100%]
+1 passed, 36 deselected in 0.95s
+.............                                                            [100%]
+13 passed in 20.61s

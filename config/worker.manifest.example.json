@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "alias": "local-worker",
+  "status": "lab_candidate",
+  "runtime_commit": "1579b02545274244eb159d204218d8dfab37baf0",
+  "model_source": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+  "model_revision": "2b651f39d00495eee09e0ff0e6aa6ad249526f01",
+  "quantization": "Q6_K",
+  "runtime_files": [
+    {
+      "path": "runtime/llama-server.exe",
+      "bytes": 0,
+      "sha256": "REPLACE_WITH_VERIFIED_HASH"
+    }
+  ],
+  "model_files": [
+    {
+      "path": "models/Ornith-1.5-9B-Q6_K.gguf",
+      "bytes": 7558901696,
+      "sha256": "b6f76e74f86245b3caee014b797c10dca931c4dfdaabfb134eab655f81e4154a"
+    }
+  ]
+}

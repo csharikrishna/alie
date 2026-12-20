@@ -1,0 +1,765 @@
+[
+  {
+    "path": "alie/__init__.py",
+    "lines": 3,
+    "internal_imports": []
+  },
+  {
+    "path": "alie/acquire.py",
+    "lines": 45,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/agent_cli.py",
+    "lines": 79,
+    "internal_imports": [
+      "agent_client",
+      "agent_store",
+      "common",
+      "compression_review",
+      "memory_recall",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/agent_client.py",
+    "lines": 83,
+    "internal_imports": [
+      "agent_store",
+      "common",
+      "lab_runtime",
+      "profiles",
+      "protocol"
+    ]
+  },
+  {
+    "path": "alie/agent_store.py",
+    "lines": 345,
+    "internal_imports": [
+      "common",
+      "db_scope",
+      "memory_recall",
+      "profiles",
+      "protocol",
+      "requests"
+    ]
+  },
+  {
+    "path": "alie/architect.py",
+    "lines": 136,
+    "internal_imports": [
+      "artifacts",
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/artifacts.py",
+    "lines": 33,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/backup_set.py",
+    "lines": 89,
+    "internal_imports": [
+      "common",
+      "db_scope",
+      "knowledge_cli",
+      "profiles",
+      "state_backup"
+    ]
+  },
+  {
+    "path": "alie/calibration.py",
+    "lines": 210,
+    "internal_imports": [
+      "calibration_measurements",
+      "common",
+      "hardware",
+      "install",
+      "lab_deploy",
+      "lab_monitor",
+      "profiles",
+      "requests",
+      "worker_tuning"
+    ]
+  },
+  {
+    "path": "alie/calibration_measurements.py",
+    "lines": 74,
+    "internal_imports": [
+      "common",
+      "governor",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/cli.py",
+    "lines": 343,
+    "internal_imports": [
+      "",
+      "acquire",
+      "architect",
+      "backup_set",
+      "calibration",
+      "common",
+      "configure",
+      "context_probe",
+      "db_scope",
+      "hardware",
+      "install",
+      "install_plan",
+      "knowledge_cli",
+      "lab_bench",
+      "lab_deploy",
+      "lab_monitor",
+      "ledger",
+      "lifecycle",
+      "m3_bundle",
+      "m3_evidence",
+      "m4_deploy",
+      "m4_probe",
+      "m4_workflow",
+      "m5_acceptance",
+      "m5_checks",
+      "m5_release",
+      "model_fetch",
+      "native_build",
+      "operations",
+      "parallel_probe",
+      "parity",
+      "probe",
+      "profiles",
+      "registry",
+      "source_bundle",
+      "state_backup",
+      "supply_chain",
+      "vulnerability_scan",
+      "wddm",
+      "worker_tuning"
+    ]
+  },
+  {
+    "path": "alie/common.py",
+    "lines": 112,
+    "internal_imports": []
+  },
+  {
+    "path": "alie/compression_review.py",
+    "lines": 28,
+    "internal_imports": [
+      "agent_store",
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/configure.py",
+    "lines": 58,
+    "internal_imports": [
+      "artifacts",
+      "common"
+    ]
+  },
+  {
+    "path": "alie/context_probe.py",
+    "lines": 31,
+    "internal_imports": [
+      "common",
+      "m5_checks",
+      "probe",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/controller.py",
+    "lines": 58,
+    "internal_imports": [
+      "common",
+      "governor",
+      "ledger",
+      "profiles",
+      "requests"
+    ]
+  },
+  {
+    "path": "alie/db_scope.py",
+    "lines": 37,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/desktop_acceptance.py",
+    "lines": 75,
+    "internal_imports": [
+      "common",
+      "context_probe",
+      "knowledge_cli",
+      "lab_bench",
+      "m4_probe",
+      "m5_checks",
+      "probe",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/governor.py",
+    "lines": 35,
+    "internal_imports": [
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/hardware.py",
+    "lines": 90,
+    "internal_imports": [
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/install.py",
+    "lines": 322,
+    "internal_imports": [
+      "architect",
+      "artifacts",
+      "common",
+      "configure",
+      "hardware",
+      "knowledge_cli",
+      "lab_deploy",
+      "lab_monitor",
+      "lifecycle",
+      "m4_deploy",
+      "model_fetch",
+      "native_build",
+      "profiles",
+      "source_bundle",
+      "winjob"
+    ]
+  },
+  {
+    "path": "alie/install_plan.py",
+    "lines": 39,
+    "internal_imports": [
+      "artifacts",
+      "common",
+      "install",
+      "model_fetch"
+    ]
+  },
+  {
+    "path": "alie/knowledge_adaptive.py",
+    "lines": 51,
+    "internal_imports": [
+      "common",
+      "knowledge_freshness",
+      "knowledge_store"
+    ]
+  },
+  {
+    "path": "alie/knowledge_assets.py",
+    "lines": 94,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/knowledge_cli.py",
+    "lines": 247,
+    "internal_imports": [
+      "agent_store",
+      "common",
+      "db_scope",
+      "knowledge_adaptive",
+      "knowledge_documents",
+      "knowledge_embed",
+      "knowledge_eval",
+      "knowledge_freshness",
+      "knowledge_integrity",
+      "knowledge_relationships",
+      "knowledge_repository",
+      "knowledge_store",
+      "knowledge_web",
+      "profiles",
+      "research_plan"
+    ]
+  },
+  {
+    "path": "alie/knowledge_documents.py",
+    "lines": 137,
+    "internal_imports": [
+      "common",
+      "knowledge_repository",
+      "knowledge_store"
+    ]
+  },
+  {
+    "path": "alie/knowledge_embed.py",
+    "lines": 72,
+    "internal_imports": [
+      "common",
+      "knowledge_store",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/knowledge_eval.py",
+    "lines": 40,
+    "internal_imports": [
+      "common",
+      "knowledge_store",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/knowledge_freshness.py",
+    "lines": 37,
+    "internal_imports": [
+      "common",
+      "knowledge_repository",
+      "knowledge_store"
+    ]
+  },
+  {
+    "path": "alie/knowledge_integrity.py",
+    "lines": 53,
+    "internal_imports": [
+      "common",
+      "knowledge_store",
+      "knowledge_syntax"
+    ]
+  },
+  {
+    "path": "alie/knowledge_mcp.py",
+    "lines": 65,
+    "internal_imports": [
+      "common",
+      "knowledge_cli"
+    ]
+  },
+  {
+    "path": "alie/knowledge_mcp_probe.py",
+    "lines": 37,
+    "internal_imports": [
+      "common",
+      "knowledge_store"
+    ]
+  },
+  {
+    "path": "alie/knowledge_native.py",
+    "lines": 48,
+    "internal_imports": [
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/knowledge_relationships.py",
+    "lines": 48,
+    "internal_imports": [
+      "common",
+      "knowledge_store",
+      "knowledge_syntax"
+    ]
+  },
+  {
+    "path": "alie/knowledge_repository.py",
+    "lines": 147,
+    "internal_imports": [
+      "common",
+      "knowledge_store",
+      "resource_gate"
+    ]
+  },
+  {
+    "path": "alie/knowledge_store.py",
+    "lines": 417,
+    "internal_imports": [
+      "common",
+      "db_scope",
+      "knowledge_repository",
+      "knowledge_syntax",
+      "knowledge_web"
+    ]
+  },
+  {
+    "path": "alie/knowledge_syntax.py",
+    "lines": 44,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/knowledge_web.py",
+    "lines": 203,
+    "internal_imports": [
+      "common",
+      "knowledge_repository",
+      "knowledge_store",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/knowledge_worker.py",
+    "lines": 80,
+    "internal_imports": [
+      "common",
+      "knowledge_documents",
+      "knowledge_embed",
+      "knowledge_web",
+      "profiles",
+      "resource_gate"
+    ]
+  },
+  {
+    "path": "alie/lab_bench.py",
+    "lines": 34,
+    "internal_imports": [
+      "common",
+      "probe",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/lab_deploy.py",
+    "lines": 187,
+    "internal_imports": [
+      "architect",
+      "artifacts",
+      "common",
+      "configure",
+      "governor",
+      "lab_monitor",
+      "lab_runtime",
+      "lab_service",
+      "ledger",
+      "profiles",
+      "resource_gate",
+      "winjob",
+      "worker_tuning"
+    ]
+  },
+  {
+    "path": "alie/lab_monitor.py",
+    "lines": 74,
+    "internal_imports": [
+      "common",
+      "governor",
+      "hardware",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/lab_runtime.py",
+    "lines": 118,
+    "internal_imports": [
+      "common",
+      "profiles",
+      "protocol"
+    ]
+  },
+  {
+    "path": "alie/lab_service.py",
+    "lines": 294,
+    "internal_imports": [
+      "common",
+      "db_scope",
+      "governor",
+      "requests",
+      "resource_gate"
+    ]
+  },
+  {
+    "path": "alie/ledger.py",
+    "lines": 189,
+    "internal_imports": [
+      "common",
+      "db_scope",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/lifecycle.py",
+    "lines": 79,
+    "internal_imports": [
+      "common",
+      "knowledge_cli",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/m3_bundle.py",
+    "lines": 73,
+    "internal_imports": [
+      "architect",
+      "artifacts",
+      "common",
+      "m3_evidence",
+      "profiles",
+      "registry"
+    ]
+  },
+  {
+    "path": "alie/m3_evidence.py",
+    "lines": 198,
+    "internal_imports": [
+      "architect",
+      "common",
+      "governor",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/m4_deploy.py",
+    "lines": 114,
+    "internal_imports": [
+      "common",
+      "lab_deploy",
+      "lab_monitor",
+      "lab_runtime",
+      "lab_service",
+      "ledger",
+      "m4_service",
+      "profiles",
+      "resource_gate",
+      "winjob"
+    ]
+  },
+  {
+    "path": "alie/m4_probe.py",
+    "lines": 36,
+    "internal_imports": [
+      "common",
+      "probe"
+    ]
+  },
+  {
+    "path": "alie/m4_service.py",
+    "lines": 49,
+    "internal_imports": [
+      "common",
+      "lab_service",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/m4_workflow.py",
+    "lines": 146,
+    "internal_imports": [
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/m5_acceptance.py",
+    "lines": 73,
+    "internal_imports": [
+      "common",
+      "m5_checks",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/m5_checks.py",
+    "lines": 123,
+    "internal_imports": [
+      "common",
+      "probe",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/m5_release.py",
+    "lines": 161,
+    "internal_imports": [
+      "common",
+      "db_scope",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/memory_recall.py",
+    "lines": 110,
+    "internal_imports": [
+      "agent_store",
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/model_fetch.py",
+    "lines": 40,
+    "internal_imports": [
+      "architect",
+      "artifacts",
+      "common",
+      "configure"
+    ]
+  },
+  {
+    "path": "alie/native_build.py",
+    "lines": 146,
+    "internal_imports": [
+      "common",
+      "profiles",
+      "source_bundle"
+    ]
+  },
+  {
+    "path": "alie/operations.py",
+    "lines": 71,
+    "internal_imports": [
+      "architect",
+      "artifacts",
+      "common",
+      "hardware",
+      "install"
+    ]
+  },
+  {
+    "path": "alie/parallel_probe.py",
+    "lines": 54,
+    "internal_imports": [
+      "common",
+      "lab_runtime",
+      "profiles",
+      "protocol"
+    ]
+  },
+  {
+    "path": "alie/parity.py",
+    "lines": 33,
+    "internal_imports": [
+      "common",
+      "probe"
+    ]
+  },
+  {
+    "path": "alie/probe.py",
+    "lines": 73,
+    "internal_imports": [
+      "common",
+      "protocol"
+    ]
+  },
+  {
+    "path": "alie/profiles.py",
+    "lines": 103,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/protocol.py",
+    "lines": 134,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/registry.py",
+    "lines": 56,
+    "internal_imports": [
+      "artifacts",
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/requests.py",
+    "lines": 123,
+    "internal_imports": [
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/research_plan.py",
+    "lines": 79,
+    "internal_imports": [
+      "common",
+      "knowledge_web"
+    ]
+  },
+  {
+    "path": "alie/resource_gate.py",
+    "lines": 78,
+    "internal_imports": [
+      "common",
+      "hardware"
+    ]
+  },
+  {
+    "path": "alie/source_bundle.py",
+    "lines": 171,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/state_backup.py",
+    "lines": 83,
+    "internal_imports": [
+      "agent_store",
+      "common",
+      "db_scope",
+      "knowledge_integrity",
+      "knowledge_store",
+      "resource_gate"
+    ]
+  },
+  {
+    "path": "alie/supply_chain.py",
+    "lines": 99,
+    "internal_imports": [
+      "common",
+      "knowledge_cli",
+      "m5_release"
+    ]
+  },
+  {
+    "path": "alie/test_runner.py",
+    "lines": 31,
+    "internal_imports": []
+  },
+  {
+    "path": "alie/vulnerability_scan.py",
+    "lines": 52,
+    "internal_imports": [
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/wddm.py",
+    "lines": 59,
+    "internal_imports": [
+      "common",
+      "profiles"
+    ]
+  },
+  {
+    "path": "alie/winjob.py",
+    "lines": 89,
+    "internal_imports": [
+      "common"
+    ]
+  },
+  {
+    "path": "alie/worker_tuning.py",
+    "lines": 43,
+    "internal_imports": [
+      "calibration",
+      "common",
+      "lab_deploy",
+      "profiles"
+    ]
+  }
+]

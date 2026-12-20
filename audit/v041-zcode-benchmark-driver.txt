@@ -1,0 +1,20 @@
+# Run this Python source as a script with a verified release root as argv[1].
+import sys,time,statistics,json,tracemalloc
+sys.path.insert(0,sys.argv[1])
+from alie.zcode_compat import select_tools
+from alie.hardware_profiles import light_hash
+from alie.profiles import Profile
+from alie.common import digest
+p=Profile.parse({'schema':1,'alias':'local-worker','model_hash':light_hash(),'runtime_hash':'b'*64,'host_hash':'c'*64,'config_hash':'d'*64,'context':4096,'output':512,'peaks':{phase:{'ram':1,'vram':1,'commit':1,'wddm':1} for phase in ('cold','warm','decode')}})
+def tool(n):
+ return {'type':'function','function':{'name':n,'description':'Read a source file or perform an approved task.','parameters':{'type':'object','properties':{'path':{'type':'string','pattern':'^[a-z0-9_./-]+$'},'mode':{'type':'string','enum':['fast','full']}},'required':['path'],'additionalProperties':False}}}
+tools=[tool(n) for n in ['Read','Edit','Write','Bash']+[f'Tool{i}' for i in range(51)]]
+msgs=[{'role':'user','content':'Read main.py'}]
+def run():
+ r=select_tools(tools,msgs,p);return digest({'tools':r.model_tools,'names':r.kept_names,'schemas':r.authoritative_schemas,'dropped':r.dropped_reasons})
+for _ in range(5):run()
+times=[]
+for _ in range(40):
+ t=time.perf_counter_ns();out=run();times.append((time.perf_counter_ns()-t)/1e6)
+tracemalloc.start();out=run();_,peak=tracemalloc.get_traced_memory();tracemalloc.stop()
+print(json.dumps({'median_ms':statistics.median(times),'samples_ms':times,'peak_python_bytes':peak,'result_sha256':out,'input_tools':55,'kept_tools':4}))

@@ -1,0 +1,47 @@
+[  0%] Building CXX object vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/httplib.cpp.o
+[  0%] Building CXX object vendor/hash/CMakeFiles/vendor-hash.dir/hash.cpp.o
+[  0%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[  2%] Building C object vendor/hash/CMakeFiles/vendor-hash.dir/xxhash/xxhash.c.o
+[  2%] Building CXX object vendor/hash/CMakeFiles/vendor-hash.dir/sha1/sha1.c.o
+[  2%] Building C object vendor/hash/CMakeFiles/vendor-hash.dir/sha256/sha256.c.o
+[  4%] Linking CXX static library libvendor-hash.a
+[  4%] Built target vendor-hash
+[  4%] Building CXX object common/CMakeFiles/llama-common-base.dir/build-info.cpp.o
+[  4%] Linking CXX static library libllama-common-base.a
+[  4%] Built target llama-common-base
+[  4%] Provisioning UI assets
+-- UI: downloading from b0: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b0/dist.tar.gz
+-- UI: download dist.tar.gz.sha256 from b0 failed: "Could not resolve hostname"
+-- UI: downloading from latest: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/latest/dist.tar.gz
+[  4%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+[  6%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[  6%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[  6%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+-- UI: download dist.tar.gz.sha256 from latest failed: "Could not resolve hostname"
+-- UI: HF download failed
+CMake Warning at /tmp/alie-restored/llama.cpp-pinned/scripts/ui-assets.cmake:679 (message):
+  UI: no assets available - building without an embedded UI.  In a
+  disconnected environment, download the pre-built UI from a llama.cpp
+  release at https://github.com/ggml-org/llama.cpp/releases and extract to
+  ui/apps/chat/dist.
+
+
+-- UI: embedded 0 assets
+[  6%] Built target llama-ui-assets
+[  6%] Building CXX object ui/apps/chat/CMakeFiles/llama-ui.dir/ui.cpp.o
+[  6%] Linking CXX static library libllama-ui.a
+[  6%] Built target llama-ui
+[  6%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[  8%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[  8%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[  8%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[  8%] Linking CXX shared library ../../bin/libggml-base.so
+[  8%] Built target ggml-base
+[ 10%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[ 10%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+gmake[3]: *** [vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/build.make:79: vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/httplib.cpp.o] Terminated
+gmake[3]: *** [ggml/src/CMakeFiles/ggml-cpu.dir/build.make:79: ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o] Terminated
+gmake[3]: *** [ggml/src/CMakeFiles/ggml-cpu.dir/build.make:93: ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:2124: vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:5061: tools/server/CMakeFiles/llama-server.dir/rule] Terminated
+gmake: *** [Makefile:1648: llama-server] Terminated

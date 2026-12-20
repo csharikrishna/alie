@@ -1,0 +1,11 @@
+import concurrent.futures, subprocess, sys, os, pathlib, json
+root=pathlib.Path(sys.argv[1]).resolve(); log=pathlib.Path(sys.argv[2]).resolve(); env=dict(os.environ,PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',PYTHONDONTWRITEBYTECODE='1',ALIE_TEST_VEC_EXTENSION=str(pathlib.Path(__file__).parent/'vec0.so'),OAI_IS_JUPYTER_KERNEL='false');env.pop('PYTEST_ADDOPTS',None);env.pop('PYTEST_PLUGINS',None)
+def run(p):
+ try:
+  r=subprocess.run([sys.executable,'-B','-m','pytest','-q','-p','no:cacheprovider','--color=no','-o','faulthandler_timeout=60',str(p.relative_to(root))],cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=300);return p.name,r.returncode,r.stdout
+ except Exception as e:return p.name,1,str(e)
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool,log.open('w') as f:
+ results=[]
+ for name,code,out in pool.map(run,sorted((root/'tests').glob('test_*.py'))):
+  f.write(f'=== {name} exit={code} ===\n{out}\n');f.flush();results.append(code)
+ f.write(f'MODULES={len(results)} EXIT={int(any(results))}\n')

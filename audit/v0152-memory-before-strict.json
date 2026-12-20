@@ -1,0 +1,720 @@
+{
+  "fixture": "synthetic deterministic SQLite, no model inference",
+  "archives": 6,
+  "original_messages": 62,
+  "archive_messages": 60,
+  "archive_exact": true,
+  "constraints_preserved": true,
+  "active_transcript_bytes": 3403,
+  "full_transcript_bytes": 105463,
+  "rendered_request_bytes_after_selection": 6265,
+  "median_recall_ms": 11.633923000005097,
+  "positive_top1": 60,
+  "positive_count": 60,
+  "negative_pass": 10,
+  "negative_count": 40,
+  "cases": [
+    {
+      "query": "request_key_000",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.03624399999626,
+      "returned": 6
+    },
+    {
+      "query": "result_key_000",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.36615999999458,
+      "returned": 6
+    },
+    {
+      "query": "request_key_001",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.264956000009988,
+      "returned": 6
+    },
+    {
+      "query": "result_key_001",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.824780000035844,
+      "returned": 6
+    },
+    {
+      "query": "request_key_002",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.687903999956234,
+      "returned": 6
+    },
+    {
+      "query": "result_key_002",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.64683400000422,
+      "returned": 6
+    },
+    {
+      "query": "request_key_003",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.646935999996003,
+      "returned": 6
+    },
+    {
+      "query": "result_key_003",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.71058500004574,
+      "returned": 6
+    },
+    {
+      "query": "request_key_004",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.187125000011292,
+      "returned": 6
+    },
+    {
+      "query": "result_key_004",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.722798000012972,
+      "returned": 6
+    },
+    {
+      "query": "request_key_005",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.83248699998785,
+      "returned": 6
+    },
+    {
+      "query": "result_key_005",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.70109199997205,
+      "returned": 6
+    },
+    {
+      "query": "request_key_006",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.243047000022216,
+      "returned": 6
+    },
+    {
+      "query": "result_key_006",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.056972999967,
+      "returned": 6
+    },
+    {
+      "query": "request_key_007",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.38464800004158,
+      "returned": 6
+    },
+    {
+      "query": "result_key_007",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.29478200001222,
+      "returned": 6
+    },
+    {
+      "query": "request_key_008",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.790625000022374,
+      "returned": 6
+    },
+    {
+      "query": "result_key_008",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 18.588414000021203,
+      "returned": 6
+    },
+    {
+      "query": "request_key_009",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.872956000009708,
+      "returned": 6
+    },
+    {
+      "query": "result_key_009",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.74915000000965,
+      "returned": 6
+    },
+    {
+      "query": "request_key_010",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.98633000000882,
+      "returned": 6
+    },
+    {
+      "query": "result_key_010",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 12.869288999979744,
+      "returned": 6
+    },
+    {
+      "query": "request_key_011",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 11.549616000024798,
+      "returned": 6
+    },
+    {
+      "query": "result_key_011",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 11.597910000034517,
+      "returned": 6
+    },
+    {
+      "query": "request_key_012",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 9.671774000025835,
+      "returned": 6
+    },
+    {
+      "query": "result_key_012",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 9.1303529999891,
+      "returned": 6
+    },
+    {
+      "query": "request_key_013",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 9.988429000031829,
+      "returned": 6
+    },
+    {
+      "query": "result_key_013",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 9.120213000016975,
+      "returned": 6
+    },
+    {
+      "query": "request_key_014",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 9.734064000042508,
+      "returned": 6
+    },
+    {
+      "query": "result_key_014",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 9.71182000000681,
+      "returned": 6
+    },
+    {
+      "query": "request_key_015",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 11.547978000010062,
+      "returned": 6
+    },
+    {
+      "query": "result_key_015",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 13.161072000002605,
+      "returned": 6
+    },
+    {
+      "query": "request_key_016",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.319111999995584,
+      "returned": 6
+    },
+    {
+      "query": "result_key_016",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 18.903766999983418,
+      "returned": 6
+    },
+    {
+      "query": "request_key_017",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.502961999994568,
+      "returned": 6
+    },
+    {
+      "query": "result_key_017",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.868629000034161,
+      "returned": 6
+    },
+    {
+      "query": "request_key_018",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.147976000003837,
+      "returned": 6
+    },
+    {
+      "query": "result_key_018",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.69925600000488,
+      "returned": 6
+    },
+    {
+      "query": "request_key_019",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.321411000002172,
+      "returned": 6
+    },
+    {
+      "query": "result_key_019",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 19.0634649999879,
+      "returned": 6
+    },
+    {
+      "query": "request_key_020",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.16513699997313,
+      "returned": 6
+    },
+    {
+      "query": "result_key_020",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.977907999991658,
+      "returned": 6
+    },
+    {
+      "query": "request_key_021",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.64273899998625,
+      "returned": 6
+    },
+    {
+      "query": "result_key_021",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.96009799999365,
+      "returned": 6
+    },
+    {
+      "query": "request_key_022",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.476455000031365,
+      "returned": 6
+    },
+    {
+      "query": "result_key_022",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 18.743940000035764,
+      "returned": 6
+    },
+    {
+      "query": "request_key_023",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.920776999995724,
+      "returned": 6
+    },
+    {
+      "query": "result_key_023",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.930671999991318,
+      "returned": 6
+    },
+    {
+      "query": "request_key_024",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.616851999960545,
+      "returned": 6
+    },
+    {
+      "query": "result_key_024",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.697011000009752,
+      "returned": 6
+    },
+    {
+      "query": "request_key_025",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.522172999998475,
+      "returned": 6
+    },
+    {
+      "query": "result_key_025",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.189885000040704,
+      "returned": 6
+    },
+    {
+      "query": "request_key_026",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.97584899998128,
+      "returned": 6
+    },
+    {
+      "query": "result_key_026",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 14.459310999995978,
+      "returned": 6
+    },
+    {
+      "query": "request_key_027",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 15.10459600001468,
+      "returned": 6
+    },
+    {
+      "query": "result_key_027",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 16.316233999987162,
+      "returned": 6
+    },
+    {
+      "query": "request_key_028",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 17.125629000020126,
+      "returned": 6
+    },
+    {
+      "query": "result_key_028",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 13.988718000007339,
+      "returned": 6
+    },
+    {
+      "query": "request_key_029",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 11.669935999975678,
+      "returned": 6
+    },
+    {
+      "query": "result_key_029",
+      "kind": "positive",
+      "pass": true,
+      "latency_ms": 10.821088000000145,
+      "returned": 6
+    },
+    {
+      "query": "absent_unique_000",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.328830000005837,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_001",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.0808339999880445,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_002",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.684094999968693,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_003",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.823489999987942,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_004",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.135153000035643,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_005",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.579655999985334,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_006",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.90484399996194,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_007",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.217159000016181,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_008",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.653122999978223,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_009",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.784789000027104,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_010",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 8.231555999998363,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_011",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 8.00953399999571,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_012",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.962586999975429,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_013",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.830906999994113,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_014",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.603465999977743,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_015",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.434669999952348,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_016",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.353789999991477,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_017",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.11626699998169,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_018",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 5.788489999986268,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_019",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 5.781248999994659,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_020",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.423471000005065,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_021",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.526833999998871,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_022",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.131916000015281,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_023",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.44666400000915,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_024",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.167482999956064,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_025",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 6.601923000005172,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_026",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.054272999994282,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_027",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.342472999994243,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_028",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 7.028523000030873,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_029",
+      "kind": "negative",
+      "pass": false,
+      "latency_ms": 8.041976000015438,
+      "returned": 2
+    },
+    {
+      "query": "absent_unique_030",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 6.823327000006429,
+      "returned": 0
+    },
+    {
+      "query": "absent_unique_031",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 8.174907000011444,
+      "returned": 0
+    },
+    {
+      "query": "absent_unique_032",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 6.599308999966524,
+      "returned": 0
+    },
+    {
+      "query": "absent_unique_033",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 5.821690000004764,
+      "returned": 0
+    },
+    {
+      "query": "absent_unique_034",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 5.753489000028367,
+      "returned": 0
+    },
+    {
+      "query": "absent_unique_035",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 6.017262999989725,
+      "returned": 0
+    },
+    {
+      "query": "absent_unique_036",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 5.733738000003541,
+      "returned": 0
+    },
+    {
+      "query": "absent_unique_037",
+      "kind": "negative",
+      "pass": true,
+      "latency_ms": 6.014763999985462,
+      "returned": 0
+    },
+    {
+      "query": "isolated_private_marker_main",
+      "kind": "scope_negative",
+      "pass": true,
+      "latency_ms": 6.024003999982597,
+      "returned": 0
+    },
+    {
+      "query": "isolated_private_marker_other",
+      "kind": "scope_negative",
+      "pass": true,
+      "latency_ms": 6.409394000002067,
+      "returned": 0
+    }
+  ],
+  "semantic_quality_verified": false,
+  "token_savings_measured": false
+}

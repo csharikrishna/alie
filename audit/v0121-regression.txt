@@ -1,0 +1,34 @@
+ALIE regression module 1: tests/test_agent_memory.py
+.............                                                            [100%]
+13 passed in 5.13s
+ALIE regression module 2: tests/test_core.py
+......................                                                   [100%]
+22 passed in 0.07s
+ALIE regression module 3: tests/test_install.py
+............                                                             [100%]
+12 passed in 1.49s
+ALIE regression module 4: tests/test_knowledge.py
+.....................................                                    [100%]
+37 passed in 2.76s
+ALIE regression module 5: tests/test_lab.py
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 14.20s
+ALIE regression module 6: tests/test_m2.py
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 1.77s
+
+Sequential run interrupted by execution limit; remaining modules rerun separately.
+
+M3/M5/M6/native build/restore:
+........................................................................ [ 69%]
+...............................                                          [100%]
+103 passed in 11.94s
+
+M4/protocol/release faults/resilience:
+................................................................         [100%]
+64 passed in 16.40s
+
+Six-pillar module:
+.................                                                        [100%]
+17 passed in 8.00s

@@ -1,0 +1,50 @@
+name: ALIE software regression
+'on':
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+      - name: Prepare software test environment
+        run: python -m pip install -c config/python-constraints.txt -e '.[test,documents,supplychain,windows]'
+      - name: Syntax and dependency checks
+        run: |
+          python -m compileall -q alie tests
+          python -m pip check
+      - name: Build reviewed Linux native vector extension
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python -m alie.knowledge_native --repo . --out "$RUNNER_TEMP/vec0.so" --reviewed-source
+          echo "ALIE_TEST_VEC_EXTENSION=$RUNNER_TEMP/vec0.so" >> "$GITHUB_ENV"
+      - name: Parse PowerShell scripts without executing them
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem -Path . -Recurse -File -Filter '*.ps1' | ForEach-Object {
+            $tokens = $null; $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) { throw "PowerShell parse failure in $($_.Name)" }
+          }
+      - name: Isolated software regression modules
+        run: python -m alie.test_runner
+      - name: Local dependency inventory (not a vulnerability verdict)
+        run: python -m alie.cli sbom --repo . --out sbom-ci.json --extra test --extra documents --extra supplychain --extra windows

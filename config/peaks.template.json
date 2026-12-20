@@ -1,0 +1,5 @@
+{
+  "cold": {"ram": null, "vram": null, "commit": null, "wddm": null},
+  "warm": {"ram": null, "vram": null, "commit": null, "wddm": null},
+  "decode": {"ram": null, "vram": null, "commit": null, "wddm": null}
+}

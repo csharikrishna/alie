@@ -1,0 +1,49 @@
+{
+  "scope": "direct native Linux CPU random-weight fixtures, not llama-swap, Windows, CUDA or reasoning-quality qualification",
+  "binary_sha256": "4cc2adc04efcbe2424ce5c2495f86bc2a8b204be78607c346c5824b4d2194ac3",
+  "production_approved": false,
+  "cases": [
+    {
+      "fixture": "llama-dense.gguf",
+      "sha256": "7578eac4277724e12d9a37e57b685916e0e26ef2920c777f9c407ee35cbe9dcd",
+      "input_tokens": 11,
+      "actual_native_sse": {
+        "finish_reason": "length",
+        "tool_calls": 0,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 11,
+          "total_tokens": 19,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "content_chars": 16
+      },
+      "unauthorized_rejected": true,
+      "idle_verified": true,
+      "byte_fragmentation_passed": true
+    },
+    {
+      "fixture": "qwen4exp-moe.gguf",
+      "sha256": "5c81b9fd2777a7f177160b51cd8976a4e63b1dc7ce27a3bb1371bd1e35c3b29e",
+      "input_tokens": 11,
+      "actual_native_sse": {
+        "finish_reason": "length",
+        "tool_calls": 0,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 11,
+          "total_tokens": 19,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "content_chars": 16
+      },
+      "unauthorized_rejected": true,
+      "idle_verified": true,
+      "byte_fragmentation_passed": true
+    }
+  ]
+}

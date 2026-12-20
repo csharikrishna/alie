@@ -1,0 +1,66 @@
+{
+  "scope": "native Linux CPU fixture, random weights, direct server; not llama-swap, CUDA, model quality or production approval",
+  "binary_sha256": "4cc2adc04efcbe2424ce5c2495f86bc2a8b204be78607c346c5824b4d2194ac3",
+  "fixture_sha256": "7578eac4277724e12d9a37e57b685916e0e26ef2920c777f9c407ee35cbe9dcd",
+  "rows": [
+    {
+      "case": "native health",
+      "observed": {
+        "status": "ok"
+      }
+    },
+    {
+      "case": "alias",
+      "passed": true
+    },
+    {
+      "case": "auth",
+      "status": 401
+    },
+    {
+      "case": "idle slots",
+      "n_ctx": 256
+    },
+    {
+      "case": "native token count",
+      "input_tokens": 11
+    },
+    {
+      "case": "nonstream actual CPU inference",
+      "finish_reason": "length",
+      "tool_calls": 0,
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 11,
+        "total_tokens": 19,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_chars": 16,
+      "elapsed_s": 0.004968198999904416
+    },
+    {
+      "case": "SSE actual CPU inference",
+      "finish_reason": "length",
+      "tool_calls": 0,
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 11,
+        "total_tokens": 19,
+        "prompt_tokens_details": {
+          "cached_tokens": 10
+        }
+      },
+      "content_chars": 16,
+      "elapsed_s": 0.0034243850000166276,
+      "first_payload_s": 0.001836156000081246
+    },
+    {
+      "case": "post-generation idle",
+      "passed": true
+    }
+  ],
+  "completed": true,
+  "production_approved": false
+}

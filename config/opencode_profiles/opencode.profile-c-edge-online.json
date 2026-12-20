@@ -1,0 +1,50 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "enabled_providers": ["ollama"],
+  "agent": {
+    "title": { "disable": true },
+    "summary": { "disable": true }
+  },
+  "tools": {
+    "read": true,
+    "edit": true,
+    "write": true,
+    "bash": true,
+    "glob": true,
+    "grep": true,
+    "webfetch": false,
+    "websearch": false,
+    "todowrite": false,
+    "todoread": false,
+    "task": false,
+    "skill": false,
+    "patch": false
+  },
+  "mcp": {},
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "ALIE Edge -> Ollama (online)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8000/v1"
+      },
+      "models": {
+        "qwen3.5-4b-salieri:q4_k_m": {
+          "name": "Qwen3.5-4B-Salieri (16k-q8, ALIE Edge Online)",
+          "tool_call": true,
+          "reasoning": true,
+          "temperature": true,
+          "limit": {
+            "context": 16384,
+            "output": 1024
+          },
+          "options": {
+            "temperature": 0.6,
+            "top_p": 0.95
+          }
+        }
+      }
+    }
+  },
+  "model": "ollama/qwen3.5-4b-salieri:q4_k_m"
+}

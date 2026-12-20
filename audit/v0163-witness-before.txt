@@ -1,0 +1,345 @@
+FFFFFFFFFFFFFFFFFFF                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_resume_after_second_native_build_failure _________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_resume_after_second_nativ0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c0a21dba0>
+
+    def test_resume_after_second_native_build_failure(setup_fixture,monkeypatch):
+        f=setup_fixture
+        def fail_swap(src,cat,name,*args,**kwargs):
+            if name==install.CORE[1]:raise ContractError('injected interruption')
+            return f.build(src,cat,name,*args,**kwargs)
+        monkeypatch.setattr(install,'build_or_resume',fail_swap)
+        with pytest.raises(ContractError):install.install(f.repo,f.work)
+        receipt=read_json(f.work/'install.json')
+>       assert receipt['status']=='blocked' and 'runtime_checkpoint' in receipt['stages']
+E       AssertionError: assert ('blocked' == 'blocked'
+E         
+E           blocked and 'runtime_checkpoint' in {'host': {'gpu_uuid': 'GPU-test', 'host_hash': '3c884e08927e5c1ea3f6996053b4efe169baa18a5c9bba16745bedeed8e95fbd', 'sn...cpus': 4, 'os': 'Windows', ...}}, 'source': {'snapshots': ['llama.cpp-pinned', 'llama-swap-pinned'], 'verified': True}})
+
+tests/test_v0163_phase12.py:53: AssertionError
+__________ test_repeat_setup_without_build_tools_reuses_staged_bytes ___________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_repeat_setup_without_buil0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c0a21d810>
+
+    def test_repeat_setup_without_build_tools_reuses_staged_bytes(setup_fixture,monkeypatch):
+        f=setup_fixture;install.install(f.repo,f.work)
+        monkeypatch.setattr(install.shutil,'which',lambda _:None)
+        monkeypatch.setattr(install.shutil,'disk_usage',lambda _:namedtuple('Disk','total used free')(100*install.GIB,0,3*install.GIB))
+>       assert install.install(f.repo,f.work,offline=True)['status']=='installed_unqualified'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v0163_phase12.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = PosixPath('/tmp/pytest-of-root/pytest-32/test_repeat_setup_without_buil0/repo')
+work = PosixPath('/tmp/pytest-of-root/pytest-32/test_repeat_setup_without_buil0/work')
+architect = None, archive = None, supplement = None, jobs = 2
+
+    def install(repo,work,architect=None,archive=None,supplement=None,jobs=2,*,offline=False):
+        from .profiles import integer
+        integer(jobs,1,4)
+        if type(offline) is not bool:raise ContractError('invalid offline selection')
+        names=['worker']+([architect] if architect else [])
+        for name in names:model_record(name)
+        repo,work=Path(repo).absolute(),Path(work).absolute()
+        for root in (repo,work):
+            for p in (root,*root.parents):reject_link(p)
+        if platform.system()!='Windows': raise ContractError('setup requires native Windows x64')
+        if platform.machine().lower() not in ('amd64','x86_64'): raise ContractError('Windows x64 required')
+        from .configure import safe_arg
+        safe_arg(work)
+        with setup_lock(work):
+            report=work/'install.json'; data={'schema':1,'status':'running','stages':{},'production_approved':False,'runtime_start_authorized':False}
+            def stage(name,value): data['stages'][name]=value; report_write(report,data)
+            report_write(report,data)
+            try:
+                host,gpu=target_gpu(work); stage('host',{'gpu_uuid':gpu,'host_hash':fingerprint(host,gpu),'snapshot':host})
+                for tool in ('cmake','nvcc','go'):
+>                   if not shutil.which(tool): raise ContractError(f'{tool} missing from PATH')
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   alie.common.ContractError: cmake missing from PATH
+
+alie/install.py:190: ContractError
+__________________ test_install_missing_receipt_fails_closed ___________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_install_missing_receipt_f0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+
+    def test_install_missing_receipt_fails_closed(setup_fixture):
+        f=setup_fixture;install.install(f.repo,f.work);(f.work/'install.json').unlink()
+>       with pytest.raises(ContractError,match='receipt missing'):install.install(f.repo,f.work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:69: Failed
+________________________ test_invalid_receipt_preserved ________________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_invalid_receipt_preserved0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+
+    def test_invalid_receipt_preserved(setup_fixture):
+        f=setup_fixture;receipt=f.work/'install.json';receipt.write_bytes(b'{}')
+>       with pytest.raises(ContractError,match='invalid installation receipt'):install.install(f.repo,f.work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:75: Failed
+_____________ test_resume_rejects_tampered_runtime_without_rebuild _____________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_resume_rejects_tampered_r0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+
+    def test_resume_rejects_tampered_runtime_without_rebuild(setup_fixture):
+        f=setup_fixture;install.install(f.repo,f.work);(f.work/'artifacts/runtime/llama-server.exe').write_bytes(b'bad')
+        with pytest.raises(ContractError):install.install(f.repo,f.work)
+>       assert f.calls==list(install.CORE)
+E       AssertionError: assert ['llama.cpp-p...a.cpp-pinned'] == ['llama.cpp-p...-swap-pinned']
+E         
+E         Left contains one more item: 'llama.cpp-pinned'
+E         
+E         Full diff:
+E           [
+E               'llama.cpp-pinned',
+E               'llama-swap-pinned',
+E         +     'llama.cpp-pinned',
+E           ]
+
+tests/test_v0163_phase12.py:82: AssertionError
+_______________________ test_resume_rejects_changed_host _______________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_resume_rejects_changed_ho0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+
+    def test_resume_rejects_changed_host(setup_fixture):
+        f=setup_fixture;install.install(f.repo,f.work);f.host['gpus'][0]['driver']='changed'
+>       with pytest.raises(ContractError,match='identity changed'):install.install(f.repo,f.work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:87: Failed
+__________________ test_bootstrap_marker_blocks_direct_setup ___________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_bootstrap_marker_blocks_d0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+
+    def test_bootstrap_marker_blocks_direct_setup(setup_fixture):
+        f=setup_fixture;(f.work/'bootstrap.pending').write_text('setup incomplete')
+>       with pytest.raises(ContractError,match='bootstrap incomplete'):install.install(f.repo,f.work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:93: Failed
+____________________ test_bootstrap_handoff_requires_marker ____________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_bootstrap_handoff_require0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+
+    def test_bootstrap_handoff_requires_marker(setup_fixture):
+        f=setup_fixture
+>       with pytest.raises(ContractError,match='marker'):install.install(f.repo,f.work,bootstrap_managed=True)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: install() got an unexpected keyword argument 'bootstrap_managed'
+
+tests/test_v0163_phase12.py:99: TypeError
+__________ test_download_success_flag_cannot_publish_missing_weights ___________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_download_success_flag_can0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c0a1625d0>
+
+    def test_download_success_flag_cannot_publish_missing_weights(setup_fixture,monkeypatch):
+        f=setup_fixture;f.model.unlink();monkeypatch.setattr(install,'fetch_model',lambda *a:{'download_verified':True})
+>       with pytest.raises(ContractError):install.install(f.repo,f.work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:107: Failed
+______________________ test_hardlinked_artifact_rejected _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-32/test_hardlinked_artifact_rejec0')
+
+    def test_hardlinked_artifact_rejected(tmp_path):
+        a=tmp_path/'a';a.write_bytes(b'GGUFtest');b=tmp_path/'b.gguf'
+        try:os.link(a,b)
+        except OSError:pytest.skip('hard links unavailable')
+>       with pytest.raises(ContractError,match='unaliased'):verify_artifacts(tmp_path,[{'path':b.name,'bytes':b.stat().st_size,'sha256':sha256_file(b)}],True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:115: Failed
+_______________________ test_cached_download_no_network ________________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_cached_download_no_networ0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c0a109010>
+
+    def test_cached_download_no_network(setup_fixture,monkeypatch):
+        f=setup_fixture;monkeypatch.setattr(model_fetch,'model_record',lambda _:f.record)
+        forbidden=lambda **kw:pytest.fail('cached bytes must not contact network')
+>       r=model_fetch.fetch_model('worker',f.model.parent,True,api=(forbidden,forbidden,forbidden))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v0163_phase12.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/model_fetch.py:25: in fetch_model
+    m=metadata(url(repo_id=repo,filename=x['path'],revision=data['revision'],endpoint='https://huggingface.co'),token=False,timeout=15)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'endpoint': 'https://huggingface.co', 'filename': 'worker.gguf', 'repo_id': 'test/model', 'revision': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}
+
+>   forbidden=lambda **kw:pytest.fail('cached bytes must not contact network')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: cached bytes must not contact network
+
+tests/test_v0163_phase12.py:120: Failed
+_______________ test_download_stages_and_verifies_before_publish _______________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_download_stages_and_verif0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c0a109fd0>
+
+    def test_download_stages_and_verifies_before_publish(setup_fixture,monkeypatch):
+        f=setup_fixture;good=f.model.read_bytes();f.model.unlink();monkeypatch.setattr(model_fetch,'model_record',lambda _:f.record)
+        meta=lambda *a,**kw:SimpleNamespace(commit_hash=f.record['revision'],size=len(good),etag=f.record['files'][0]['sha256'])
+        def bad(**kw):
+            p=Path(kw['local_dir'])/f.model.name;p.write_bytes(b'wrong');return str(p)
+        with pytest.raises(ContractError):model_fetch.fetch_model('worker',f.model.parent,True,api=(lambda **kw:'fake',meta,bad))
+>       assert not f.model.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-root/pytest-32/test_download_stages_and_verif0/work/artifacts/worker.gguf').exists
+E        +      where PosixPath('/tmp/pytest-of-root/pytest-32/test_download_stages_and_verif0/work/artifacts/worker.gguf') = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_download_stages_and_verif0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]}).model
+
+tests/test_v0163_phase12.py:131: AssertionError
+________________ test_launch_refuses_receipt_claiming_approval _________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_launch_refuses_receipt_cl0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c0a2b9640>
+
+    def test_launch_refuses_receipt_claiming_approval(setup_fixture,monkeypatch):
+        f=setup_fixture;install.install(f.repo,f.work);p=f.work/'install.json';r=read_json(p);r['production_approved']=True;p.write_bytes(canonical(r))
+        monkeypatch.setattr(install,'installed_manifest',lambda *a:pytest.fail('unqualified receipt must be checked first'))
+>       with pytest.raises(ContractError):install.launch_worker(f.work,f.work/'peaks.json')
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v0163_phase12.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/install.py:254: in launch_worker
+    manifest=installed_manifest(work,'worker',receipt); host,gpu=target_gpu(work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (PosixPath('/tmp/pytest-of-root/pytest-32/test_launch_refuses_receipt_cl0/work'), 'worker', {'artifact_root': '/tmp/py...eipt_cl0/work/artifacts', 'gpu_uuid': 'GPU-test', 'production_approved': True, 'runtime_start_authorized': False, ...})
+
+>   monkeypatch.setattr(install,'installed_manifest',lambda *a:pytest.fail('unqualified receipt must be checked first'))
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: unqualified receipt must be checked first
+
+tests/test_v0163_phase12.py:141: Failed
+__________________ test_tuned_profile_bound_to_managed_start ___________________
+
+setup_fixture = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_tuned_profile_bound_to_ma0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c0a03b290>
+
+    def test_tuned_profile_bound_to_managed_start(setup_fixture,monkeypatch):
+        f=setup_fixture;r=install.install(f.repo,f.work);manifest=read_json(f.work/'worker.manifest.json')
+        settings=candidates(4,'gpu_layers')[1];p=lab_deploy.trial_profile(manifest,8192,settings,None,fingerprint(f.host,'GPU-test'),profile().record['peaks'],2048)
+        pp=f.work/'reviewed.json';pp.write_bytes(canonical(p));sp=f.work/'settings.json';sp.write_bytes(canonical(settings))
+        monkeypatch.setattr('alie.hardware.preflight',lambda *a:None)
+        got=[]
+        def run(*args,**kw):got.append(args);kw['on_ready']()
+        monkeypatch.setattr(lab_deploy,'run_windows',run)
+>       install.launch_worker(f.work,managed=True,reviewed_profile=pp,worker_settings=sp)
+E       TypeError: launch_worker() got an unexpected keyword argument 'reviewed_profile'
+
+tests/test_v0163_phase12.py:153: TypeError
+_________ test_calibration_rejects_duplicate_or_large_sample_gap[100] __________
+
+t = 100
+
+    @pytest.mark.parametrize('t',[100,106])
+    def test_calibration_rejects_duplicate_or_large_sample_gap(t):
+        p=profile();e=GlobalEvidence(p,sample(p))
+>       with pytest.raises(ContractError):e.observe(sample(p,t))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:164: Failed
+_________ test_calibration_rejects_duplicate_or_large_sample_gap[106] __________
+
+t = 106
+
+    @pytest.mark.parametrize('t',[100,106])
+    def test_calibration_rejects_duplicate_or_large_sample_gap(t):
+        p=profile();e=GlobalEvidence(p,sample(p))
+>       with pytest.raises(ContractError):e.observe(sample(p,t))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:164: Failed
+__________________ test_calibration_baseline_reserve_rejected __________________
+
+    def test_calibration_baseline_reserve_rejected():
+        p=profile();row=sample(p);row['ram']=1
+>       with pytest.raises(ContractError):GlobalEvidence(p,row)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:169: Failed
+_______________ test_calibration_report_rejects_sparse_evidence ________________
+
+    def test_calibration_report_rejects_sparse_evidence():
+        p=profile();e=GlobalEvidence(p,sample(p));e.observe(sample(p,101));r=e.report();r['max_sample_gap_s']=100
+>       with pytest.raises(ContractError):validate_report(r,p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_v0163_phase12.py:174: Failed
+____________________ test_watchdog_serializes_sampler_calls ____________________
+
+    def test_watchdog_serializes_sampler_calls():
+        guard=threading.Lock();active=0;maximum=0
+        def sampler():
+            nonlocal active,maximum
+            with guard:active+=1;maximum=max(maximum,active)
+            time.sleep(.04)
+            with guard:active-=1
+            return {'t':time.monotonic(),'ram':2**34,'vram':2**34,'commit':2**34}
+        async def run():
+            w=Watchdog(sampler)
+            await asyncio.gather(*(w.read() for _ in range(5)))
+>       asyncio.run(run());assert maximum==1
+                           ^^^^^^^^^^^^^^^^^
+E       assert 5 == 1
+
+tests/test_v0163_phase12.py:188: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v0163_phase12.py::test_resume_after_second_native_build_failure - AssertionError: assert ('blocked' == 'blocked'
+  
+    blocked and 'runtime_checkpoint' in {'host': {'gpu_uuid': 'GPU-test', 'host_hash': '3c884e08927e5c1ea3f6996053b4efe169baa18a5c9bba16745bedeed8e95fbd', 'sn...cpus': 4, 'os': 'Windows', ...}}, 'source': {'snapshots': ['llama.cpp-pinned', 'llama-swap-pinned'], 'verified': True}})
+FAILED tests/test_v0163_phase12.py::test_repeat_setup_without_build_tools_reuses_staged_bytes - alie.common.ContractError: cmake missing from PATH
+FAILED tests/test_v0163_phase12.py::test_install_missing_receipt_fails_closed - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_invalid_receipt_preserved - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_resume_rejects_tampered_runtime_without_rebuild - AssertionError: assert ['llama.cpp-p...a.cpp-pinned'] == ['llama.cpp-p...-swap-pinned']
+  
+  Left contains one more item: 'llama.cpp-pinned'
+  
+  Full diff:
+    [
+        'llama.cpp-pinned',
+        'llama-swap-pinned',
+  +     'llama.cpp-pinned',
+    ]
+FAILED tests/test_v0163_phase12.py::test_resume_rejects_changed_host - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_bootstrap_marker_blocks_direct_setup - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_bootstrap_handoff_requires_marker - TypeError: install() got an unexpected keyword argument 'bootstrap_managed'
+FAILED tests/test_v0163_phase12.py::test_download_success_flag_cannot_publish_missing_weights - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_hardlinked_artifact_rejected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_cached_download_no_network - Failed: cached bytes must not contact network
+FAILED tests/test_v0163_phase12.py::test_download_stages_and_verifies_before_publish - AssertionError: assert not True
+ +  where True = exists()
+ +    where exists = PosixPath('/tmp/pytest-of-root/pytest-32/test_download_stages_and_verif0/work/artifacts/worker.gguf').exists
+ +      where PosixPath('/tmp/pytest-of-root/pytest-32/test_download_stages_and_verif0/work/artifacts/worker.gguf') = namespace(repo=PosixPath('/tmp/pytest-of-root/pytest-32/test_download_stages_and_verif0/repo'), work=PosixPath('/tmp/p... [{'path': 'worker.gguf', 'bytes': 13, 'sha256': '6c6fd25ed7761b717a7bd2efb225024d200375e76dc037dd6ea00f946863bf2f'}]}).model
+FAILED tests/test_v0163_phase12.py::test_launch_refuses_receipt_claiming_approval - Failed: unqualified receipt must be checked first
+FAILED tests/test_v0163_phase12.py::test_tuned_profile_bound_to_managed_start - TypeError: launch_worker() got an unexpected keyword argument 'reviewed_profile'
+FAILED tests/test_v0163_phase12.py::test_calibration_rejects_duplicate_or_large_sample_gap[100] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_calibration_rejects_duplicate_or_large_sample_gap[106] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_calibration_baseline_reserve_rejected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_calibration_report_rejects_sparse_evidence - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_v0163_phase12.py::test_watchdog_serializes_sampler_calls - assert 5 == 1
+19 failed in 1.82s

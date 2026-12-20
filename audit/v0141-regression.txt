@@ -1,0 +1,106 @@
+Linux; 20 independently isolated pytest module subprocesses; up to four concurrent subprocesses; plugin autoload disabled; locally compiled reviewed sqlite-vec fixture supplied. All exit codes zero. No Windows qualification.
+
+test_agent_memory.py 0 13 passed in 23.56s
+test_core.py 0 22 passed in 0.57s
+test_final_integration.py 0 14 passed in 37.17s
+test_install.py 0 12 passed in 5.62s
+test_knowledge.py 0 37 passed in 14.44s
+test_lab.py 0 18 passed, 1 skipped in 22.38s
+test_m2.py 0 77 passed in 8.65s
+test_m3.py 0 55 passed in 5.39s
+test_m4.py 0 19 passed in 27.74s
+test_m5.py 0 14 passed in 21.02s
+test_m6.py 0 15 passed in 8.45s
+test_master_audit.py 0 12 passed in 9.70s
+test_native_build.py 0 13 passed in 24.70s
+test_protocol.py 0 18 passed in 7.67s
+test_release_faults.py 0 15 passed in 18.72s
+test_resilience.py 0 12 passed in 17.90s
+test_restore.py 0 6 passed in 4.59s
+test_six_pillars.py 0 17 passed in 19.70s
+test_v0141_refinement.py 0 13 passed in 4.05s
+test_v014_maturity.py 0 13 passed in 5.09s
+
+Total: 415 passed, 1 skipped.
+
+--- test_agent_memory.txt ---
+.............                                                            [100%]
+13 passed in 23.56s
+
+--- test_core.txt ---
+......................                                                   [100%]
+22 passed in 0.57s
+
+--- test_final_integration.txt ---
+..............                                                           [100%]
+14 passed in 37.17s
+
+--- test_install.txt ---
+............                                                             [100%]
+12 passed in 5.62s
+
+--- test_knowledge.txt ---
+.....................................                                    [100%]
+37 passed in 14.44s
+
+--- test_lab.txt ---
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 22.38s
+
+--- test_m2.txt ---
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 8.65s
+
+--- test_m3.txt ---
+.......................................................                  [100%]
+55 passed in 5.39s
+
+--- test_m4.txt ---
+...................                                                      [100%]
+19 passed in 27.74s
+
+--- test_m5.txt ---
+..............                                                           [100%]
+14 passed in 21.02s
+
+--- test_m6.txt ---
+...............                                                          [100%]
+15 passed in 8.45s
+
+--- test_master_audit.txt ---
+............                                                             [100%]
+12 passed in 9.70s
+
+--- test_native_build.txt ---
+.............                                                            [100%]
+13 passed in 24.70s
+
+--- test_protocol.txt ---
+..................                                                       [100%]
+18 passed in 7.67s
+
+--- test_release_faults.txt ---
+...............                                                          [100%]
+15 passed in 18.72s
+
+--- test_resilience.txt ---
+............                                                             [100%]
+12 passed in 17.90s
+
+--- test_restore.txt ---
+......                                                                   [100%]
+6 passed in 4.59s
+
+--- test_six_pillars.txt ---
+.................                                                        [100%]
+17 passed in 19.70s
+
+--- test_v0141_refinement.txt ---
+.............                                                            [100%]
+13 passed in 4.05s
+
+--- test_v014_maturity.txt ---
+.............                                                            [100%]
+13 passed in 5.09s
+

@@ -1,0 +1,16 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "sqlite": "3.46.1",
+  "native_extension": {
+    "commit": "04d28bd21773981e2d266bbf6aa4efbd011eb4f6",
+    "version": "v0.1.10-alpha.4",
+    "sha256": "88a7e926682cde30d724ca76e671ac9a92120d57a61df2ad1810b98e6d8aaec3",
+    "distance_self": 0.0,
+    "production_approved": false
+  },
+  "physical_gpu_test_executed": false,
+  "windows_test_executed": false,
+  "model_weights_loaded": false,
+  "vulnerability_scan_executed": false
+}

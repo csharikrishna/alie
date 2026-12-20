@@ -1,0 +1,1 @@
+{"type":"stdio","command":"D:/ALIE/knowledge-lab/venv/Scripts/python.exe","args":["-m","alie.knowledge_mcp","--db","D:/ALIE/knowledge/demo.sqlite","--workspace","demo"]}

@@ -1,0 +1,2 @@
+fatal: unable to access 'https://github.com/mostlygeek/llama-swap.git/': Could not resolve host: github.com
+fatal: unable to access 'https://github.com/ggml-org/llama.cpp.git/': Could not resolve host: github.com

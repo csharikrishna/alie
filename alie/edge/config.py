@@ -1,0 +1,233 @@
+"""Configuration schema and YAML loader for ALIE Edge."""
+from __future__ import annotations
+
+from dataclasses import dataclass, fields
+import hmac
+import os
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+import yaml
+
+from ..zcode_compat import is_loopback_host
+
+ENV_GATEWAY_API_KEY = "ALIE_EDGE_API_KEY"
+ENV_UPSTREAM_API_KEY = "ALIE_EDGE_UPSTREAM_API_KEY"
+
+
+def _extract_url_host(url: str) -> str:
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"}:
+        raise ValueError(f"upstream_base_url must use http or https scheme, got: {parsed.scheme!r}")
+    host = parsed.hostname
+    if not host:
+        raise ValueError(f"upstream_base_url is missing a hostname: {url!r}")
+    return host
+
+
+def normalize_upstream_urls(base_url: str) -> tuple[str, str]:
+    """Return ``(v1_base_url, root_base_url)`` with trailing slashes removed."""
+    cleaned = base_url.strip().rstrip("/")
+    if cleaned.endswith("/v1"):
+        return cleaned, cleaned[:-3]
+    return f"{cleaned}/v1", cleaned
+
+
+@dataclass(frozen=True)
+class EdgeConfig:
+    """Typed configuration for the ALIE Edge external-inference gateway."""
+
+    # Network & auth
+    host: str = "127.0.0.1"
+    port: int = 8000
+    allow_non_loopback: bool = False
+    upstream_base_url: str = "http://127.0.0.1:11434/v1"
+    upstream_api_key: str | None = None
+    gateway_api_key: str | None = None
+
+    # Scope defaults (used when x-alie-project-id / x-alie-session-id are absent)
+    default_project_id: str = "default"
+    default_session_id: str = "default"
+
+    # Feature flags (privacy-first / opt-in)
+    offline_mode: bool = False
+    enable_web_rag: bool = False
+    enable_memory: bool = False
+    enable_knowledge: bool = False
+
+    # Concurrency & timeouts
+    max_concurrent: int = 1
+    max_queue: int = 8
+    queue_timeout_s: float = 30.0
+    request_timeout_s: float = 300.0
+    health_timeout_s: float = 2.0
+    sse_keepalive_s: float = 4.0
+    max_body_bytes: int = 16 * 1024 * 1024
+
+    # Upstream HTTP pool limits
+    upstream_max_connections: int = 16
+    upstream_max_keepalive: int = 8
+
+    # Resident-model-aware resource thresholds (external-inference mode)
+    soft_vram_free_mib: int = 512
+    critical_vram_free_mib: int = 256
+    soft_ram_free_mib: int = 3072
+    critical_ram_free_mib: int = 2048
+
+    # Context / evidence budgets
+    web_evidence_max_tokens: int = 1000
+    memory_max_tokens: int = 400
+    context_window: int = 16384
+
+    # Optional persistent SQLite+FTS5 memory DB path (used when enable_memory=True)
+    memory_db_path: str | None = None
+
+    # Privacy-safe rotating structured metrics log (optional)
+    metrics_log_path: str | None = None
+    metrics_max_bytes: int = 5 * 1024 * 1024
+    metrics_backup_count: int = 3
+
+    def __post_init__(self) -> None:
+        self.validate()
+
+    def validate(self) -> None:
+        """Fail closed on invalid bounds or unsafe non-loopback configuration."""
+        if not self.allow_non_loopback and not is_loopback_host(self.host):
+            raise ValueError(
+                f"Refusing non-loopback bind host {self.host!r}; set allow_non_loopback=True explicitly to override."
+            )
+        upstream_host = _extract_url_host(self.upstream_base_url)
+        if not self.allow_non_loopback and not is_loopback_host(upstream_host):
+            raise ValueError(
+                f"Refusing non-loopback upstream host {upstream_host!r}; set allow_non_loopback=True explicitly to override."
+            )
+        if self.allow_non_loopback and not self.gateway_api_key:
+            raise ValueError(
+                "allow_non_loopback=True requires gateway_api_key to be configured (fail-closed)."
+            )
+        if not (1 <= int(self.port) <= 65535):
+            raise ValueError(f"port must be in 1..65535, got {self.port}")
+        if self.max_concurrent < 1:
+            raise ValueError(f"max_concurrent must be >= 1, got {self.max_concurrent}")
+        if self.max_queue < 0:
+            raise ValueError(f"max_queue must be >= 0, got {self.max_queue}")
+        if self.queue_timeout_s <= 0:
+            raise ValueError(f"queue_timeout_s must be > 0, got {self.queue_timeout_s}")
+        if self.request_timeout_s <= 0:
+            raise ValueError(f"request_timeout_s must be > 0, got {self.request_timeout_s}")
+        if self.health_timeout_s <= 0:
+            raise ValueError(f"health_timeout_s must be > 0, got {self.health_timeout_s}")
+        if self.sse_keepalive_s < 0:
+            raise ValueError(f"sse_keepalive_s must be >= 0, got {self.sse_keepalive_s}")
+        if self.max_body_bytes < 1024:
+            raise ValueError(f"max_body_bytes must be >= 1024, got {self.max_body_bytes}")
+        if self.upstream_max_connections < 1:
+            raise ValueError(f"upstream_max_connections must be >= 1, got {self.upstream_max_connections}")
+        if self.upstream_max_keepalive < 0:
+            raise ValueError(f"upstream_max_keepalive must be >= 0, got {self.upstream_max_keepalive}")
+        if self.critical_vram_free_mib > self.soft_vram_free_mib:
+            raise ValueError("critical_vram_free_mib must be <= soft_vram_free_mib")
+        if self.critical_ram_free_mib > self.soft_ram_free_mib:
+            raise ValueError("critical_ram_free_mib must be <= soft_ram_free_mib")
+        if self.web_evidence_max_tokens < 0:
+            raise ValueError("web_evidence_max_tokens must be >= 0")
+        if self.memory_max_tokens < 0:
+            raise ValueError("memory_max_tokens must be >= 0")
+        if self.context_window < 512:
+            raise ValueError(f"context_window must be >= 512, got {self.context_window}")
+        if self.metrics_max_bytes < 1024:
+            raise ValueError(f"metrics_max_bytes must be >= 1024, got {self.metrics_max_bytes}")
+        if self.metrics_backup_count < 0:
+            raise ValueError(f"metrics_backup_count must be >= 0, got {self.metrics_backup_count}")
+
+    @property
+    def upstream_v1_url(self) -> str:
+        return normalize_upstream_urls(self.upstream_base_url)[0]
+
+    @property
+    def upstream_root_url(self) -> str:
+        return normalize_upstream_urls(self.upstream_base_url)[1]
+
+    @property
+    def auth_enabled(self) -> bool:
+        return bool(self.gateway_api_key)
+
+    def verify_gateway_api_key(self, provided: str | None) -> bool:
+        """Constant-time check for gateway Bearer token when configured."""
+        expected = self.gateway_api_key
+        if not expected:
+            return True
+        if not provided:
+            return False
+        return hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8"))
+
+    def safe_summary(self) -> dict[str, Any]:
+        """Return a redacted summary safe for /status and structured logs."""
+        return {
+            "host": self.host,
+            "port": self.port,
+            "allow_non_loopback": self.allow_non_loopback,
+            "upstream_base_url": self.upstream_v1_url,
+            "auth_enabled": self.auth_enabled,
+            "upstream_api_key_set": bool(self.upstream_api_key),
+            "offline_mode": self.offline_mode,
+            "enable_web_rag": self.enable_web_rag,
+            "enable_memory": self.enable_memory,
+            "enable_knowledge": self.enable_knowledge,
+            "max_concurrent": self.max_concurrent,
+            "max_queue": self.max_queue,
+            "queue_timeout_s": self.queue_timeout_s,
+            "request_timeout_s": self.request_timeout_s,
+            "max_body_bytes": self.max_body_bytes,
+            "soft_vram_free_mib": self.soft_vram_free_mib,
+            "critical_vram_free_mib": self.critical_vram_free_mib,
+            "soft_ram_free_mib": self.soft_ram_free_mib,
+            "critical_ram_free_mib": self.critical_ram_free_mib,
+            "web_evidence_max_tokens": self.web_evidence_max_tokens,
+            "memory_max_tokens": self.memory_max_tokens,
+            "context_window": self.context_window,
+            "memory_db_path_set": bool(self.memory_db_path),
+        }
+
+
+_VALID_FIELD_NAMES = frozenset(f.name for f in fields(EdgeConfig))
+
+
+def load_config(
+    path: str | Path | None = None,
+    overrides: dict[str, Any] | None = None,
+) -> EdgeConfig:
+    """Load EdgeConfig from optional YAML file, env vars, and explicit overrides."""
+    data: dict[str, Any] = {}
+
+    if path is not None:
+        cfg_path = Path(path)
+        raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        if raw is None:
+            raw = {}
+        if not isinstance(raw, dict):
+            raise ValueError(f"Config file {cfg_path} must contain a YAML mapping.")
+        unknown = sorted(set(raw.keys()) - _VALID_FIELD_NAMES)
+        if unknown:
+            raise ValueError(f"Unknown config key(s) in {cfg_path}: {', '.join(unknown)}")
+        data.update(raw)
+
+    # Environment fallbacks (only applied when not explicitly set in YAML).
+    if not data.get("gateway_api_key"):
+        env_gw = os.environ.get(ENV_GATEWAY_API_KEY)
+        if env_gw:
+            data["gateway_api_key"] = env_gw
+    if not data.get("upstream_api_key"):
+        env_up = os.environ.get(ENV_UPSTREAM_API_KEY)
+        if env_up:
+            data["upstream_api_key"] = env_up
+
+    if overrides:
+        for k, v in overrides.items():
+            if k not in _VALID_FIELD_NAMES:
+                raise ValueError(f"Unknown config override key: {k!r}")
+            if v is not None:
+                data[k] = v
+
+    return EdgeConfig(**data)

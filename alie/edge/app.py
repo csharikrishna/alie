@@ -1,0 +1,770 @@
+"""FastAPI application factory for the ALIE Edge external-Ollama gateway."""
+from __future__ import annotations
+
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+import inspect
+import json
+import logging
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
+import re
+import threading
+import time
+from typing import Any
+import uuid
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from ..zcode_compat import redact_headers_for_log
+from .config import EdgeConfig
+from .governor import AdmissionRejected, ResourceGovernor
+from .memory import ProjectMemoryStore
+from .proxy import InferenceProvider, OllamaProvider, UpstreamError, sse_with_keepalive
+from .router import StateGateRouter
+from .webrag import AdaptiveWebRAG
+
+_SCOPE_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def _extract_bearer_token(request: Request) -> str | None:
+    auth = request.headers.get("authorization")
+    if not auth:
+        return None
+    parts = auth.split(" ", 1)
+    if len(parts) == 2 and parts[0].lower() == "bearer":
+        return parts[1].strip()
+    return None
+
+
+def _resolve_scope(request: Request, config: EdgeConfig) -> tuple[str, str]:
+    """Extract validated ``(project_id, session_id)`` from headers or fall back safely."""
+    raw_project = request.headers.get("x-alie-project-id")
+    raw_session = request.headers.get("x-alie-session-id")
+
+    project_id = config.default_project_id
+    if raw_project is not None:
+        candidate = raw_project.strip()
+        if not _SCOPE_RE.match(candidate):
+            raise HTTPException(status_code=400, detail="Invalid x-alie-project-id header.")
+        project_id = candidate
+
+    session_id = config.default_session_id
+    if raw_session is not None:
+        candidate = raw_session.strip()
+        if not _SCOPE_RE.match(candidate):
+            raise HTTPException(status_code=400, detail="Invalid x-alie-session-id header.")
+        session_id = candidate
+
+    return project_id, session_id
+
+
+async def _maybe_await(value: Any) -> Any:
+    if inspect.isawaitable(value):
+        return await value
+    return value
+
+
+def _extract_last_user_text(messages: Any) -> str:
+    """Best-effort extraction of the latest user message text for retrieval hooks."""
+    if not isinstance(messages, list):
+        return ""
+    for msg in reversed(messages):
+        if not isinstance(msg, dict) or msg.get("role") != "user":
+            continue
+        content = msg.get("content")
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            parts: list[str] = []
+            for item in content:
+                if isinstance(item, dict) and item.get("type") == "text" and isinstance(item.get("text"), str):
+                    parts.append(item["text"])
+            if parts:
+                return "\n".join(parts)
+    return ""
+
+
+def _inject_user_context(messages: list[dict[str, Any]], text: str) -> list[dict[str, Any]]:
+    """Temporarily prepend formatted untrusted context to the last user message copy.
+
+    Never elevates untrusted memory/evidence into ``role: "system"``.
+    """
+    cleaned = text.strip()
+    if not cleaned:
+        return messages
+    copied = list(messages)
+    for idx in range(len(copied) - 1, -1, -1):
+        msg = copied[idx]
+        if not isinstance(msg, dict) or msg.get("role") != "user":
+            continue
+        new_msg = dict(msg)
+        content = new_msg.get("content")
+        if isinstance(content, str):
+            new_msg["content"] = f"{cleaned}\n\n{content}" if content else cleaned
+        elif isinstance(content, list):
+            new_msg["content"] = [{"type": "text", "text": cleaned}, *content]
+        else:
+            new_msg["content"] = cleaned
+        copied[idx] = new_msg
+        return copied
+    return copied
+
+
+def _serialize_item(item: Any) -> Any:
+    to_dict = getattr(item, "to_dict", None)
+    if callable(to_dict):
+        return to_dict()
+    return item
+
+
+class _MetricsCollector:
+    """Privacy-safe in-memory counters plus optional rotating JSONL log."""
+
+    def __init__(self, config: EdgeConfig) -> None:
+        self._lock = threading.Lock()
+        self.started_at = time.time()
+        self.requests_total = 0
+        self.requests_stream = 0
+        self.requests_error = 0
+        self.requests_rejected = 0
+        self.requests_cancelled = 0
+        self.active_requests = 0
+        self.queued_requests = 0
+        self.latency_ms_sum = 0.0
+        self.latency_count = 0
+        self.last_ttft_ms: float | None = None
+        self.by_status: dict[str, int] = {}
+        self._logger: logging.Logger | None = None
+
+        if config.metrics_log_path:
+            log_path = Path(config.metrics_log_path)
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            logger = logging.getLogger(f"alie.edge.metrics.{id(self)}")
+            logger.setLevel(logging.INFO)
+            logger.propagate = False
+            handler = RotatingFileHandler(
+                log_path,
+                maxBytes=config.metrics_max_bytes,
+                backupCount=config.metrics_backup_count,
+                encoding="utf-8",
+            )
+            handler.setFormatter(logging.Formatter("%(message)s"))
+            logger.addHandler(handler)
+            self._logger = logger
+
+    def record(self, event: dict[str, Any]) -> None:
+        status = event.get("status_code")
+        latency_ms = event.get("latency_ms")
+        ttft_ms = event.get("ttft_ms")
+        with self._lock:
+            self.requests_total += 1
+            if event.get("stream"):
+                self.requests_stream += 1
+            if isinstance(status, int):
+                key = str(status)
+                self.by_status[key] = self.by_status.get(key, 0) + 1
+                if status >= 400:
+                    self.requests_error += 1
+            if event.get("cancelled"):
+                self.requests_cancelled += 1
+            if isinstance(latency_ms, (int, float)):
+                self.latency_ms_sum += float(latency_ms)
+                self.latency_count += 1
+            if isinstance(ttft_ms, (int, float)):
+                self.last_ttft_ms = float(ttft_ms)
+
+        if self._logger is not None:
+            # Never log prompts, message content, or raw auth headers.
+            self._logger.info(json.dumps(event, separators=(",", ":"), ensure_ascii=True))
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            avg_ms = (self.latency_ms_sum / self.latency_count) if self.latency_count else None
+            return {
+                "uptime_s": round(time.time() - self.started_at, 3),
+                "requests_total": self.requests_total,
+                "requests_stream": self.requests_stream,
+                "requests_error": self.requests_error,
+                "requests_rejected": self.requests_rejected,
+                "requests_cancelled": self.requests_cancelled,
+                "active_requests": self.active_requests,
+                "queued_requests": self.queued_requests,
+                "avg_latency_ms": round(avg_ms, 2) if avg_ms is not None else None,
+                "last_ttft_ms": round(self.last_ttft_ms, 2) if self.last_ttft_ms is not None else None,
+                "by_status": dict(self.by_status),
+            }
+
+
+def _error_response(status_code: int, message: str, error_type: str = "gateway_error") -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": {"message": message, "type": error_type, "code": status_code}},
+    )
+
+
+def _admission_rejected_response(exc: AdmissionRejected) -> JSONResponse:
+    status_code = 429 if exc.reason in {"queue_full", "queue_timeout"} else 503
+    return JSONResponse(
+        status_code=status_code,
+        content={
+            "error": {
+                "message": str(exc),
+                "type": "admission_rejected",
+                "reason": exc.reason,
+                "pressure": exc.pressure,
+                "code": status_code,
+            }
+        },
+    )
+
+
+def _upstream_error_response(exc: UpstreamError) -> Response:
+    if exc.body:
+        return Response(
+            content=exc.body,
+            status_code=exc.status_code,
+            media_type=exc.content_type.split(";", 1)[0].strip() or "application/json",
+        )
+    return _error_response(exc.status_code, exc.message, error_type="upstream_error")
+
+
+def create_edge_app(
+    config: EdgeConfig,
+    provider: InferenceProvider | None = None,
+    governor: Any | None = None,
+    router: Any | None = None,
+    webrag: Any | None = None,
+    memory: Any | None = None,
+) -> FastAPI:
+    """Create the FastAPI gateway app wired to governor, router, webrag, and memory."""
+    edge_provider: InferenceProvider = provider if provider is not None else OllamaProvider(config)
+    edge_governor: Any = (
+        governor
+        if governor is not None
+        else ResourceGovernor(
+            max_concurrent=config.max_concurrent,
+            max_queue=config.max_queue,
+            queue_timeout_s=config.queue_timeout_s,
+            soft_vram_free_mib=config.soft_vram_free_mib,
+            critical_vram_free_mib=config.critical_vram_free_mib,
+            soft_ram_free_mib=config.soft_ram_free_mib,
+            critical_ram_free_mib=config.critical_ram_free_mib,
+        )
+    )
+    edge_router: Any = (
+        router
+        if router is not None
+        else StateGateRouter(
+            enable_web_rag=config.enable_web_rag,
+            enable_memory=config.enable_memory,
+            enable_knowledge=config.enable_knowledge,
+            offline_mode=config.offline_mode,
+        )
+    )
+    edge_webrag: Any = (
+        webrag
+        if webrag is not None
+        else AdaptiveWebRAG(
+            hard_max_tokens=config.web_evidence_max_tokens,
+            offline_mode=config.offline_mode,
+        )
+    )
+    owns_memory = False
+    edge_memory: Any | None = memory
+    if edge_memory is None and config.enable_memory and config.memory_db_path:
+        edge_memory = ProjectMemoryStore(config.memory_db_path)
+        owns_memory = True
+
+    metrics = _MetricsCollector(config)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            aclose = getattr(edge_provider, "aclose", None)
+            if callable(aclose):
+                await _maybe_await(aclose())
+            if owns_memory and edge_memory is not None:
+                close_mem = getattr(edge_memory, "close", None)
+                if callable(close_mem):
+                    close_mem()
+
+    app = FastAPI(title="ALIE Edge Gateway", version="0.1.0", lifespan=lifespan)
+    app.state.config = config
+    app.state.provider = edge_provider
+    app.state.governor = edge_governor
+    app.state.router = edge_router
+    app.state.webrag = edge_webrag
+    app.state.memory = edge_memory
+    app.state.metrics = metrics
+
+    async def require_auth(request: Request) -> None:
+        if not config.auth_enabled:
+            return
+        token = _extract_bearer_token(request)
+        if not config.verify_gateway_api_key(token):
+            raise HTTPException(status_code=401, detail="Invalid or missing Bearer token.")
+
+    async def read_bounded_body(request: Request) -> bytes:
+        content_length = request.headers.get("content-length")
+        if content_length is not None:
+            try:
+                if int(content_length) > config.max_body_bytes:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=f"Request body exceeds max_body_bytes ({config.max_body_bytes}).",
+                    )
+            except ValueError:
+                raise HTTPException(status_code=400, detail="Invalid Content-Length header.")
+
+        chunks: list[bytes] = []
+        total = 0
+        async for chunk in request.stream():
+            total += len(chunk)
+            if total > config.max_body_bytes:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"Request body exceeds max_body_bytes ({config.max_body_bytes}).",
+                )
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+    def _record_gov_success() -> None:
+        fn = getattr(edge_governor, "record_success", None)
+        if callable(fn):
+            fn()
+
+    def _record_gov_failure() -> None:
+        fn = getattr(edge_governor, "record_failure", None)
+        if callable(fn):
+            fn()
+
+    @asynccontextmanager
+    async def acquire_slot(request_id: str) -> AsyncIterator[Any]:
+        cm = edge_governor.acquire(request_id=request_id)
+        if hasattr(cm, "__aenter__"):
+            metrics.queued_requests += 1
+            entered = False
+            try:
+                lease = await cm.__aenter__()
+                entered = True
+            finally:
+                metrics.queued_requests = max(0, metrics.queued_requests - 1)
+            metrics.active_requests += 1
+            try:
+                yield lease
+            finally:
+                metrics.active_requests = max(0, metrics.active_requests - 1)
+                if entered:
+                    await cm.__aexit__(None, None, None)
+            return
+        metrics.queued_requests += 1
+        try:
+            lease = await _maybe_await(cm)
+        finally:
+            metrics.queued_requests = max(0, metrics.queued_requests - 1)
+        metrics.active_requests += 1
+        try:
+            yield lease
+        finally:
+            metrics.active_requests = max(0, metrics.active_requests - 1)
+            rel = getattr(edge_governor, "release", None)
+            if callable(rel):
+                await _maybe_await(rel(lease))
+
+    @app.get("/health")
+    async def health() -> JSONResponse:
+        upstream = await edge_provider.health()
+        status_code = 200 if upstream.get("ok") else 503
+        return JSONResponse(
+            status_code=status_code,
+            content={"status": "ok" if upstream.get("ok") else "degraded", "upstream": upstream},
+        )
+
+    @app.get("/ready")
+    async def ready() -> JSONResponse:
+        upstream = await edge_provider.health()
+        gov_ok = True
+        gov_info: dict[str, Any] = {}
+
+        is_open_fn = getattr(edge_governor, "is_circuit_open", None)
+        if callable(is_open_fn):
+            circuit_open = bool(is_open_fn())
+            gov_info["circuit_open"] = circuit_open
+            if circuit_open:
+                gov_ok = False
+
+        snap_fn = getattr(edge_governor, "snapshot", None)
+        if callable(snap_fn):
+            snap = await _maybe_await(snap_fn())
+            if isinstance(snap, dict):
+                pressure = snap.get("pressure")
+                gov_info["pressure"] = pressure
+                if pressure == "critical":
+                    gov_ok = False
+        elif callable(getattr(edge_governor, "status", None)):
+            raw_gov = await _maybe_await(edge_governor.status())
+            if isinstance(raw_gov, dict):
+                gov_info.update(raw_gov)
+                if raw_gov.get("ready") is False:
+                    gov_ok = False
+
+        is_ready = bool(upstream.get("ok")) and gov_ok
+        body: dict[str, Any] = {"ready": is_ready, "upstream": upstream}
+        if gov_info:
+            body["governor"] = gov_info
+        return JSONResponse(status_code=200 if is_ready else 503, content=body)
+
+    @app.get("/v1/models", dependencies=[Depends(require_auth)])
+    async def list_models() -> Response:
+        try:
+            resp = await edge_provider.list_models()
+        except UpstreamError as exc:
+            return _upstream_error_response(exc)
+        media_type = resp.headers.get("content-type", "application/json").split(";", 1)[0].strip()
+        return Response(content=resp.body, status_code=resp.status_code, media_type=media_type)
+
+    @app.post("/v1/chat/completions", dependencies=[Depends(require_auth)])
+    async def chat_completions(request: Request) -> Response:
+        request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+        started = time.perf_counter()
+        project_id, session_id = _resolve_scope(request, config)
+        safe_headers = redact_headers_for_log(dict(request.headers))
+        raw_body = await read_bounded_body(request)
+
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return _error_response(400, "Request body must be valid UTF-8 JSON.", error_type="invalid_request_error")
+
+        if not isinstance(payload, dict):
+            return _error_response(400, "Request body must be a JSON object.", error_type="invalid_request_error")
+
+        is_stream = bool(payload.get("stream", False))
+        model = payload.get("model") if isinstance(payload.get("model"), str) else None
+        messages = payload.get("messages")
+        route_name: str | None = None
+
+        allow_opt_fn = getattr(edge_governor, "allow_optional_retrieval", None)
+        allow_optional_retrieval = bool(allow_opt_fn()) if callable(allow_opt_fn) else True
+
+        # StateGateRouter (deterministic, zero LLM calls, inspects last user message only).
+        if isinstance(messages, list):
+            decide_fn = getattr(edge_router, "decide", None)
+            if callable(decide_fn):
+                decision = await _maybe_await(
+                    decide_fn(
+                        messages,
+                        project_id=project_id,
+                        allow_optional_retrieval=allow_optional_retrieval,
+                    )
+                )
+                route_name = getattr(decision, "route", None) or (
+                    decision.get("route") if isinstance(decision, dict) else None
+                )
+
+            # AdaptiveWebRAG: strictly opt-in, disabled in offline_mode, non-destructive copy.
+            if (
+                route_name == "WEB"
+                and config.enable_web_rag
+                and not config.offline_mode
+                and edge_webrag is not None
+                and callable(getattr(edge_webrag, "retrieve", None))
+                and callable(getattr(edge_webrag, "inject_evidence", None))
+            ):
+                user_query = _extract_last_user_text(messages)
+                if user_query:
+                    records = await asyncio.to_thread(
+                        edge_webrag.retrieve,
+                        user_query,
+                        project_id=project_id,
+                        session_id=session_id,
+                    )
+                    if records:
+                        messages = edge_webrag.inject_evidence(messages, records)
+                        payload = dict(payload)
+                        payload["messages"] = messages
+
+            # ProjectMemoryStore: strictly opt-in & scoped by project_id, non-destructive copy.
+            # Run synchronous SQLite FTS5 retrieve off the event loop via asyncio.to_thread.
+            if (
+                route_name == "MEMORY"
+                and config.enable_memory
+                and project_id
+                and edge_memory is not None
+                and callable(getattr(edge_memory, "retrieve", None))
+            ):
+                user_query = _extract_last_user_text(messages)
+                if user_query:
+                    retrieve_fn = edge_memory.retrieve
+                    if inspect.iscoroutinefunction(retrieve_fn):
+                        mem_records = await retrieve_fn(project_id, user_query)
+                    else:
+                        mem_records = await asyncio.to_thread(retrieve_fn, project_id, user_query)
+                    if mem_records:
+                        fmt_fn = getattr(edge_memory, "format_for_context", None)
+                        if callable(fmt_fn):
+                            rendered = fmt_fn(mem_records, max_tokens=config.memory_max_tokens)
+                        else:
+                            rendered = "\n".join(str(r) for r in mem_records)
+                        if rendered and rendered.strip():
+                            messages = _inject_user_context(messages, rendered)
+                            payload = dict(payload)
+                            payload["messages"] = messages
+
+        base_event = {
+            "request_id": request_id,
+            "project_id": project_id,
+            "session_id": session_id,
+            "model": model,
+            "stream": is_stream,
+            "route": route_name,
+            "user_agent": safe_headers.get("user-agent"),
+            "body_bytes": len(raw_body),
+        }
+
+        if not is_stream:
+            try:
+                async with acquire_slot(request_id):
+                    resp = await edge_provider.chat_completion(payload)
+            except AdmissionRejected as exc:
+                metrics.requests_rejected += 1
+                resp_obj = _admission_rejected_response(exc)
+                metrics.record({**base_event, "status_code": resp_obj.status_code, "reason": exc.reason, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+                return resp_obj
+            except UpstreamError as exc:
+                if exc.status_code >= 500:
+                    _record_gov_failure()
+                metrics.record({**base_event, "status_code": exc.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+                return _upstream_error_response(exc)
+            except asyncio.CancelledError:
+                metrics.record({**base_event, "status_code": 499, "cancelled": True, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+                raise
+
+            if resp.status_code >= 500:
+                _record_gov_failure()
+            else:
+                _record_gov_success()
+            metrics.record({**base_event, "status_code": resp.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            media_type = resp.headers.get("content-type", "application/json").split(";", 1)[0].strip()
+            out_headers = {"x-request-id": request_id}
+            if "x-request-id" in resp.headers:
+                out_headers["x-upstream-request-id"] = resp.headers["x-request-id"]
+            return Response(content=resp.body, status_code=resp.status_code, media_type=media_type, headers=out_headers)
+
+        # Streaming SSE path: acquire admission and pre-fetch the first chunk BEFORE
+        # returning StreamingResponse headers so upstream non-200 errors propagate
+        # with their exact HTTP status code and body without retrying mid-stream.
+        # (Tradeoff: pre-first-chunk keepalives apply only inside sse_with_keepalive
+        # once the generator starts.)
+        slot_cm = acquire_slot(request_id)
+        try:
+            await slot_cm.__aenter__()
+        except AdmissionRejected as exc:
+            metrics.requests_rejected += 1
+            resp_obj = _admission_rejected_response(exc)
+            metrics.record({**base_event, "status_code": resp_obj.status_code, "reason": exc.reason, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            return resp_obj
+
+        async def _cleanup_stream(stream_iter: Any, release_slot: bool = True) -> None:
+            aclose = getattr(stream_iter, "aclose", None)
+            if callable(aclose):
+                try:
+                    await asyncio.shield(aclose())
+                except (asyncio.CancelledError, Exception):
+                    pass
+            if release_slot:
+                try:
+                    await asyncio.shield(slot_cm.__aexit__(None, None, None))
+                except (asyncio.CancelledError, Exception):
+                    pass
+
+        upstream_stream = edge_provider.stream_chat_completion(payload)
+        upstream_iter = upstream_stream.__aiter__()
+        try:
+            first_item = await upstream_iter.__anext__()
+        except StopAsyncIteration:
+            _record_gov_success()
+            await _cleanup_stream(upstream_iter)
+            metrics.record({**base_event, "status_code": 200, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            return StreamingResponse(
+                iter(()),
+                media_type="text/event-stream",
+                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "x-request-id": request_id},
+            )
+        except UpstreamError as exc:
+            if exc.status_code >= 500:
+                _record_gov_failure()
+            await _cleanup_stream(upstream_iter)
+            metrics.record({**base_event, "status_code": exc.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            return _upstream_error_response(exc)
+        except asyncio.CancelledError:
+            await _cleanup_stream(upstream_iter)
+            metrics.record({**base_event, "status_code": 499, "cancelled": True, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            raise
+        except Exception:
+            _record_gov_failure()
+            await _cleanup_stream(upstream_iter)
+            metrics.record({**base_event, "status_code": 502, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            raise
+
+        async def _tail_stream() -> AsyncIterator[bytes]:
+            yield first_item
+            async for chunk in upstream_iter:
+                yield chunk
+
+        async def _sse_generator() -> AsyncIterator[bytes]:
+            ttft_ms: float | None = None
+            cancelled = False
+            status_code = 200
+            try:
+                async for chunk in sse_with_keepalive(_tail_stream(), config.sse_keepalive_s):
+                    if ttft_ms is None and not chunk.startswith(b":"):
+                        ttft_ms = round((time.perf_counter() - started) * 1000, 2)
+                    yield chunk
+                _record_gov_success()
+            except asyncio.CancelledError:
+                cancelled = True
+                status_code = 499
+                raise
+            finally:
+                await _cleanup_stream(upstream_iter)
+                metrics.record(
+                    {
+                        **base_event,
+                        "status_code": status_code,
+                        "ttft_ms": ttft_ms,
+                        "cancelled": cancelled,
+                        "latency_ms": round((time.perf_counter() - started) * 1000, 2),
+                    }
+                )
+
+        return StreamingResponse(
+            _sse_generator(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
+                "x-request-id": request_id,
+            },
+        )
+
+    @app.get("/status", dependencies=[Depends(require_auth)])
+    async def status() -> dict[str, Any]:
+        upstream = await edge_provider.health()
+        out: dict[str, Any] = {
+            "config": config.safe_summary(),
+            "capabilities": edge_provider.capabilities(),
+            "upstream": upstream,
+            "metrics": metrics.snapshot(),
+            "hooks": {
+                "governor": edge_governor is not None,
+                "router": edge_router is not None,
+                "webrag": edge_webrag is not None,
+                "memory": edge_memory is not None,
+            },
+        }
+        gov_stats = getattr(edge_governor, "stats", None)
+        if callable(gov_stats):
+            out["governor"] = gov_stats()
+        router_stats_fn = getattr(edge_router, "stats", None)
+        if callable(router_stats_fn):
+            out["router"] = router_stats_fn()
+        webrag_stats_fn = getattr(edge_webrag, "stats", None)
+        if callable(webrag_stats_fn):
+            out["webrag"] = webrag_stats_fn()
+        return out
+
+    @app.get("/metrics", dependencies=[Depends(require_auth)])
+    async def get_metrics() -> dict[str, Any]:
+        return metrics.snapshot()
+
+    @app.get("/routing/stats", dependencies=[Depends(require_auth)])
+    async def routing_stats() -> dict[str, Any]:
+        stats_fn = getattr(edge_router, "stats", None)
+        if callable(stats_fn):
+            result = await _maybe_await(stats_fn())
+            if isinstance(result, dict):
+                return result
+        return {"enabled": edge_router is not None, "decisions": 0, "by_route": {}}
+
+    @app.post("/v1/memory", dependencies=[Depends(require_auth)])
+    async def memory_add(request: Request) -> JSONResponse:
+        if edge_memory is None or not config.enable_memory or not callable(getattr(edge_memory, "add", None)):
+            return _error_response(501, "Memory hook is not enabled.", error_type="not_implemented")
+        project_id, _session_id = _resolve_scope(request, config)
+        body = await read_bounded_body(request)
+        try:
+            payload = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return _error_response(400, "Invalid JSON body.", error_type="invalid_request_error")
+        if not isinstance(payload, dict):
+            return _error_response(400, "Request body must be a JSON object.", error_type="invalid_request_error")
+        content = payload.get("content")
+        if not isinstance(content, str) or not content.strip():
+            return _error_response(400, "Field 'content' must be a non-empty string.", error_type="invalid_request_error")
+        category = payload.get("category") if isinstance(payload.get("category"), str) else "architecture_decision"
+        provenance = payload.get("provenance") if isinstance(payload.get("provenance"), str) else "user"
+        verification_status = (
+            payload.get("verification_status")
+            if isinstance(payload.get("verification_status"), str)
+            else "user_stated"
+        )
+        expires_at = payload.get("expires_at")
+        memory_id = payload.get("memory_id") if isinstance(payload.get("memory_id"), str) else None
+        try:
+            item = await _maybe_await(
+                edge_memory.add(
+                    project_id,
+                    category,
+                    content,
+                    provenance=provenance,
+                    verification_status=verification_status,
+                    expires_at=expires_at,
+                    memory_id=memory_id,
+                )
+            )
+        except ValueError as exc:
+            return _error_response(400, str(exc), error_type="invalid_request_error")
+        return JSONResponse(status_code=201, content={"item": _serialize_item(item)})
+
+    @app.get("/v1/memory", dependencies=[Depends(require_auth)])
+    async def memory_list(
+        request: Request,
+        category: str | None = None,
+        include_unverified: bool = True,
+        include_expired: bool = False,
+        limit: int = 50,
+    ) -> JSONResponse:
+        list_fn = getattr(edge_memory, "list_memories", None)
+        if edge_memory is None or not config.enable_memory or not callable(list_fn):
+            return _error_response(501, "Memory hook is not enabled.", error_type="not_implemented")
+        project_id, _session_id = _resolve_scope(request, config)
+        bounded_limit = max(1, min(limit, 500))
+        items = await _maybe_await(
+            list_fn(
+                project_id,
+                category=category,
+                include_unverified=include_unverified,
+                include_expired=include_expired,
+                limit=bounded_limit,
+            )
+        )
+        return JSONResponse(status_code=200, content={"items": [_serialize_item(i) for i in items]})
+
+    @app.delete("/v1/memory/{item_id}", dependencies=[Depends(require_auth)])
+    async def memory_delete(item_id: str, request: Request) -> JSONResponse:
+        if edge_memory is None or not config.enable_memory or not callable(getattr(edge_memory, "delete", None)):
+            return _error_response(501, "Memory hook is not enabled.", error_type="not_implemented")
+        project_id, _session_id = _resolve_scope(request, config)
+        deleted = await _maybe_await(edge_memory.delete(project_id, item_id))
+        if deleted is False:
+            return _error_response(404, f"Memory item {item_id!r} not found.", error_type="not_found")
+        return JSONResponse(status_code=200, content={"deleted": True, "id": item_id})
+
+    return app

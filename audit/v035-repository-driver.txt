@@ -1,0 +1,35 @@
+"""Supplementary paired repository sync: 100/1000 files (explicit quota).
+Run in each independently reviewed source tree using -I -B with explicit sys.path.
+No network or production repositories. Repeated unchanged sync plus controlled edit.
+"""
+import hashlib,json,os,platform,statistics,subprocess,sys,tempfile,time,tracemalloc
+from pathlib import Path
+from alie import __version__
+from alie.knowledge_store import KnowledgeStore
+from alie.knowledge_repository import sync_repository
+from alie.common import digest
+
+result={'version':__version__,'platform':platform.platform(),'python':platform.python_version(),'scope':'disposable real Git and SQLite; tracked text only; no neural model','driver_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'cases':{}}
+with tempfile.TemporaryDirectory(prefix='alie-repo-scale-') as tmp:
+    root=Path(tmp)
+    for n in (100,1000):
+        repo=root/f'repo-{n}';repo.mkdir();subprocess.run(['git','init','-q',str(repo)],check=True,timeout=20)
+        for i in range(n):(repo/f'f{i:04d}.txt').write_text(f'fixture topic{i:04d} documented evidence\n'*8,encoding='utf-8')
+        subprocess.run(['git','-C',str(repo),'add','.'],check=True,timeout=30)
+        s=KnowledgeStore(root/f'index-{n}.db','w')
+        t=time.perf_counter();first=sync_repository(s,repo,'bench');cold=time.perf_counter()-t
+        assert first['indexed_files']==n
+        def unchanged():
+            r=sync_repository(s,repo,'bench');assert r['unchanged']==n and not r['changed_source_ids'] and not r['deactivated_source_ids'];return r['snapshot_hash']
+        expected=unchanged();times=[]
+        for _ in range(3):
+            t=time.perf_counter();assert unchanged()==expected;times.append(time.perf_counter()-t)
+        tracemalloc.start()
+        try:assert unchanged()==expected;peak=tracemalloc.get_traced_memory()[1]
+        finally:tracemalloc.stop()
+        p=repo/'f0000.txt';p.write_text('revisedunique evidence\n',encoding='utf-8')
+        t=time.perf_counter();edit=sync_repository(s,repo,'bench');elapsed=time.perf_counter()-t
+        assert len(edit['changed_source_ids'])==1 and edit['unchanged']==n-1
+        hit=s.search('revisedunique',3)['results'];assert hit and hit[0]['locator']=='repo/bench/f0000.txt'
+        result['cases'][str(n)]={'first_ingest_s':cold,'unchanged_wall_s':times,'median_unchanged_s':statistics.median(times),'unchanged_peak_traced_bytes':peak,'incremental_edit_s':elapsed,'database_bytes':s.path.stat().st_size,'output':digest([first['snapshot_hash'],expected,edit['snapshot_hash'],[(x['locator'],x['chunk_id'],x['content']) for x in hit]])}
+Path(sys.argv[1]).write_text(json.dumps(result,indent=2,sort_keys=True))

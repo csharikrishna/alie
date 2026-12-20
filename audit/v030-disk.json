@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "categories": {
+    "other": {
+      "files": 457,
+      "logical_bytes": 4341165
+    },
+    "archives": {
+      "files": 2,
+      "logical_bytes": 52215930
+    }
+  },
+  "entries": 477,
+  "skipped_alias_or_special_entries": 0,
+  "total_logical_bytes": 56557095,
+  "disk_free_bytes": 30893948928,
+  "classification": "logical_file_sizes_not_allocated_disk_blocks",
+  "runtime_start_authorized": false
+}

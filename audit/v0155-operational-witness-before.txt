@@ -1,0 +1,266 @@
+FFFFFFF.FFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_backup_rejects_logically_corrupt_index[missing_chunk] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_backup_rejects_logically_0')
+damage = 'missing_chunk'
+
+    @pytest.mark.parametrize('damage', ['missing_chunk','lexical','vector'])
+    def test_backup_rejects_logically_corrupt_index(tmp_path,damage):
+        p=knowledge(tmp_path)
+        with sqlite3.connect(p) as db:
+            if damage=='missing_chunk':
+                cid=db.execute('SELECT id FROM chunks LIMIT 1').fetchone()[0]
+                assert db.execute('SELECT count(*) FROM chunks').fetchone()[0]>1
+                db.execute('DELETE FROM lexical WHERE chunk=?',(cid,));db.execute('DELETE FROM chunks WHERE id=?',(cid,))
+            elif damage=='lexical':db.execute("UPDATE lexical SET body='unrelated'")
+            else:db.execute('INSERT INTO embeddings SELECT id,?,2,? FROM chunks LIMIT 1',('a'*64,b'\0'*8))
+>       with pytest.raises(ContractError):state_backup.snapshot_state(p,tmp_path/'backup','knowledge')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:28: Failed
+_____________ test_backup_rejects_logically_corrupt_index[lexical] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_backup_rejects_logically_1')
+damage = 'lexical'
+
+    @pytest.mark.parametrize('damage', ['missing_chunk','lexical','vector'])
+    def test_backup_rejects_logically_corrupt_index(tmp_path,damage):
+        p=knowledge(tmp_path)
+        with sqlite3.connect(p) as db:
+            if damage=='missing_chunk':
+                cid=db.execute('SELECT id FROM chunks LIMIT 1').fetchone()[0]
+                assert db.execute('SELECT count(*) FROM chunks').fetchone()[0]>1
+                db.execute('DELETE FROM lexical WHERE chunk=?',(cid,));db.execute('DELETE FROM chunks WHERE id=?',(cid,))
+            elif damage=='lexical':db.execute("UPDATE lexical SET body='unrelated'")
+            else:db.execute('INSERT INTO embeddings SELECT id,?,2,? FROM chunks LIMIT 1',('a'*64,b'\0'*8))
+>       with pytest.raises(ContractError):state_backup.snapshot_state(p,tmp_path/'backup','knowledge')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:28: Failed
+_____________ test_backup_rejects_logically_corrupt_index[vector] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_backup_rejects_logically_2')
+damage = 'vector'
+
+    @pytest.mark.parametrize('damage', ['missing_chunk','lexical','vector'])
+    def test_backup_rejects_logically_corrupt_index(tmp_path,damage):
+        p=knowledge(tmp_path)
+        with sqlite3.connect(p) as db:
+            if damage=='missing_chunk':
+                cid=db.execute('SELECT id FROM chunks LIMIT 1').fetchone()[0]
+                assert db.execute('SELECT count(*) FROM chunks').fetchone()[0]>1
+                db.execute('DELETE FROM lexical WHERE chunk=?',(cid,));db.execute('DELETE FROM chunks WHERE id=?',(cid,))
+            elif damage=='lexical':db.execute("UPDATE lexical SET body='unrelated'")
+            else:db.execute('INSERT INTO embeddings SELECT id,?,2,? FROM chunks LIMIT 1',('a'*64,b'\0'*8))
+>       with pytest.raises(ContractError):state_backup.snapshot_state(p,tmp_path/'backup','knowledge')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:28: Failed
+___________________ test_backup_rejects_orphan_agent_history ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_backup_rejects_orphan_age0')
+
+    def test_backup_rejects_orphan_agent_history(tmp_path):
+        p=tmp_path/'agents';s=AgentStore(p);s.create('w','a',config())
+        with sqlite3.connect(p) as db:db.execute('DELETE FROM agent_states')
+>       with pytest.raises(ContractError):state_backup.snapshot_state(p,tmp_path/'backup','agent')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:35: Failed
+____________ test_release_status_does_not_initialize_missing_store _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_release_status_does_not_i0')
+
+    def test_release_status_does_not_initialize_missing_store(tmp_path):
+        from alie.cli import main
+        p=tmp_path/'missing'
+>       assert main(['m5-release-status','--store',str(p)])!=0
+E       AssertionError: assert 0 != 0
+E        +  where 0 = <function main at 0x7f4a12db8b80>(['m5-release-status', '--store', '/tmp/pytest-of-root/pytest-148/test_release_status_does_not_i0/missing'])
+
+tests/test_phase5_revalidation.py:42: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{
+  "current": null,
+  "previous": null,
+  "runtime_start_authorized": false,
+  "production_approved": false
+}
+______________ test_release_store_does_not_recreate_lost_database ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_release_store_does_not_re0')
+
+    def test_release_store_does_not_recreate_lost_database(tmp_path):
+        store=m5_release.ReleaseStore(tmp_path/'store');store.db.unlink()
+        with pytest.raises((ContractError,sqlite3.Error)):store.status()
+>       assert not store.db.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-root/pytest-148/test_release_store_does_not_re0/store/release-state.sqlite').exists
+E        +      where PosixPath('/tmp/pytest-of-root/pytest-148/test_release_store_does_not_re0/store/release-state.sqlite') = <alie.m5_release.ReleaseStore object at 0x7f4a12f17c50>.db
+
+tests/test_phase5_revalidation.py:49: AssertionError
+_____________ test_release_store_does_not_reset_orphaned_releases ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_release_store_does_not_re1')
+
+    def test_release_store_does_not_reset_orphaned_releases(tmp_path):
+        p=tmp_path/'store';(p/'releases'/'old').mkdir(parents=True)
+>       with pytest.raises(ContractError):m5_release.ReleaseStore(p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:54: Failed
+___________________ test_unpack_core_rejects_linked_archive ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_unpack_core_rejects_linke1')
+
+    def test_unpack_core_rejects_linked_archive(tmp_path):
+        a,l,c=tiny_pack(tmp_path);linked=tmp_path/'alias.zip';alias(linked,a)
+>       with pytest.raises(ContractError):install.unpack_core(linked,tmp_path/'dest',l,c)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:71: Failed
+___________________ test_stage_binaries_rejects_linked_input ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_stage_binaries_rejects_li0')
+
+    def test_stage_binaries_rejects_linked_input(tmp_path):
+        outside=tmp_path/'outside';outside.mkdir();exe=outside/'llama-server.exe';exe.write_bytes(b'exe');linked=tmp_path/'linked';alias(linked,outside)
+        root=tmp_path/'artifacts';root.mkdir()
+>       with pytest.raises(ContractError):install.stage_binaries([linked/exe.name],root,'runtime')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:78: Failed
+_________________ test_build_resume_rejects_linked_build_root __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_build_resume_rejects_link0')
+
+    def test_build_resume_rejects_linked_build_root(tmp_path):
+        outside=tmp_path/'outside';outside.mkdir();alias(tmp_path/'builds',outside)
+        calls=[]
+        def builder(*args):calls.append(args);return {'status':'blocked'}
+        with pytest.raises(ContractError):install.build_or_resume(tmp_path,{},install.CORE[0],tmp_path,'cuda',1,builder)
+>       assert not calls and not list(outside.iterdir())
+E       AssertionError: assert (not [(PosixPath('/tmp/pytest-of-root/pytest-148/test_build_resume_rejects_link0'), {}, 'llama.cpp-pinned', PosixPath('/tmp/pytest-of-root/pytest-148/test_build_resume_rejects_link0/builds/lc/attempt-18f0e15d5e3bddd7'), 'cuda', 1, ...)])
+
+tests/test_phase5_revalidation.py:87: AssertionError
+_____________ test_doctor_size_check_rejects_empty_runtime_groups ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_doctor_size_check_rejects0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a12d51ba0>
+
+    def test_doctor_size_check_rejects_empty_runtime_groups(tmp_path,monkeypatch):
+        work=tmp_path; art=work/'artifacts';art.mkdir(); model=art/'model.gguf';model.write_bytes(b'GGUFtest')
+        manifest={'runtime_files':[],'swap_files':[],'model_files':[{'path':model.name,'bytes':model.stat().st_size,'sha256':sha256_file(model)}]}
+        monkeypatch.setattr(operations,'installed_manifest',lambda *a:manifest)
+        (work/'install.json').write_bytes(canonical({'status':'installed_unqualified'}))
+        result=operations.doctor(work)
+>       assert not any(x['check']=='worker_artifacts' and x['status']=='passed' for x in result['checks'])
+E       assert not True
+E        +  where True = any(<generator object test_doctor_size_check_rejects_empty_runtime_groups.<locals>.<genexpr> at 0x7f4a12c60040>)
+
+tests/test_phase5_revalidation.py:96: AssertionError
+__________________ test_source_import_rejects_linked_archive ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_source_import_rejects_lin0')
+
+    def test_source_import_rejects_linked_archive(tmp_path):
+        from test_m6 import bundle
+        from alie.source_bundle import import_bundle
+        a,c,n=bundle(tmp_path);p=tmp_path/'alias.zip';alias(p,a)
+>       with pytest.raises(ContractError):import_bundle(p,tmp_path/'dest',c,[n])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:104: Failed
+____________________ test_source_tree_rejects_linked_parent ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_source_tree_rejects_linke0')
+
+    def test_source_tree_rejects_linked_parent(tmp_path):
+        from alie.source_bundle import tree_inventory
+        real=tmp_path/'real';(real/'source').mkdir(parents=True);(real/'source'/'file').write_text('source')
+        alias(tmp_path/'alias',real)
+>       with pytest.raises(ContractError):tree_inventory(tmp_path/'alias'/'source')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:112: Failed
+___________________ test_doctor_rejects_unlisted_runtime_dll ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_doctor_rejects_unlisted_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a12d535c0>
+
+    def test_doctor_rejects_unlisted_runtime_dll(tmp_path,monkeypatch):
+        root=tmp_path/'artifacts';root.mkdir();files=[]
+        for name in ('runtime/llama-server.exe','swap/llama-swap.exe','model.gguf'):
+            p=root/name;p.parent.mkdir(exist_ok=True);p.write_bytes(b'GGUFtest');files.append([{'path':name,'bytes':p.stat().st_size,'sha256':sha256_file(p)}])
+        (root/'runtime'/'unexpected.dll').write_bytes(b'not reviewed')
+        manifest=dict(zip(('runtime_files','swap_files','model_files'),files))
+        monkeypatch.setattr(operations,'installed_manifest',lambda *a:manifest)
+        (tmp_path/'install.json').write_bytes(canonical({'schema':1,'status':'installed_unqualified','production_approved':False,'runtime_start_authorized':False}))
+        result=operations.doctor(tmp_path)
+>       assert not any(x['check']=='worker_artifacts' and x['status']=='passed' for x in result['checks'])
+E       assert not True
+E        +  where True = any(<generator object test_doctor_rejects_unlisted_runtime_dll.<locals>.<genexpr> at 0x7f4a12d85560>)
+
+tests/test_phase5_revalidation.py:124: AssertionError
+________________ test_doctor_rejects_claimed_production_receipt ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_doctor_rejects_claimed_pr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a12d8dd90>
+
+    def test_doctor_rejects_claimed_production_receipt(tmp_path,monkeypatch):
+        (tmp_path/'install.json').write_bytes(canonical({'schema':1,'status':'installed_unqualified','production_approved':True,'runtime_start_authorized':False}))
+        called=[]
+        def fake(*a):called.append(a);raise ContractError('unexpected')
+        monkeypatch.setattr(operations,'installed_manifest',fake)
+        operations.doctor(tmp_path)
+>       assert not called
+E       AssertionError: assert not [(PosixPath('/tmp/pytest-of-root/pytest-148/test_doctor_rejects_claimed_pr0'), 'worker', {'production_approved': True, 'runtime_start_authorized': False, 'schema': 1, 'status': 'installed_unqualified'})]
+
+tests/test_phase5_revalidation.py:134: AssertionError
+_________________ test_release_store_stage_requires_live_state _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-148/test_release_store_stage_requi0')
+
+    def test_release_store_stage_requires_live_state(tmp_path):
+        from test_m5 import make_source
+        source=tmp_path/'source';m=make_source(source,1);s=m5_release.ReleaseStore(tmp_path/'store');s.db.unlink()
+>       with pytest.raises(ContractError):s.stage(source,m,digest(m))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase5_revalidation.py:152: Failed
+=========================== short test summary info ============================
+FAILED tests/test_phase5_revalidation.py::test_backup_rejects_logically_corrupt_index[missing_chunk] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_backup_rejects_logically_corrupt_index[lexical] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_backup_rejects_logically_corrupt_index[vector] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_backup_rejects_orphan_agent_history - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_release_status_does_not_initialize_missing_store - AssertionError: assert 0 != 0
+ +  where 0 = <function main at 0x7f4a12db8b80>(['m5-release-status', '--store', '/tmp/pytest-of-root/pytest-148/test_release_status_does_not_i0/missing'])
+FAILED tests/test_phase5_revalidation.py::test_release_store_does_not_recreate_lost_database - AssertionError: assert not True
+ +  where True = exists()
+ +    where exists = PosixPath('/tmp/pytest-of-root/pytest-148/test_release_store_does_not_re0/store/release-state.sqlite').exists
+ +      where PosixPath('/tmp/pytest-of-root/pytest-148/test_release_store_does_not_re0/store/release-state.sqlite') = <alie.m5_release.ReleaseStore object at 0x7f4a12f17c50>.db
+FAILED tests/test_phase5_revalidation.py::test_release_store_does_not_reset_orphaned_releases - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_unpack_core_rejects_linked_archive - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_stage_binaries_rejects_linked_input - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_build_resume_rejects_linked_build_root - AssertionError: assert (not [(PosixPath('/tmp/pytest-of-root/pytest-148/test_build_resume_rejects_link0'), {}, 'llama.cpp-pinned', PosixPath('/tmp/pytest-of-root/pytest-148/test_build_resume_rejects_link0/builds/lc/attempt-18f0e15d5e3bddd7'), 'cuda', 1, ...)])
+FAILED tests/test_phase5_revalidation.py::test_doctor_size_check_rejects_empty_runtime_groups - assert not True
+ +  where True = any(<generator object test_doctor_size_check_rejects_empty_runtime_groups.<locals>.<genexpr> at 0x7f4a12c60040>)
+FAILED tests/test_phase5_revalidation.py::test_source_import_rejects_linked_archive - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_source_tree_rejects_linked_parent - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase5_revalidation.py::test_doctor_rejects_unlisted_runtime_dll - assert not True
+ +  where True = any(<generator object test_doctor_rejects_unlisted_runtime_dll.<locals>.<genexpr> at 0x7f4a12d85560>)
+FAILED tests/test_phase5_revalidation.py::test_doctor_rejects_claimed_production_receipt - AssertionError: assert not [(PosixPath('/tmp/pytest-of-root/pytest-148/test_doctor_rejects_claimed_pr0'), 'worker', {'production_approved': True, 'runtime_start_authorized': False, 'schema': 1, 'status': 'installed_unqualified'})]
+FAILED tests/test_phase5_revalidation.py::test_release_store_stage_requires_live_state - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+16 failed, 1 passed, 1 deselected in 1.62s

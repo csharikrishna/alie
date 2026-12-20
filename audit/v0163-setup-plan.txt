@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "offline": true,
+  "models": [
+    {
+      "candidate": "worker",
+      "file": "Ornith-1.5-9B-Q6_K.gguf",
+      "bytes": 7558901696,
+      "state": "missing"
+    }
+  ],
+  "missing_weight_bytes": 7558901696,
+  "build_reserve_bytes": 12884901888,
+  "disk_free_bytes": 31445487616,
+  "tools": {
+    "cmake": true,
+    "nvcc": false,
+    "go": true
+  },
+  "blockers": [
+    "native Windows x64 required",
+    "build toolchains missing",
+    "offline model artifacts missing"
+  ],
+  "prerequisite_checks_passed": false,
+  "hardware_and_native_precheck_pending": true,
+  "runtime_start_authorized": false,
+  "production_approved": false
+}

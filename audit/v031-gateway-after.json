@@ -1,0 +1,101 @@
+{
+  "version": "0.3.1",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "scope": "actual process RAM/CPU and ASGI gateway with two local TCP upstream fixtures; no model or GPU; excludes import allocations before first sample",
+  "requests": 10,
+  "passed": 10,
+  "latency_s": [
+    0.08028228900002432,
+    0.13068388299961953,
+    0.11778167500051495,
+    0.12386540399984369,
+    0.06539145999977336,
+    0.11553039800037368,
+    0.06403270200007682,
+    0.06642217900025571,
+    0.11469560999921669,
+    0.06838208199951623
+  ],
+  "median_latency_s": 0.0974889494996205,
+  "fixture_wall_s": 1.53068863199951,
+  "stages": {
+    "before_fixture": {
+      "rss_bytes": 144805888,
+      "uss_bytes": 125530112,
+      "pss_bytes": 133642240,
+      "threads": 10,
+      "fds": 4,
+      "handles": null,
+      "cpu_seconds": 2.82
+    },
+    "gateway_initialized_fixture_idle": {
+      "rss_bytes": 148963328,
+      "uss_bytes": 128933888,
+      "pss_bytes": 137396224,
+      "threads": 12,
+      "fds": 9,
+      "handles": null,
+      "cpu_seconds": 2.9
+    },
+    "first_fixture_request_complete": {
+      "rss_bytes": 150294528,
+      "uss_bytes": 130199552,
+      "pss_bytes": 138692608,
+      "threads": 14,
+      "fds": 9,
+      "handles": null,
+      "cpu_seconds": 2.97
+    },
+    "last_fixture_request_complete": {
+      "rss_bytes": 150790144,
+      "uss_bytes": 130695168,
+      "pss_bytes": 139188224,
+      "threads": 14,
+      "fds": 9,
+      "handles": null,
+      "cpu_seconds": 3.55
+    },
+    "after_fixture_cleanup": {
+      "rss_bytes": 150749184,
+      "uss_bytes": 130654208,
+      "pss_bytes": 139147264,
+      "threads": 10,
+      "fds": 4,
+      "handles": null,
+      "cpu_seconds": 3.55
+    }
+  },
+  "profiler_overhead": {
+    "rss_only_s": [
+      1.3959999705548398e-05,
+      1.648499983275542e-05,
+      1.3374999980442226e-05,
+      1.3814999874739442e-05,
+      1.4945000657462515e-05,
+      1.4399000065168366e-05,
+      1.624100059416378e-05,
+      1.3666000086232089e-05,
+      1.2781999430444557e-05,
+      1.2867999430454802e-05,
+      1.3480000234267209e-05,
+      1.2619000699487515e-05
+    ],
+    "tree_sample_s": [
+      0.0028832719999627443,
+      0.0020698429998446954,
+      0.002616296000269358,
+      0.0017778550000002724,
+      0.0024180769996746676,
+      0.0017183179998028209,
+      0.0023383719999401364,
+      0.001558965000185708,
+      0.001508655000179715,
+      0.0018808160002663499,
+      0.0014927679994798382,
+      0.0014118320004854468
+    ],
+    "tree_median_s": 0.0018293355001333111
+  },
+  "production_approved": false
+}

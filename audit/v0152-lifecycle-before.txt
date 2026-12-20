@@ -1,0 +1,64 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_memory_inventory_and_review_candidate_is_not_contradiction ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-26/test_memory_inventory_and_revi0')
+
+    def test_memory_inventory_and_review_candidate_is_not_contradiction(tmp_path):
+        s,state=setup_history(tmp_path);state=compact(s,state);ref=recall(s,'w','a','anchor0',1)['results'][0]['id']
+        for content in ['port 8090', 'port 8091']:
+            state=s.promote_memory('w','a',state['revision'],'semantic',content,[ref],5,[])
+        first,second=[r['id'] for r in state['reviewed_memories']]
+        command={'action':'memory-inventory','workflow':'w','agent':'a'}
+>       view=dispatch(s,command,8090)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase2_revalidation.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <alie.agent_store.AgentStore object at 0x7fc2f76d5d30>
+cmd = {'action': 'memory-inventory', 'agent': 'a', 'workflow': 'w'}, port = 8090
+key = None
+
+    def dispatch(store,cmd,port,key=None):
+        if not isinstance(cmd,dict):raise ContractError('command object required')
+        action=cmd.get('action');w=cmd.get('workflow');a=cmd.get('agent');rev=cmd.get('revision')
+        fields={'create':('config',),'get':(),'append':('revision','content'),'run':('revision',),'advance':('revision',),'tool-start':('revision',),'tool-deny':('revision','reason'),'tool-result':('revision','operation','content'),'uncertain':('revision','operation'),'reconcile':('revision','operation','note'),'complete':('revision','completion'),'compact-plan':('revision','keep'),'compact-propose':('revision','keep'),'compact-review':('revision','keep','source_hash','summary','requirements'),'compact-apply':('revision','keep','source_hash','summary','reviewed'),'export':(),'events':('after','limit'),'overview':(),'recall':('query','k'),'select-memory':('revision','ids'),'govern-constraints':('revision','constraints','reviewed'),'retire-memory':('revision','id','reason','reviewed'),'promote-memory':('revision','category','content','sources','importance','supersedes','reviewed')}
+>       if action not in fields:raise ContractError('unknown agent action')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: unknown agent action
+
+alie/agent_cli.py:24: ContractError
+___________ test_explicit_output_budget_replan_keeps_original_config ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-26/test_explicit_output_budget_re0')
+
+    def test_explicit_output_budget_replan_keeps_original_config(tmp_path):
+        s=AgentStore(tmp_path/'agent.db');s.create('w','a',config());state=s.append_user('w','a',0,'question')
+        def reject(*args):raise ContextRejected('limit')
+        with pytest.raises(ContextRejected):run(s,'w','a',state['revision'],8090,'k'*40,reject)
+        state=s.get('w','a');command={'action':'reduce-output-budget','workflow':'w','agent':'a','revision':state['revision'],'max_tokens':128,'reviewed':True}
+        with pytest.raises(ContractError):dispatch(s,{**command,'reviewed':False},8090)
+>       state=dispatch(s,command,8090)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase2_revalidation.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <alie.agent_store.AgentStore object at 0x7fc2f7baee90>
+cmd = {'action': 'reduce-output-budget', 'agent': 'a', 'max_tokens': 128, 'reviewed': True, ...}
+port = 8090, key = None
+
+    def dispatch(store,cmd,port,key=None):
+        if not isinstance(cmd,dict):raise ContractError('command object required')
+        action=cmd.get('action');w=cmd.get('workflow');a=cmd.get('agent');rev=cmd.get('revision')
+        fields={'create':('config',),'get':(),'append':('revision','content'),'run':('revision',),'advance':('revision',),'tool-start':('revision',),'tool-deny':('revision','reason'),'tool-result':('revision','operation','content'),'uncertain':('revision','operation'),'reconcile':('revision','operation','note'),'complete':('revision','completion'),'compact-plan':('revision','keep'),'compact-propose':('revision','keep'),'compact-review':('revision','keep','source_hash','summary','requirements'),'compact-apply':('revision','keep','source_hash','summary','reviewed'),'export':(),'events':('after','limit'),'overview':(),'recall':('query','k'),'select-memory':('revision','ids'),'govern-constraints':('revision','constraints','reviewed'),'retire-memory':('revision','id','reason','reviewed'),'promote-memory':('revision','category','content','sources','importance','supersedes','reviewed')}
+>       if action not in fields:raise ContractError('unknown agent action')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: unknown agent action
+
+alie/agent_cli.py:24: ContractError
+=========================== short test summary info ============================
+FAILED tests/test_phase2_revalidation.py::test_memory_inventory_and_review_candidate_is_not_contradiction - alie.common.ContractError: unknown agent action
+FAILED tests/test_phase2_revalidation.py::test_explicit_output_budget_replan_keeps_original_config - alie.common.ContractError: unknown agent action
+2 failed, 12 deselected in 1.59s

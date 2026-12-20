@@ -1,0 +1,9 @@
+{
+  "commit": "04d28bd21773981e2d266bbf6aa4efbd011eb4f6",
+  "version": "v0.1.10-alpha.4",
+  "sha256": "88a7e926682cde30d724ca76e671ac9a92120d57a61df2ad1810b98e6d8aaec3",
+  "output": "/tmp/alie16/vec0.so",
+  "sqlite_version": "3.46.1",
+  "distance_self": 0.0,
+  "production_approved": false
+}

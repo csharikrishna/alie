@@ -1,0 +1,168 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_______________________ test_case_insensitive_gpu_alias ________________________
+
+    def test_case_insensitive_gpu_alias():
+>       with pytest.raises(ContractError):parse_gpu_inventory('GPU-A,g,d,4096,3000,40,7.5\ngpu-a,g,d,4096,3000,40,7.5')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_witness_tmp.py:34: Failed
+_____________________________ test_light_defaults ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-472/test_light_defaults0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f829d913100>
+
+    def test_light_defaults(tmp_path,monkeypatch):
+        installation(tmp_path,monkeypatch)
+>       result=installed_profiles(tmp_path,{str(c):peaks() for c in (1024,2048,4096)})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase2_witness_tmp.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+work = PosixPath('/tmp/pytest-of-root/pytest-472/test_light_defaults0')
+reviewed = {'1024': {'cold': {'commit': 536870912, 'ram': 536870912, 'vram': 536870912, 'wddm': 0}, 'decode': {'commit': 53687091...6870912, 'vram': 536870912, 'wddm': 0}, 'warm': {'commit': 536870912, 'ram': 536870912, 'vram': 536870912, 'wddm': 0}}}
+contexts = (8192, 16384), output = 1024
+
+    def installed_profiles(work, reviewed, contexts=(8192,16384), output=1024):
+        """Build immutable lab profile records from reviewed ceilings and real host identity.
+        This performs no model loading or qualification and never guesses missing peaks.
+        """
+        from .install import installed_manifest,target_gpu
+        from .lab_monitor import fingerprint
+        from .lab_deploy import trial_profile
+        integer(output,1,4096)
+        if not isinstance(contexts,(list,tuple)) or not contexts or len(contexts)>3 or len(set(contexts))!=len(contexts) or any(type(c) is not int or c not in (1024,2048,4096,8192,16384,32768) for c in contexts):
+            raise ContractError('invalid calibration context tiers')
+        if not isinstance(reviewed,dict) or set(reviewed)!={str(c) for c in contexts}:
+>           raise ContractError('reviewed ceilings required for every context tier')
+E           alie.common.ContractError: reviewed ceilings required for every context tier
+
+alie/calibration.py:204: ContractError
+____________________________ test_light_changed_gpu ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-472/test_light_changed_gpu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f829d6c4640>
+
+    def test_light_changed_gpu(tmp_path,monkeypatch):
+        installation(tmp_path,monkeypatch,'GPU-Y')
+>       with pytest.raises(ContractError,match='identity changed'):installed_profiles(tmp_path,{'2048':peaks()},[2048],512)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_witness_tmp.py:64: Failed
+________________________ test_tuning_round_uses_anchor _________________________
+
+    def test_tuning_round_uses_anchor():
+        a=dict(light_settings(8),gpu_layers=24,batch=256,ubatch=128)
+>       rows=candidates(8,'threads',light=True,anchor_settings=a)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: candidates() got an unexpected keyword argument 'anchor_settings'
+
+tests/test_phase2_witness_tmp.py:69: TypeError
+_____________________ test_tuning_does_not_silently_clamp ______________________
+
+    def test_tuning_does_not_silently_clamp():
+        rows=candidates(8,'gpu_layers',light=True)
+>       with pytest.raises(ContractError):make_plan(manifest(),'a'*64,8,'gpu_layers',{digest(r):peaks() for r in rows},output=1024)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_witness_tmp.py:84: Failed
+________________________ test_nvml_impossible_capacity _________________________
+
+    def test_nvml_impossible_capacity():
+        s=GlobalSampler.__new__(GlobalSampler);s.total=4096*MIB;s.host_hash='a'*64;s.handle=None
+        s.nv=SimpleNamespace(nvmlDeviceGetMemoryInfo=lambda _:SimpleNamespace(total=s.total,free=s.total+1),nvmlDeviceGetTemperature=lambda *_:40,NVML_TEMPERATURE_GPU=0)
+        s.ps=SimpleNamespace(virtual_memory=lambda:SimpleNamespace(total=16*1024*MIB,available=10*1024*MIB));s.commit=lambda:10*1024*MIB
+>       with pytest.raises(ContractError):s()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_witness_tmp.py:145: Failed
+__________ test_short_context_probe_requires_matching_active_profile ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f829d767ad0>
+
+    def test_short_context_probe_requires_matching_active_profile(monkeypatch):
+        import alie.context_probe as cp
+        from contextlib import nullcontext
+        f={'schema':1,'alias':'local-worker','context':1024,'max_tokens':128,'target_input_tokens':896,'messages':[{'role':'user','content':'fixture'}],'expected_text':'OK'}
+        ident={'instance_id':'a'*32,'epoch':1}
+        health={**ident,'plan_id':'b'*64,'host_hash':'c'*64,'busy':False,'profile_contexts':{'local-worker':{'context':1024,'output':512}}}
+        monkeypatch.setattr(cp,'health_identity',lambda *a:ident)
+>       monkeypatch.setattr(cp,'bounded_json',lambda r:health)
+E       AttributeError: <module 'alie.context_probe' from '/tmp/alie032/base/alie-v0.3.1/alie/context_probe.py'> has no attribute 'bounded_json'
+
+tests/test_phase2_witness_tmp.py:180: AttributeError
+________________________ test_low_worker_default_start _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-472/test_low_worker_default_start0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f829d80e580>
+
+    def test_low_worker_default_start(tmp_path,monkeypatch):
+        import alie.install as install
+        installation(tmp_path,monkeypatch)
+        monkeypatch.setattr(install,'setup_lock',lambda _:__import__('contextlib').nullcontext())
+        import alie.hardware
+        monkeypatch.setattr(alie.hardware,'preflight',lambda *a,**k:None)
+        path=tmp_path/'peaks.json';path.write_bytes(canonical(peaks()))
+        import alie.lab_deploy
+        seen=[]
+        monkeypatch.setattr(alie.lab_deploy,'run_windows',lambda *a,**k:seen.append(a[6]))
+>       install.launch_worker(tmp_path,path)
+
+tests/test_phase2_witness_tmp.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+alie/install.py:407: in launch_worker
+    record=trial_profile(manifest,context,settings,None,host_id,read_json_bounded(Path(peaks),16384),**({'output':512} if light else {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+alie/lab_deploy.py:197: in trial_profile
+    validate_recipe(manifest,context,settings,candidate_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+manifest = {'model_files': [{'bytes': 1117320768, 'path': 'qwen2.5-coder-1.5b-instruct-q4_k_m.gguf', 'sha256': 'cc324af070c2ecbfd...e965f4', 'model_source': 'https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF', 'quantization': 'Q4_K_M', ...}
+context = 8192
+settings = {'batch': 128, 'flash': 'auto', 'gpu_layers': 16, 'kv': 'f16', ...}
+candidate = None
+
+    def validate_recipe(manifest,context,settings,candidate=None):
+        light=light_manifest(manifest)
+        if light:
+            if candidate is not None or context not in LIGHT_CONTEXTS or settings is None:
+>               raise ContractError('light worker requires explicit settings and 1K/2K/4K context')
+E               alie.common.ContractError: light worker requires explicit settings and 1K/2K/4K context
+
+alie/hardware_profiles.py:46: ContractError
+________________ test_light_preflight_requires_thermal_evidence ________________
+
+    def test_light_preflight_requires_thermal_evidence():
+        from alie.hardware import preflight
+        h=host();h['gpus'][0]['temperature_c']=None
+>       with pytest.raises(ContractError,match='thermal'):preflight(h,'GPU-X',1,1,1,now=100.,light=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_witness_tmp.py:214: Failed
+_______________ test_legacy_explicit_compute_capability_mismatch _______________
+
+    def test_legacy_explicit_compute_capability_mismatch():
+        h=host();h['gpus'][0].update(name='NVIDIA RTX 3060',vram_total=12*1024*MIB,compute_capability='7.5')
+>       with pytest.raises(ContractError):select_gpu(h)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_witness_tmp.py:219: Failed
+=========================== short test summary info ============================
+FAILED tests/test_phase2_witness_tmp.py::test_case_insensitive_gpu_alias - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_witness_tmp.py::test_light_defaults - alie.common.ContractError: reviewed ceilings required for every context tier
+FAILED tests/test_phase2_witness_tmp.py::test_light_changed_gpu - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_witness_tmp.py::test_tuning_round_uses_anchor - TypeError: candidates() got an unexpected keyword argument 'anchor_settings'
+FAILED tests/test_phase2_witness_tmp.py::test_tuning_does_not_silently_clamp - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_witness_tmp.py::test_nvml_impossible_capacity - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_witness_tmp.py::test_short_context_probe_requires_matching_active_profile - AttributeError: <module 'alie.context_probe' from '/tmp/alie032/base/alie-v0.3.1/alie/context_probe.py'> has no attribute 'bounded_json'
+FAILED tests/test_phase2_witness_tmp.py::test_low_worker_default_start - alie.common.ContractError: light worker requires explicit settings and 1K/2K/4K context
+FAILED tests/test_phase2_witness_tmp.py::test_light_preflight_requires_thermal_evidence - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_witness_tmp.py::test_legacy_explicit_compute_capability_mismatch - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+10 failed, 17 deselected in 3.53s

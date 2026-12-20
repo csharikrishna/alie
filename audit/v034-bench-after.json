@@ -1,0 +1,750 @@
+{
+  "schema": 1,
+  "version": "0.3.4",
+  "python": "3.13.5",
+  "sqlite": "3.46.1",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "logical_cpus": 5,
+  "repeats": 5,
+  "scope": "synthetic local software workloads; actual SQLite and sqlite-vec; no model weights, network or native model tokens",
+  "cases": {
+    "recall_100": {
+      "output": "ef95ac90002a540f78ae4bddd48cdf3e000e5f7f072344d547a6af96f8731dbc",
+      "wall_s": [
+        0.0029207440002210205,
+        0.0026534089993219823,
+        0.0025003090013342444,
+        0.0028040420002071187,
+        0.0026391279989184113
+      ],
+      "cpu_s": [
+        0.002913659999999929,
+        0.0026511760000000884,
+        0.002497921000000014,
+        0.0028019189999999305,
+        0.0026372470000000092
+      ],
+      "median_wall_s": 0.0026534089993219823,
+      "median_cpu_s": 0.0026511760000000884,
+      "python_peak_traced_bytes": 190177,
+      "messages": 100,
+      "individual_message_hashes": 5
+    },
+    "resolve_100": {
+      "output": "cd3736622933a14172f9eb9e5a1de81006a48fcb052063143042f4f3130066d4",
+      "wall_s": [
+        0.0006963020005059661,
+        0.0005583789989032084,
+        0.0005056360005255556,
+        0.0006322240005829372,
+        0.0006347689995891415
+      ],
+      "cpu_s": [
+        0.0006932950000000382,
+        0.0005573589999998685,
+        0.0005050429999999828,
+        0.0006303249999999316,
+        0.0006333979999999517
+      ],
+      "median_wall_s": 0.0006322240005829372,
+      "median_cpu_s": 0.0006303249999999316,
+      "python_peak_traced_bytes": 189214,
+      "messages": 100,
+      "individual_message_hashes": 1
+    },
+    "recall_1000": {
+      "output": "71ddb1e52e0a2452f85b1fa0b1296f1b377943762f8b8b45f2250b1a17a00892",
+      "wall_s": [
+        0.03318899300029443,
+        0.02777688300011505,
+        0.030251665000832872,
+        0.14228625199939415,
+        0.026733339998827432
+      ],
+      "cpu_s": [
+        0.03318504499999997,
+        0.027774804999999958,
+        0.03024782699999995,
+        0.14228664300000005,
+        0.026729329999999996
+      ],
+      "median_wall_s": 0.030251665000832872,
+      "median_cpu_s": 0.03024782699999995,
+      "python_peak_traced_bytes": 287095,
+      "messages": 1000,
+      "individual_message_hashes": 8
+    },
+    "resolve_1000": {
+      "output": "cd3736622933a14172f9eb9e5a1de81006a48fcb052063143042f4f3130066d4",
+      "wall_s": [
+        0.005217660000198521,
+        0.005750353999246727,
+        0.006209375000253203,
+        0.005144326998561155,
+        0.010549120999712613
+      ],
+      "cpu_s": [
+        0.005211490999999846,
+        0.0057473949999999885,
+        0.006207206999999881,
+        0.005142103999999925,
+        0.010546225999999992
+      ],
+      "median_wall_s": 0.005750353999246727,
+      "median_cpu_s": 0.0057473949999999885,
+      "python_peak_traced_bytes": 279993,
+      "messages": 1000,
+      "individual_message_hashes": 1
+    },
+    "recall_10000": {
+      "output": "89b7ce73a34763f295cbb0875fa20f4764a971e316c4fc776c7fb72a2d79203d",
+      "wall_s": [
+        0.29368720399907033,
+        0.26888625799983856,
+        0.2841041490009957,
+        0.29711630800011335,
+        0.3811591510002472
+      ],
+      "cpu_s": [
+        0.2920151009999996,
+        0.2688809440000002,
+        0.28382132700000007,
+        0.2971125589999999,
+        0.38115841600000033
+      ],
+      "median_wall_s": 0.29368720399907033,
+      "median_cpu_s": 0.2920151009999996,
+      "python_peak_traced_bytes": 351742,
+      "messages": 10000,
+      "individual_message_hashes": 8
+    },
+    "resolve_10000": {
+      "output": "cd3736622933a14172f9eb9e5a1de81006a48fcb052063143042f4f3130066d4",
+      "wall_s": [
+        0.06276604399863572,
+        0.05680786399898352,
+        0.0652407100005803,
+        0.07781631800025934,
+        0.07140435299879755
+      ],
+      "cpu_s": [
+        0.06274424600000028,
+        0.0568052769999996,
+        0.06523775800000031,
+        0.07781474499999952,
+        0.07140188700000039
+      ],
+      "median_wall_s": 0.0652407100005803,
+      "median_cpu_s": 0.06523775800000031,
+      "python_peak_traced_bytes": 334734,
+      "messages": 10000,
+      "individual_message_hashes": 1
+    },
+    "research_report": {
+      "output": "e8cb6c1e137bf1efb4f21a466832e6a5e703f464db526e5a4c2b80a229e296ce",
+      "wall_s": [
+        0.00046608399861725047,
+        0.000684715001625591,
+        0.0006478279992734315,
+        0.0004091380014870083,
+        0.0005657940000673989
+      ],
+      "cpu_s": [
+        0.00046084299999993306,
+        0.0006823630000001302,
+        0.000646342000000466,
+        0.00040850400000014275,
+        0.0005646040000000241
+      ],
+      "median_wall_s": 0.0005657940000673989,
+      "median_cpu_s": 0.0005646040000000241,
+      "python_peak_traced_bytes": 61435,
+      "calls": 11,
+      "full_reports": 1,
+      "encoded_bytes": 24976
+    },
+    "advance_16": {
+      "output": "a1bcacb22cc520fb12bbe8e75842c622b9259f544ac9a6a46e693d7416a8fb40",
+      "wall_s": [
+        0.002248935001261998,
+        0.002197354999225354,
+        0.0025150470009975834,
+        0.0024214479999500327,
+        0.002053596999758156
+      ],
+      "cpu_s": [
+        0.0022368879999996594,
+        0.0021881050000001068,
+        0.0025120589999998444,
+        0.0024188780000002907,
+        0.0020507549999999597
+      ],
+      "median_wall_s": 0.002248935001261998,
+      "median_cpu_s": 0.0022368879999996594,
+      "python_peak_traced_bytes": 51501,
+      "agents": 16,
+      "checkpoint_validations": 16,
+      "model_calls": 0
+    },
+    "advance_64": {
+      "output": "a1bcacb22cc520fb12bbe8e75842c622b9259f544ac9a6a46e693d7416a8fb40",
+      "wall_s": [
+        0.0061339830008364515,
+        0.0061800099992979085,
+        0.009219763000146486,
+        0.006103727999288822,
+        0.006811625000409549
+      ],
+      "cpu_s": [
+        0.006127884999999722,
+        0.006176734000000295,
+        0.009216961999999995,
+        0.006099390000000149,
+        0.006808732000000539
+      ],
+      "median_wall_s": 0.0061800099992979085,
+      "median_cpu_s": 0.006176734000000295,
+      "python_peak_traced_bytes": 75460,
+      "agents": 64,
+      "checkpoint_validations": 64,
+      "model_calls": 0
+    },
+    "duplicate_embedding": {
+      "observations": [
+        {
+          "seconds": 0.017647926999416086,
+          "chunks": 113,
+          "computed": 2,
+          "reused": 111,
+          "worker_inputs": 2
+        },
+        {
+          "seconds": 0.023739137999655213,
+          "chunks": 113,
+          "computed": 2,
+          "reused": 111,
+          "worker_inputs": 2
+        },
+        {
+          "seconds": 0.013255114999992657,
+          "chunks": 113,
+          "computed": 2,
+          "reused": 111,
+          "worker_inputs": 2
+        },
+        {
+          "seconds": 0.019504854000842897,
+          "chunks": 113,
+          "computed": 2,
+          "reused": 111,
+          "worker_inputs": 2
+        },
+        {
+          "seconds": 0.013874002999727963,
+          "chunks": 113,
+          "computed": 2,
+          "reused": 111,
+          "worker_inputs": 2
+        }
+      ],
+      "median_wall_s": 0.017647926999416086,
+      "output": "c1b4b84d583b918600aebd5849e5951360c9a1de0c95dde712873686ff79863e",
+      "chunks": 113,
+      "worker_inputs": 2,
+      "scope": "mock embedding computation; real SQLite vector publication"
+    }
+  },
+  "extractive": {
+    "archived_bytes": 8106,
+    "replacement_bytes": 409,
+    "model_calls": 0,
+    "proposal_read_only": true,
+    "constraints_preserved": true,
+    "archive_original_preserved": true,
+    "native_tokens_measured": false,
+    "semantic_fidelity_verified": false,
+    "scope": "operator-selected literal; controlled store only"
+  },
+  "retrieval": {
+    "labels": [
+      {
+        "id": "exact-0",
+        "query": "cache invalidation",
+        "relevant_locators": [
+          "topic-0-0",
+          "topic-0-1",
+          "topic-0-2"
+        ]
+      },
+      {
+        "id": "paraphrase-0",
+        "query": "expire stored entries",
+        "relevant_locators": [
+          "topic-0-0",
+          "topic-0-1",
+          "topic-0-2"
+        ]
+      },
+      {
+        "id": "exact-1",
+        "query": "database transactions",
+        "relevant_locators": [
+          "topic-1-0",
+          "topic-1-1",
+          "topic-1-2"
+        ]
+      },
+      {
+        "id": "paraphrase-1",
+        "query": "commit rollback atomically",
+        "relevant_locators": [
+          "topic-1-0",
+          "topic-1-1",
+          "topic-1-2"
+        ]
+      },
+      {
+        "id": "exact-2",
+        "query": "request authorization",
+        "relevant_locators": [
+          "topic-2-0",
+          "topic-2-1",
+          "topic-2-2"
+        ]
+      },
+      {
+        "id": "paraphrase-2",
+        "query": "verify caller permissions",
+        "relevant_locators": [
+          "topic-2-0",
+          "topic-2-1",
+          "topic-2-2"
+        ]
+      },
+      {
+        "id": "exact-3",
+        "query": "memory archive",
+        "relevant_locators": [
+          "topic-3-0",
+          "topic-3-1",
+          "topic-3-2"
+        ]
+      },
+      {
+        "id": "paraphrase-3",
+        "query": "historic conversation recall",
+        "relevant_locators": [
+          "topic-3-0",
+          "topic-3-1",
+          "topic-3-2"
+        ]
+      },
+      {
+        "id": "absent-0",
+        "query": "unrelated nonexistent concept 0",
+        "relevant_locators": []
+      },
+      {
+        "id": "absent-1",
+        "query": "unrelated nonexistent concept 1",
+        "relevant_locators": []
+      },
+      {
+        "id": "absent-2",
+        "query": "unrelated nonexistent concept 2",
+        "relevant_locators": []
+      },
+      {
+        "id": "absent-3",
+        "query": "unrelated nonexistent concept 3",
+        "relevant_locators": []
+      }
+    ],
+    "labels_sha256": "b8ed02bda5d02eda14e4ce2ef88097b2a83744aa1d9dc18d88d0ac7d24f856c6",
+    "scope": "deterministic vector fixture, not a semantic model evaluation",
+    "semantic_requested": {
+      "queries": 12,
+      "query_embedding_inputs": 12,
+      "median_wall_s": 0.0038203790008992655,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "negative_abstention": 0,
+      "rows": [
+        {
+          "id": "exact-0",
+          "locators": [
+            "topic-0-0",
+            "topic-0-1",
+            "topic-0-2"
+          ],
+          "seconds": 0.0040116999989550095,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-0",
+          "locators": [
+            "topic-0-0",
+            "topic-0-1",
+            "topic-0-2"
+          ],
+          "seconds": 0.005824296000355389,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "exact-1",
+          "locators": [
+            "topic-1-1",
+            "topic-1-0",
+            "topic-1-2"
+          ],
+          "seconds": 0.002581051998276962,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-1",
+          "locators": [
+            "topic-1-1",
+            "topic-1-0",
+            "topic-1-2"
+          ],
+          "seconds": 0.0027240179988439195,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "exact-2",
+          "locators": [
+            "topic-2-1",
+            "topic-2-2",
+            "topic-2-0"
+          ],
+          "seconds": 0.003165572001307737,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-2",
+          "locators": [
+            "topic-2-1",
+            "topic-2-2",
+            "topic-2-0"
+          ],
+          "seconds": 0.0036156510013825027,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "exact-3",
+          "locators": [
+            "topic-3-1",
+            "topic-3-2",
+            "topic-3-0"
+          ],
+          "seconds": 0.0043257540000922745,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-3",
+          "locators": [
+            "topic-3-1",
+            "topic-3-2",
+            "topic-3-0"
+          ],
+          "seconds": 0.0036435200017876923,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "absent-0",
+          "locators": [
+            "topic-0-0",
+            "topic-2-0",
+            "topic-3-0"
+          ],
+          "seconds": 0.005161151000720565,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        },
+        {
+          "id": "absent-1",
+          "locators": [
+            "topic-2-1",
+            "topic-1-1",
+            "topic-3-1"
+          ],
+          "seconds": 0.006107612000050722,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        },
+        {
+          "id": "absent-2",
+          "locators": [
+            "topic-2-2",
+            "topic-2-1",
+            "topic-3-2"
+          ],
+          "seconds": 0.0028825959998357575,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        },
+        {
+          "id": "absent-3",
+          "locators": [
+            "topic-3-1",
+            "topic-3-2",
+            "topic-3-0"
+          ],
+          "seconds": 0.003997238000010839,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        }
+      ]
+    },
+    "lexical_first": {
+      "queries": 12,
+      "query_embedding_inputs": 8,
+      "median_wall_s": 0.005279071499899146,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "negative_abstention": 0,
+      "rows": [
+        {
+          "id": "exact-0",
+          "locators": [
+            "topic-0-0",
+            "topic-0-1",
+            "topic-0-2"
+          ],
+          "seconds": 0.0031496640003751963,
+          "semantic_executed": false,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-0",
+          "locators": [
+            "topic-0-0",
+            "topic-0-1",
+            "topic-0-2"
+          ],
+          "seconds": 0.007135756000934634,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "exact-1",
+          "locators": [
+            "topic-1-1",
+            "topic-1-0",
+            "topic-1-2"
+          ],
+          "seconds": 0.0029029590004938655,
+          "semantic_executed": false,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-1",
+          "locators": [
+            "topic-1-1",
+            "topic-1-0",
+            "topic-1-2"
+          ],
+          "seconds": 0.0050311380000493955,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "exact-2",
+          "locators": [
+            "topic-2-1",
+            "topic-2-2",
+            "topic-2-0"
+          ],
+          "seconds": 0.0025991479997173883,
+          "semantic_executed": false,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-2",
+          "locators": [
+            "topic-2-1",
+            "topic-2-2",
+            "topic-2-0"
+          ],
+          "seconds": 0.005970239000816946,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "exact-3",
+          "locators": [
+            "topic-3-1",
+            "topic-3-2",
+            "topic-3-0"
+          ],
+          "seconds": 0.004960612001013942,
+          "semantic_executed": false,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "paraphrase-3",
+          "locators": [
+            "topic-3-1",
+            "topic-3-2",
+            "topic-3-0"
+          ],
+          "seconds": 0.0047681029991508694,
+          "semantic_executed": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "abstained": null
+        },
+        {
+          "id": "absent-0",
+          "locators": [
+            "topic-0-0",
+            "topic-2-0",
+            "topic-3-0"
+          ],
+          "seconds": 0.006529711999974097,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        },
+        {
+          "id": "absent-1",
+          "locators": [
+            "topic-2-1",
+            "topic-1-1",
+            "topic-3-1"
+          ],
+          "seconds": 0.0072436770005879225,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        },
+        {
+          "id": "absent-2",
+          "locators": [
+            "topic-2-2",
+            "topic-2-1",
+            "topic-3-2"
+          ],
+          "seconds": 0.0075599869996949565,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        },
+        {
+          "id": "absent-3",
+          "locators": [
+            "topic-3-1",
+            "topic-3-2",
+            "topic-3-0"
+          ],
+          "seconds": 0.005527004999748897,
+          "semantic_executed": true,
+          "recall": null,
+          "precision": null,
+          "mrr": null,
+          "ndcg": null,
+          "abstained": false
+        }
+      ]
+    }
+  }
+}

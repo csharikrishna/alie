@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "candidate": "qwen4-iq4xs",
+  "catalog_hash": "28d98abbf18285cc9a86791cc33c1473a49923fd8b650fc5c0337154bd0cfb08",
+  "stage": "baseline",
+  "anchor_result_hash": null,
+  "cache_cap_mib": 0,
+  "trials": [
+    {
+      "settings": {
+        "context": 8192,
+        "cache_mib": 0,
+        "cpu_share": 0,
+        "kv": "q8_0",
+        "io": "auto",
+        "lazy": "auto",
+        "speculation": false
+      },
+      "trial_id": "8070ebbf1cf0329edc6fa3067083ae578dd5a2061746af92f3606b4d843bc106",
+      "required_checks": [
+        "source_and_capabilities",
+        "artifact_identity",
+        "preflight",
+        "populated_context",
+        "tool_parity",
+        "memory_trace",
+        "coding_fixtures",
+        "cleanup"
+      ]
+    }
+  ],
+  "runtime_start_authorized": false,
+  "notes": [
+    "Use verified native runtime features only; stock pinned tag does not document Windows direct SSD expert streaming.",
+    "Direct I/O, lazy loading and speculation require a separate pinned feature/correctness audit.",
+    "Cache cap is operator-supplied from measured headroom, not inferred from model size."
+  ],
+  "plan_id": "db7cbb5792a8856098df8ec4ed1f561590e96da740f0a8bdc6162057bab5e2fa"
+}

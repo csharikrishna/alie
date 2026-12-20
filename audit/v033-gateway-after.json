@@ -1,0 +1,141 @@
+{
+  "fixture_wall_s": 7.101450202999331,
+  "idle": {
+    "cpu_s": 0.008910798000000053,
+    "wall_s": 2.200628731001416
+  },
+  "latency_s": [
+    0.08194062400070834,
+    0.12222581400055788,
+    0.06431360600072367,
+    0.0637369200012472,
+    0.06258912500015867,
+    0.06413169699953869,
+    0.06611569599954237,
+    0.07027343700065103,
+    0.06819081699904928,
+    0.07049770000048738,
+    0.06735288299933018,
+    0.1152563840005314,
+    0.12200096499873325,
+    0.14569993500117562,
+    0.07717500599937921,
+    0.1329785340003582,
+    0.07152989000132948,
+    0.06809754799905932,
+    0.12566478999906394,
+    0.12028693899992504,
+    0.12773103200015612,
+    0.1526763949987071,
+    0.12572557299972686,
+    0.07565527999940969,
+    0.11785844900077791,
+    0.06880696799998987,
+    0.06566992799889704,
+    0.06606047099921852,
+    0.11634662500000559,
+    0.11842080899987195
+  ],
+  "median_text_latency_s": 0.07641514299939445,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "production_approved": false,
+  "python": "3.13.5",
+  "requests": 30,
+  "schema": 1,
+  "scope": "synthetic ASGI gateway + real local TCP upstream, process includes test fixture dependencies, no model/VRAM",
+  "stages": {
+    "after_cleanup": {
+      "cpu_s": 6.39,
+      "handles": 4,
+      "pss_bytes": 134670336,
+      "rss_bytes": 150335488,
+      "schema_loaded": true,
+      "threads": 10,
+      "uss_bytes": 129695744
+    },
+    "after_text": {
+      "cpu_s": 4.93,
+      "handles": 9,
+      "pss_bytes": 112247808,
+      "rss_bytes": 128004096,
+      "schema_loaded": false,
+      "threads": 14,
+      "uss_bytes": 107479040
+    },
+    "after_tool": {
+      "cpu_s": 6.38,
+      "handles": 9,
+      "pss_bytes": 134699008,
+      "rss_bytes": 150364160,
+      "schema_loaded": true,
+      "threads": 14,
+      "uss_bytes": 129724416
+    },
+    "before_fixture": {
+      "cpu_s": 3.04,
+      "handles": 4,
+      "pss_bytes": 105491456,
+      "rss_bytes": 121434112,
+      "schema_loaded": false,
+      "threads": 10,
+      "uss_bytes": 101822464
+    },
+    "idle_2s": {
+      "cpu_s": 3.15,
+      "handles": 9,
+      "pss_bytes": 110914560,
+      "rss_bytes": 126312448,
+      "schema_loaded": false,
+      "threads": 13,
+      "uss_bytes": 106237952
+    },
+    "initialized": {
+      "cpu_s": 3.14,
+      "handles": 9,
+      "pss_bytes": 109502464,
+      "rss_bytes": 125997056,
+      "schema_loaded": false,
+      "threads": 12,
+      "uss_bytes": 105562112
+    },
+    "text_1": {
+      "cpu_s": 3.21,
+      "handles": 9,
+      "pss_bytes": 111927296,
+      "rss_bytes": 127356928,
+      "schema_loaded": false,
+      "threads": 13,
+      "uss_bytes": 107229184
+    },
+    "text_10": {
+      "cpu_s": 3.6999999999999997,
+      "handles": 9,
+      "pss_bytes": 113418240,
+      "rss_bytes": 127856640,
+      "schema_loaded": false,
+      "threads": 14,
+      "uss_bytes": 107765760
+    },
+    "text_20": {
+      "cpu_s": 4.31,
+      "handles": 9,
+      "pss_bytes": 112484352,
+      "rss_bytes": 127963136,
+      "schema_loaded": false,
+      "threads": 14,
+      "uss_bytes": 107745280
+    },
+    "text_30": {
+      "cpu_s": 4.93,
+      "handles": 9,
+      "pss_bytes": 112247808,
+      "rss_bytes": 128004096,
+      "schema_loaded": false,
+      "threads": 14,
+      "uss_bytes": 107479040
+    }
+  },
+  "successful": 30,
+  "tool_latency_s": 1.6494150889993762,
+  "version": "0.3.3"
+}

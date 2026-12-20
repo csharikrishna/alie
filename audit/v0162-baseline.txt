@@ -1,0 +1,85 @@
+ALIE regression module 1: tests/test_agent_memory.py
+.............                                                            [100%]
+13 passed in 3.96s
+ALIE regression module 2: tests/test_core.py
+......................                                                   [100%]
+22 passed in 0.08s
+ALIE regression module 3: tests/test_final_integration.py
+..............                                                           [100%]
+14 passed in 9.59s
+ALIE regression module 4: tests/test_install.py
+............                                                             [100%]
+12 passed in 1.29s
+ALIE regression module 5: tests/test_knowledge.py
+.....................................                                    [100%]
+37 passed in 2.16s
+ALIE regression module 6: tests/test_lab.py
+...........s.......                                                      [100%]
+18 passed, 1 skipped in 12.57s
+ALIE regression module 7: tests/test_m2.py
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 1.36s
+ALIE regression module 8: tests/test_m3.py
+.......................................................                  [100%]
+55 passed in 1.40s
+ALIE regression module 9: tests/test_m4.py
+...................                                                      [100%]
+19 passed in 7.51s
+ALIE regression module 10: tests/test_m5.py
+..............                                                           [100%]
+14 passed in 7.26s
+ALIE regression module 11: tests/test_m6.py
+...............                                                          [100%]
+15 passed in 1.35s
+ALIE regression module 12: tests/test_master_audit.py
+............                                                             [100%]
+12 passed in 1.33s
+ALIE regression module 13: tests/test_native_build.py
+.............                                                            [100%]
+13 passed in 3.70s
+ALIE regression module 14: tests/test_phase2_revalidation.py
+..............                                                           [100%]
+14 passed in 1.59s
+ALIE regression module 15: tests/test_phase3_revalidation.py
+..............................                                           [100%]
+30 passed in 0.46s
+ALIE regression module 16: tests/test_phase4_revalidation.py
+......................                                                   [100%]
+22 passed in 3.25s
+ALIE regression module 17: tests/test_phase5_qualification.py
+.....                                                                    [100%]
+5 passed in 0.91s
+ALIE regression module 18: tests/test_phase5_revalidation.py
+..................                                                       [100%]
+18 passed in 1.46s
+ALIE regression module 19: tests/test_protocol.py
+..................                                                       [100%]
+18 passed in 0.89s
+ALIE regression module 20: tests/test_release_faults.py
+...............                                                          [100%]
+15 passed in 6.22s
+ALIE regression module 21: tests/test_resilience.py
+............                                                             [100%]
+12 passed in 4.48s
+ALIE regression module 22: tests/test_restore.py
+......                                                                   [100%]
+6 passed in 1.25s
+ALIE regression module 23: tests/test_six_pillars.py
+.................                                                        [100%]
+17 passed in 7.03s
+ALIE regression module 24: tests/test_v0141_refinement.py
+.............                                                            [100%]
+13 passed in 1.31s
+ALIE regression module 25: tests/test_v014_maturity.py
+.............                                                            [100%]
+13 passed in 1.44s
+ALIE regression module 26: tests/test_v015_increment.py
+................                                                         [100%]
+16 passed in 1.29s
+ALIE regression module 27: tests/test_v016_ci.py
+..                                                                       [100%]
+2 passed in 1.82s
+ALIE regression module 28: tests/test_v016_operations.py
+....................                                                     [100%]
+20 passed in 2.29s

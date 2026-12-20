@@ -1,0 +1,246 @@
+[
+  {
+    "tag": "ctx8192_kvf16_fa1_fit256",
+    "status": "OK",
+    "ps": {
+      "name": "qwen3.5-4b-salieri:q4_k_m",
+      "model": "qwen3.5-4b-salieri:q4_k_m",
+      "size": 3099747942,
+      "digest": "8e7017a214a1245b2f728967f57f2ec836fb443bf98b2f9de341c3e63d884939",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "4.3B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-12-19T22:02:03.6631517+05:30",
+      "size_vram": 3099747942,
+      "context_length": 8192,
+      "runner": "llamacpp",
+      "gpu_offload_pct": 100.0,
+      "size_mib": 2956.1,
+      "size_vram_mib": 2956.1
+    },
+    "tests": [
+      {
+        "name": "short_warm_nothink",
+        "content": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    pairs = {')': '(', ']': '[', '}': '{'}\n    \n    for char in s:\n        if char in '([{':\n            stack.append(char)\n        elif char in ')]}':\n            if not stack or stack[-1] != pairs[char]:\n                return False\n            stack.pop()\n    \n    return not stack\n```",
+        "thinking": "",
+        "done_reason": "stop",
+        "ttft_s": 0.398,
+        "wall_s": 2.885,
+        "load_s": 0.007,
+        "total_s": 2.884,
+        "prompt_eval_count": 47,
+        "prompt_eval_s": 0.368,
+        "prompt_tps": 127.82,
+        "eval_count": 99,
+        "eval_s": 2.487,
+        "eval_tps": 39.8,
+        "resources": {
+          "samples": 15,
+          "peak_vram_used_mib": 3021.0,
+          "min_vram_free_mib": 915.0,
+          "peak_gpu_util_pct": 96.0,
+          "peak_ram_used_mb": 9120.0,
+          "min_ram_avail_mb": 7100.9
+        }
+      },
+      {
+        "name": "short_warm_think",
+        "content": "",
+        "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Function name: `is_balanced`\n    *   Input: `s: str` (a string)\n    *   Output: `bool` (True/False)\n    *   Task: Check if brackets `()`, `[]`, `{}` are balanced.\n    *   Constraint: Ignore all other characters.\n    *   Format: Output only the code block.\n    *   Conciseness: Keep it concise.\n\n2.  **Algorithm:**\n    *   Iterate through the string.\n    *   Use a stack to track opening brackets.\n    *   If an opening bracket is encountered, push to stack.\n    *   If a closing bracket is encountered:\n        *   Check if the stack is empty (if so, unbalanced).\n        *   Pop from stack and check if it matches the current closing bracket.\n        *   If it doesn't match, return False.\n    *   After the loop, check if the stack is empty (if not, unbalanced).\n    *   Ignore non-bracket characters (implicitly handled by only pushing/popping specific characters).\n\n3.  **Drafting the Code:**\n\n    ```python\n    def is_balanced(s: str) -> bool:\n        stack = []\n        mapping = {')': '(', ']': '[', '}': '{'}\n        for char in s:\n            if char in mapping:\n                if not stack or stack[-1] != mapping[char]:\n                    return False\n                stack.pop()\n            elif char in '([{':\n                stack.append(char)\n        return not stack\n    ```\n\n    *Refinement for conciseness:*\n    Can use `collections.deque` for stack, but list is fine.\n    Can use a set for opening brackets.\n    Can simplify the logic.\n\n    *Alternative approach:*\n    Just iterate and count? No, nesting matters. Stack is necessary.\n\n    *Optimized Logic:*\n    ```python\n    def is_balanced(s: str) -> bool:\n        stack = []\n        opening = set('([{')\n        closing = set(')]}')\n        pairs = {')': '(', ']': '[', '}': '{'}\n        \n        for char in s:\n            if char in opening:\n                stack.append(char)\n            elif char in closing:\n                if not stack or stack[-1] != pairs[char]:\n                    return False\n                stack.pop()\n        return not stack\n    ```\n    This is clear and concise.\n\n    *Even more concise?*\n    Using a single dictionary for mapping is cleaner.\n    ```python\n    def is_balanced(s: str) -> bool:\n        stack = []\n        pairs = {'(': ')', '[': ']', '{': '}'}\n        for char in s:\n            if char in pairs:\n                stack.append(char)\n            elif char in pairs.values():\n                if stack and stack[-1] == pairs.get(char):\n                    stack.pop()\n                else:\n                    return False\n        return not stack\n    ```\n    Wait, the logic `pairs.get(char)` is wrong because `char` is the closing bracket. If `char` is `)`, `pairs.get(')')` returns None.\n    Correct mapping logic:\n    If closing bracket, look up its match. If opening, push.\n\n    Let's stick to the first draft logic but make it tight.\n\n    ```python\n    def is_balanced(s: str) -> bool:\n        stack, opening = [], '({['\n        for c in s:\n            if c in opening:\n                stack.append(c)\n            elif c in ')]}':\n                if stack and stack[-1] == opening.find(c): # This is tricky\n                    stack.pop()\n                else:\n                    return False\n        return not stack\n    ```\n    `opening.find` is O(N) inside the loop.\n    Better to just use a dict or direct check.\n\n    ```python\n    def is_balanced(s: str) -> bool:\n        stack = []\n        open_brackets = '({['\n        close_brackets = ')]}'\n        matches = {')': '(', ']': '[', '}': '{'}\n        \n        for char in s:\n            if char in open_brackets:\n                stack.append(char)\n            elif char in matches:\n                if not stack or stack[-1] != matches[char]:\n                    return False\n                stack.pop()\n        return not stack\n    ```\n    This is robust.\n\n    Let's try to make it one-liner-ish or very compact.\n    Using `itertools`? No.\n    Just",
+        "done_reason": "length",
+        "ttft_s": 0.086,
+        "wall_s": 27.533,
+        "load_s": 0.006,
+        "total_s": 27.532,
+        "prompt_eval_count": 45,
+        "prompt_eval_s": 0.057,
+        "prompt_tps": 792.14,
+        "eval_count": 1024,
+        "eval_s": 27.448,
+        "eval_tps": 37.31,
+        "resources": {
+          "samples": 135,
+          "peak_vram_used_mib": 3021.0,
+          "min_vram_free_mib": 915.0,
+          "peak_gpu_util_pct": 97.0,
+          "peak_ram_used_mb": 9215.2,
+          "min_ram_avail_mb": 7005.7
+        }
+      },
+      {
+        "name": "long_multi_needle",
+        "target_tokens": 6225,
+        "needles": {
+          "start": "ALPHA_2824_KESTREL",
+          "mid": "BETA_5506_VECTOR",
+          "end": "GAMMA_4657_PULSE",
+          "sum_value": 531
+        },
+        "parsed": {
+          "token_start": "ALPHA_2824_KESTREL",
+          "token_mid": "BETA_5506_VECTOR",
+          "token_end": "GAMMA_4657_PULSE",
+          "part_sum": 531
+        },
+        "checks": {
+          "start_ok": true,
+          "mid_ok": true,
+          "end_ok": true,
+          "sum_ok": true
+        },
+        "score": "4/4",
+        "silent_truncation_suspected": false,
+        "content": "{\n  \"token_start\": \"ALPHA_2824_KESTREL\",\n  \"token_mid\": \"BETA_5506_VECTOR\",\n  \"token_end\": \"GAMMA_4657_PULSE\",\n  \"part_sum\": 531\n}",
+        "thinking": "",
+        "done_reason": "stop",
+        "ttft_s": 51.986,
+        "wall_s": 53.998,
+        "load_s": 0.007,
+        "total_s": 53.972,
+        "prompt_eval_count": 6014,
+        "prompt_eval_s": 51.915,
+        "prompt_tps": 115.84,
+        "eval_count": 67,
+        "eval_s": 2.012,
+        "eval_tps": 33.29,
+        "resources": {
+          "samples": 255,
+          "peak_vram_used_mib": 3027.0,
+          "min_vram_free_mib": 909.0,
+          "peak_gpu_util_pct": 100.0,
+          "peak_ram_used_mb": 9547.7,
+          "min_ram_avail_mb": 6673.1
+        }
+      }
+    ]
+  },
+  {
+    "tag": "ctx32768_kvq4_0_fa1_fit128",
+    "status": "OK",
+    "ps": {
+      "name": "qwen3.5-4b-salieri:q4_k_m",
+      "model": "qwen3.5-4b-salieri:q4_k_m",
+      "size": 3280218356,
+      "digest": "8e7017a214a1245b2f728967f57f2ec836fb443bf98b2f9de341c3e63d884939",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "4.3B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-12-19T22:03:47.1523558+05:30",
+      "size_vram": 3280218356,
+      "context_length": 32768,
+      "runner": "llamacpp",
+      "gpu_offload_pct": 100.0,
+      "size_mib": 3128.3,
+      "size_vram_mib": 3128.3
+    },
+    "tests": [
+      {
+        "name": "short_warm_nothink",
+        "content": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    pairs = {')': '(', ']': '[', '}': '{'}\n    \n    for char in s:\n        if char in pairs:\n            if not stack or stack[-1] != pairs[char]:\n                return False\n            stack.pop()\n        elif char in '([{':\n            stack.append(char)\n    \n    return len(stack) == 0\n```",
+        "thinking": "",
+        "done_reason": "stop",
+        "ttft_s": 0.509,
+        "wall_s": 3.16,
+        "load_s": 0.006,
+        "total_s": 3.147,
+        "prompt_eval_count": 47,
+        "prompt_eval_s": 0.463,
+        "prompt_tps": 101.57,
+        "eval_count": 101,
+        "eval_s": 2.651,
+        "eval_tps": 38.1,
+        "resources": {
+          "samples": 16,
+          "peak_vram_used_mib": 3195.0,
+          "min_vram_free_mib": 741.0,
+          "peak_gpu_util_pct": 96.0,
+          "peak_ram_used_mb": 9187.1,
+          "min_ram_avail_mb": 7033.8
+        }
+      },
+      {
+        "name": "short_warm_think",
+        "content": "",
+        "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Function name: `is_balanced`\n    *   Input: `s` (string)\n    *   Output: `bool`\n    *   Task: Check if brackets `()`, `[]`, and `{}` are balanced.\n    *   Constraint: Ignore all other characters.\n    *   Constraint: Output only the code block.\n    *   Constraint: Concise.\n\n2.  **Algorithm:**\n    *   Iterate through the string.\n    *   Maintain a stack (or counter, but stack is more general for multiple types).\n    *   If an opening bracket is encountered, push it to the stack.\n    *   If a closing bracket is encountered:\n        *   Check if the stack is empty (if so, it's unbalanced).\n        *   Pop the top element.\n        *   Check if the popped element matches the current closing bracket type.\n    *   After iterating through the string, check if the stack is empty.\n    *   Handle non-bracket characters by ignoring them.\n\n3.  **Drafting the Code:**\n    *   Import `collections.deque` or just use a list as a stack. A list is fine for conciseness.\n    *   Define the mapping for closing to opening brackets: `{'(': ')', '[': ']', '{': '}'}`.\n    *   Iterate `char` in `s`.\n    *   Logic flow:\n        ```python\n        stack = []\n        for char in s:\n            if char in '([{':\n                stack.append(char)\n            elif char in ')]}':\n                if not stack or stack[-1] != matching_opening(char):\n                    return False\n                stack.pop()\n        return len(stack) == 0\n        ```\n    *   Refining for conciseness.\n\n4.  **Optimization:**\n    *   Can use a single dictionary mapping closing brackets to opening brackets.\n    *   Can use a `defaultdict` or just a standard dict.\n    *   Actually, a standard list is very concise.\n\n    ```python\n    def is_balanced(s: str) -> bool:\n        stack = []\n        pairs = {')': '(', ']': '[', '}': '{'}\n        for c in s:\n            if c in pairs:\n                if not stack or stack[-1] != pairs[c]:\n                    return False\n                stack.pop()\n            elif c in '([{':\n                stack.append(c)\n        return not stack\n    ```\n\n    Is there a more concise way?\n    Using `collections.deque` is slightly more explicit for stacks but adds import.\n    Using a stack of characters is standard.\n\n    Let's try to make it very tight.\n\n    ```python\n    def is_balanced(s: str) -> bool:\n        stack = []\n        mapping = {')': '(', ']': '[', '}': '{'}\n        for c in s:\n            if c in mapping:\n                if not stack or stack.pop() != mapping[c]:\n                    return False\n            elif c in '([{':\n                stack.append(c)\n        return not stack\n    ```\n    Wait, `stack.pop() != mapping[c]` inside the check works if the stack isn't empty. If stack is empty, `pop()` raises IndexError. So `if not stack or stack.pop() != mapping[c]` works correctly (short-circuit evaluation).\n    However, if `stack.pop()` returns something that matches, we don't need to do anything else. If it doesn't match, we return False.\n\n    Let's refine the \"ignore all other characters\" part. The `if` conditions handle that naturally.\n\n    Is there a way to do this without an explicit loop over non-matching chars? No, we need to iterate.\n    Actually, we can just iterate and check membership in the bracket sets.\n\n    Let's verify the logic:\n    Input: `({})`\n    1. `(` -> push `(`\n    2. `{` -> push `{`\n    3. `}` -> `pairs['}']` is `{`. Stack top is `{`. Match. Pop. Stack empty.\n    4. `)` -> `pairs[')']` is `(`. Stack empty. `not stack` is True. Return False?\n    Wait, `if not stack or stack.pop() != mapping[c]`.\n    If stack is empty, `not stack` is True, condition is True, returns False. Correct.\n\n    Input: `([)]`\n    1. `(` -> push `(`\n    2. `[` -> push `[`",
+        "done_reason": "length",
+        "ttft_s": 0.103,
+        "wall_s": 28.581,
+        "load_s": 0.006,
+        "total_s": 28.58,
+        "prompt_eval_count": 45,
+        "prompt_eval_s": 0.067,
+        "prompt_tps": 670.08,
+        "eval_count": 1024,
+        "eval_s": 28.478,
+        "eval_tps": 35.96,
+        "resources": {
+          "samples": 139,
+          "peak_vram_used_mib": 3195.0,
+          "min_vram_free_mib": 741.0,
+          "peak_gpu_util_pct": 97.0,
+          "peak_ram_used_mb": 9371.1,
+          "min_ram_avail_mb": 6849.8
+        }
+      },
+      {
+        "name": "long_multi_needle",
+        "target_tokens": 24903,
+        "needles": {
+          "start": "ALPHA_2824_KESTREL",
+          "mid": "BETA_5506_VECTOR",
+          "end": "GAMMA_4657_PULSE",
+          "sum_value": 531
+        },
+        "parsed": {
+          "token_start": "ALPHA_2824_KESTREL",
+          "token_mid": "BETA_5506_VECTOR",
+          "token_end": "GAMMA_4657_PULSE",
+          "part_sum": 531
+        },
+        "checks": {
+          "start_ok": true,
+          "mid_ok": true,
+          "end_ok": true,
+          "sum_ok": true
+        },
+        "score": "4/4",
+        "silent_truncation_suspected": false,
+        "content": "{\n  \"token_start\": \"ALPHA_2824_KESTREL\",\n  \"token_mid\": \"BETA_5506_VECTOR\",\n  \"token_end\": \"GAMMA_4657_PULSE\",\n  \"part_sum\": 531\n}",
+        "thinking": "",
+        "done_reason": "stop",
+        "ttft_s": 256.06,
+        "wall_s": 258.56,
+        "load_s": 0.008,
+        "total_s": 258.548,
+        "prompt_eval_count": 23564,
+        "prompt_eval_s": 255.978,
+        "prompt_tps": 92.05,
+        "eval_count": 67,
+        "eval_s": 2.499,
+        "eval_tps": 26.82,
+        "resources": {
+          "samples": 1240,
+          "peak_vram_used_mib": 3201.0,
+          "min_vram_free_mib": 735.0,
+          "peak_gpu_util_pct": 100.0,
+          "peak_ram_used_mb": 9620.7,
+          "min_ram_avail_mb": 6600.2
+        }
+      }
+    ]
+  }
+]

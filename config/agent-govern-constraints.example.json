@@ -1,0 +1,10 @@
+{
+  "action": "govern-constraints",
+  "workflow": "demo",
+  "agent": "worker",
+  "revision": 1,
+  "constraints": [
+    "Do not delete existing records."
+  ],
+  "reviewed": true
+}

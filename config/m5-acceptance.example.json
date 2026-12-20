@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "release_id": null,
+  "plan_id": null,
+  "host_hash": null,
+  "environment": "simulated",
+  "gates": {
+    "pinned_build": {
+      "status": "pending",
+      "evidence": null
+    },
+    "windows_containment": {
+      "status": "pending",
+      "evidence": null
+    },
+    "wddm_budget": {
+      "status": "pending",
+      "evidence": null
+    },
+    "shared_memory": {
+      "status": "pending",
+      "evidence": null
+    },
+    "worker_qualification": {
+      "status": "pending",
+      "evidence": null
+    },
+    "architect_qualification": {
+      "status": "pending",
+      "evidence": null
+    },
+    "switching": {
+      "status": "pending",
+      "evidence": null
+    },
+    "cancellation": {
+      "status": "pending",
+      "evidence": null
+    },
+    "failure_injection": {
+      "status": "pending",
+      "evidence": null
+    },
+    "zcode_remote": {
+      "status": "pending",
+      "evidence": null
+    },
+    "zcode_context": {
+      "status": "pending",
+      "evidence": null
+    },
+    "repository_comparison": {
+      "status": "pending",
+      "evidence": null
+    },
+    "rollback": {
+      "status": "pending",
+      "evidence": null
+    },
+    "security_review": {
+      "status": "pending",
+      "evidence": null
+    }
+  },
+  "soak": null
+}

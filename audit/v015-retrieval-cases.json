@@ -1,0 +1,1592 @@
+{
+  "schema": 1,
+  "classification": "AST-derived exact-identifier smoke benchmark; synthetic absent queries; not independently reviewed or representative semantic corpus",
+  "sources": [
+    {
+      "path": "alie/__init__.py",
+      "sha256": "fa433bbac36974f4fc590c79e9ed35d42efd945bf2c6d80c0fb2926108d4ee96"
+    },
+    {
+      "path": "alie/acquire.py",
+      "sha256": "bb5b47eb35a5a385807839bf68ad66ce5b5f7f92084db5fc6243db6144732e51"
+    },
+    {
+      "path": "alie/agent_cli.py",
+      "sha256": "a07fd0f8a0201c1140508704498ae7f705291c3ff8d1859f4d2244db9e99622a"
+    },
+    {
+      "path": "alie/agent_client.py",
+      "sha256": "b021de97641e3628d14e417651d0a9d74d19162049d969793a98d2018cd51756"
+    },
+    {
+      "path": "alie/agent_store.py",
+      "sha256": "f0414c5296a2db25614e14d28e9ff58a4c3b30d6fe533fe1c1fd59dc2c52557c"
+    },
+    {
+      "path": "alie/architect.py",
+      "sha256": "db469e30f9c676e1fe6e60e40999412ee3106f0023aa0d815ec18eacaa9a951b"
+    },
+    {
+      "path": "alie/artifacts.py",
+      "sha256": "0bb3df6e07ea749bf5b7abf59b71a9dc41967e3757a0dbe794dc8eb7374c1fa4"
+    },
+    {
+      "path": "alie/calibration.py",
+      "sha256": "3d5a9007721405e960281366fd84cff9a23b58c32f00d7ba3277e898cb26f1f4"
+    },
+    {
+      "path": "alie/cli.py",
+      "sha256": "2920eb09ac6f3baa86ce786e2802ab811d255601f5ad2a5e04dcc09025d8dd80"
+    },
+    {
+      "path": "alie/common.py",
+      "sha256": "558f3a0a48886c7df9229f711965c2ad4acf2e5af81aeddc85734c2d3ed5dae7"
+    },
+    {
+      "path": "alie/compression_review.py",
+      "sha256": "21cb287efcef514041bf11069dfc6ed11f7e54358497b95a3f61c738c302445a"
+    },
+    {
+      "path": "alie/configure.py",
+      "sha256": "f11db83ffbd750d5869d944f225b73c34ca5c659c99bb8ce0f40ff1cf8b18cfe"
+    },
+    {
+      "path": "alie/context_probe.py",
+      "sha256": "f0aa6b07422243fda63e97d6dfefc21b478173e305f2e4b6e1e2258544cb5243"
+    },
+    {
+      "path": "alie/controller.py",
+      "sha256": "b7b58a12d77538042e774fb5ef4db16c443279a381acbf0abfeda638ae8ec77e"
+    },
+    {
+      "path": "alie/db_scope.py",
+      "sha256": "240eceb94e9bdde28a2da502df735ea0619189611eaefad872036a823c21ce33"
+    },
+    {
+      "path": "alie/desktop_acceptance.py",
+      "sha256": "2f4323ebba4818fa860a3dce972e757e6f93279984cdafbc2092c6edbef687d0"
+    },
+    {
+      "path": "alie/governor.py",
+      "sha256": "675375b02480ec24c130c2bece4ca2e5bb2e9fa66844a4411aacf9671e0dccfc"
+    },
+    {
+      "path": "alie/hardware.py",
+      "sha256": "f54c82be75163374ddfacc45c1b8d72677f2896e8098f301b47bedf6a1b7b5bd"
+    },
+    {
+      "path": "alie/install.py",
+      "sha256": "44a444f782fbdd3c2ade7a0da8859aed1ac800873b0b7170b624718488f1bccf"
+    },
+    {
+      "path": "alie/knowledge_adaptive.py",
+      "sha256": "4e609e2fd32b87a9a1efbc90c06c84b88a604e276e7b6d92fdc52954b0f1f668"
+    },
+    {
+      "path": "alie/knowledge_assets.py",
+      "sha256": "f8a4ba49c6e16f7e70dc91e57ff57e07aa0f1488918640ef8dbb84015ee69286"
+    },
+    {
+      "path": "alie/knowledge_cli.py",
+      "sha256": "da41524db167ef2e2753ce9eb2a9565a390656e35bcf2af363239a310e34b653"
+    },
+    {
+      "path": "alie/knowledge_documents.py",
+      "sha256": "4fd83ea365f0fffea62240b240c6380b9369db520affb2bcdb6ed97fff701a9a"
+    },
+    {
+      "path": "alie/knowledge_embed.py",
+      "sha256": "efcb2a39bbb69c2a161986465fec9aa17fe095f34ac22cc0f556ea9f659c1220"
+    },
+    {
+      "path": "alie/knowledge_eval.py",
+      "sha256": "4c9c13828719f74eece43ead11e407bc39197c528e50a716bb8d564d48387d33"
+    },
+    {
+      "path": "alie/knowledge_freshness.py",
+      "sha256": "5205c22e9345e268ba1419eaad5d5921b82aded3f7201e4d75dce27703872168"
+    },
+    {
+      "path": "alie/knowledge_mcp.py",
+      "sha256": "f953ca29c1e7d1a514d40431e94e315079298d1f0a365f6f471f1af0f0333e19"
+    },
+    {
+      "path": "alie/knowledge_mcp_probe.py",
+      "sha256": "22b59b66d1500999470c13a28d0a1657d2d5fc8f6128b946bd53bcab3fffbd12"
+    },
+    {
+      "path": "alie/knowledge_native.py",
+      "sha256": "1274827acafbd9de44ecafbbf52f8e9d8f259c3bb6d71581469132cfe4362663"
+    },
+    {
+      "path": "alie/knowledge_relationships.py",
+      "sha256": "fa8a14923d65c8c5db6a508af904e199e0a61a18f49e8be4418a572dfbd18d2b"
+    },
+    {
+      "path": "alie/knowledge_repository.py",
+      "sha256": "3af36fdb0a742df4edc731267ef4ed9af7fa49dd6ff009bc604eb5bc2df53cbe"
+    },
+    {
+      "path": "alie/knowledge_store.py",
+      "sha256": "3b077fc0f9a9dcbb66e60d1c62bfb588bfbb328732318d59a38c53ce2c0992bc"
+    },
+    {
+      "path": "alie/knowledge_web.py",
+      "sha256": "1c3f48c117da022b7f80ecd3d1f2573af691f951bfd145a5805552768380a13d"
+    },
+    {
+      "path": "alie/knowledge_worker.py",
+      "sha256": "4c2013a3cf4b5f99449e0f6565ded083f3e5da2e8b4c7ae6deb047f349a3075d"
+    },
+    {
+      "path": "alie/lab_bench.py",
+      "sha256": "4e2aea02163119bb193c56a1a9670fa86c94554d2bafe8b29067e0ce9dad3682"
+    },
+    {
+      "path": "alie/lab_deploy.py",
+      "sha256": "a0fc58aaf75d129549b935aff28adfa907d2f405e5054a2d9a8aa5a9cf13eee3"
+    },
+    {
+      "path": "alie/lab_monitor.py",
+      "sha256": "c7b7e9f8c5b34cd92ab29df43bdeca725859a8f64525e08bb20224b1dbe7ff40"
+    },
+    {
+      "path": "alie/lab_runtime.py",
+      "sha256": "6c2ba46283c5750336d0c226c296f7a2d7bae77cdcb9bd395f66788807c6dbef"
+    },
+    {
+      "path": "alie/lab_service.py",
+      "sha256": "ebcf57cf4561dc2898ec6375c26d2d90d50833f1b996c70daebee505d9421cfe"
+    },
+    {
+      "path": "alie/ledger.py",
+      "sha256": "f9f7d79b40007d1e597408ff5fcd7933cb3d98bc14cba60790f49e495508f6cf"
+    },
+    {
+      "path": "alie/m3_bundle.py",
+      "sha256": "446e4443e81eee022f8f9ac7436680d34f51e9e3c97455e3ee79a21199814a99"
+    },
+    {
+      "path": "alie/m3_evidence.py",
+      "sha256": "cbe33293c4faf8572917a0fad0becf04af84b530837ee5d086fec89c75ef11c3"
+    },
+    {
+      "path": "alie/m4_deploy.py",
+      "sha256": "687604bfeb2550ef670273c14030dbad757c08a876296521522c2df5df9c127c"
+    },
+    {
+      "path": "alie/m4_probe.py",
+      "sha256": "1402e6ae8e48921c34b35762c05bf233dfc219e4155328f96161da3a9532b3be"
+    },
+    {
+      "path": "alie/m4_service.py",
+      "sha256": "d9b87d7a6aa8d7220df488cb48a1f2eedb4b8d2a1219478ac65884fbea3612fd"
+    },
+    {
+      "path": "alie/m4_workflow.py",
+      "sha256": "452f0bd03b28869be5bd79af0dc2c25dd04688cc873501c7d718ec447967e6c3"
+    },
+    {
+      "path": "alie/m5_acceptance.py",
+      "sha256": "8bbd65a6253fce2ed811bc0abf2395c9bdee228aa316d13266150340a70adf86"
+    },
+    {
+      "path": "alie/m5_checks.py",
+      "sha256": "674ca4b4933119ee6e8b565930b383ca572114f2eb192d80e8d0f39798b7a515"
+    },
+    {
+      "path": "alie/m5_release.py",
+      "sha256": "549e8b60fdbd452b90d917d9db1f63a8313f97eb4a0b684d47295a6a9ac360e3"
+    },
+    {
+      "path": "alie/memory_recall.py",
+      "sha256": "64b753b4f349ef9530f061e44ea69874e2c11ff135d9c4cbf35bce890643ae5f"
+    },
+    {
+      "path": "alie/model_fetch.py",
+      "sha256": "d0a9f051e09c3b7eedb3c3cde8535210e596624249dcc7ad27ebad20822fcbcb"
+    },
+    {
+      "path": "alie/native_build.py",
+      "sha256": "236c86e5f55e03897159e39f633b6c118476def4276e23c631b428104d366802"
+    },
+    {
+      "path": "alie/operations.py",
+      "sha256": "be2ecbfd08ddf0e23173bedef4f15940eb7f344075935c22f28d5564b6e320db"
+    },
+    {
+      "path": "alie/parallel_probe.py",
+      "sha256": "ea11995d6de74c8206513a4fab2c21d6fec382a02a09e0a0158b3da71798b392"
+    },
+    {
+      "path": "alie/parity.py",
+      "sha256": "18acfd5b00323ac3a7f164bc8f58eb1a9eea18d3ba23696c70112d8517034eeb"
+    },
+    {
+      "path": "alie/probe.py",
+      "sha256": "1aa0bf97b849b8d7a54f9f93c7926496f1cab734dfbde27b042f61c815ec6842"
+    },
+    {
+      "path": "alie/profiles.py",
+      "sha256": "7cd2aa6471686a58009abe3d1fd4d01222e2684af2d39145b62c86b1ba83bf96"
+    },
+    {
+      "path": "alie/protocol.py",
+      "sha256": "d8f3dbce051ca1cb2a366dc8900a600acd862c0be11c32c1cb0faa1e956d2cf9"
+    },
+    {
+      "path": "alie/registry.py",
+      "sha256": "3ecc258b7d53adb29e6ad02010919f61ddb4c2b6010e78aa6e78594f671056ce"
+    },
+    {
+      "path": "alie/requests.py",
+      "sha256": "9153b97bdb6011f494be975e170dbee67028deb5dd9a2cbaf83f210e5e919a9f"
+    },
+    {
+      "path": "alie/research_plan.py",
+      "sha256": "d34b0539ef5fa5be938a23f4b3007d3abef93893df35d973c27da86e9ca8f2d8"
+    },
+    {
+      "path": "alie/resource_gate.py",
+      "sha256": "ea04027cbc3f3f588adc8f0e6a6167c62c9bf53f9a193c67881169568c7c7fe6"
+    },
+    {
+      "path": "alie/source_bundle.py",
+      "sha256": "82c82a67a0851aa69e58cd772c78030dded7a12f7c7377c8278965d8452f4950"
+    },
+    {
+      "path": "alie/state_backup.py",
+      "sha256": "b1a6e6fbacf0eb2466e9a4e9ca06376c1806d9584739bfdbb0496f1e52246ca4"
+    },
+    {
+      "path": "alie/test_runner.py",
+      "sha256": "8d01bb580145135acb3031c270d6eab53b64ce55ee3ae19d349ff126b778ac45"
+    },
+    {
+      "path": "alie/winjob.py",
+      "sha256": "1af459ea8f1637924de25b6f6657bbf6fc947072937ca2acb9f22a0db67b2d35"
+    }
+  ],
+  "cases": [
+    {
+      "id": "positive-001",
+      "query": "tokens",
+      "relevant_locators": [
+        "alie/memory_recall.py"
+      ]
+    },
+    {
+      "id": "positive-002",
+      "query": "web_research",
+      "relevant_locators": [
+        "alie/knowledge_mcp.py"
+      ]
+    },
+    {
+      "id": "positive-003",
+      "query": "manifest",
+      "relevant_locators": [
+        "alie/registry.py"
+      ]
+    },
+    {
+      "id": "positive-004",
+      "query": "verify_candidate",
+      "relevant_locators": [
+        "alie/architect.py"
+      ]
+    },
+    {
+      "id": "positive-005",
+      "query": "fetch_model",
+      "relevant_locators": [
+        "alie/model_fetch.py"
+      ]
+    },
+    {
+      "id": "positive-006",
+      "query": "default_gate",
+      "relevant_locators": [
+        "alie/resource_gate.py"
+      ]
+    },
+    {
+      "id": "positive-007",
+      "query": "tool",
+      "relevant_locators": [
+        "alie/probe.py"
+      ]
+    },
+    {
+      "id": "positive-008",
+      "query": "resolve",
+      "relevant_locators": [
+        "alie/memory_recall.py"
+      ]
+    },
+    {
+      "id": "positive-009",
+      "query": "restore_core",
+      "relevant_locators": [
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "positive-010",
+      "query": "code_search",
+      "relevant_locators": [
+        "alie/knowledge_mcp.py"
+      ]
+    },
+    {
+      "id": "positive-011",
+      "query": "signature",
+      "relevant_locators": [
+        "alie/knowledge_repository.py"
+      ]
+    },
+    {
+      "id": "positive-012",
+      "query": "suite",
+      "relevant_locators": [
+        "alie/m3_evidence.py"
+      ]
+    },
+    {
+      "id": "positive-013",
+      "query": "AgentStore",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-014",
+      "query": "monitor_idle",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-015",
+      "query": "adaptive_search",
+      "relevant_locators": [
+        "alie/knowledge_mcp.py"
+      ]
+    },
+    {
+      "id": "positive-016",
+      "query": "public_addresses",
+      "relevant_locators": [
+        "alie/knowledge_web.py"
+      ]
+    },
+    {
+      "id": "positive-017",
+      "query": "assess_release",
+      "relevant_locators": [
+        "alie/m5_acceptance.py"
+      ]
+    },
+    {
+      "id": "positive-018",
+      "query": "restore_bundle",
+      "relevant_locators": [
+        "alie/source_bundle.py"
+      ]
+    },
+    {
+      "id": "positive-019",
+      "query": "ingest",
+      "relevant_locators": [
+        "alie/knowledge_store.py"
+      ]
+    },
+    {
+      "id": "positive-020",
+      "query": "bounded_send",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-021",
+      "query": "DualLabService",
+      "relevant_locators": [
+        "alie/m4_service.py"
+      ]
+    },
+    {
+      "id": "positive-022",
+      "query": "suggest",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-023",
+      "query": "compare",
+      "relevant_locators": [
+        "alie/m3_evidence.py"
+      ]
+    },
+    {
+      "id": "positive-024",
+      "query": "exact",
+      "relevant_locators": [
+        "alie/profiles.py"
+      ]
+    },
+    {
+      "id": "positive-025",
+      "query": "add_manifest",
+      "relevant_locators": [
+        "alie/registry.py"
+      ]
+    },
+    {
+      "id": "positive-026",
+      "query": "trial_profile",
+      "relevant_locators": [
+        "alie/lab_deploy.py"
+      ]
+    },
+    {
+      "id": "positive-027",
+      "query": "start",
+      "relevant_locators": [
+        "alie/winjob.py"
+      ]
+    },
+    {
+      "id": "positive-028",
+      "query": "SSE",
+      "relevant_locators": [
+        "alie/protocol.py"
+      ]
+    },
+    {
+      "id": "positive-029",
+      "query": "import_bundle",
+      "relevant_locators": [
+        "alie/source_bundle.py"
+      ]
+    },
+    {
+      "id": "positive-030",
+      "query": "public_url",
+      "relevant_locators": [
+        "alie/knowledge_web.py"
+      ]
+    },
+    {
+      "id": "positive-031",
+      "query": "verify_choice",
+      "relevant_locators": [
+        "alie/lab_runtime.py"
+      ]
+    },
+    {
+      "id": "positive-032",
+      "query": "next_action",
+      "relevant_locators": [
+        "alie/m4_workflow.py"
+      ]
+    },
+    {
+      "id": "positive-033",
+      "query": "permitted",
+      "relevant_locators": [
+        "alie/m5_release.py"
+      ]
+    },
+    {
+      "id": "positive-034",
+      "query": "index",
+      "relevant_locators": [
+        "alie/knowledge_cli.py"
+      ]
+    },
+    {
+      "id": "positive-035",
+      "query": "scope",
+      "relevant_locators": [
+        "alie/knowledge_store.py"
+      ]
+    },
+    {
+      "id": "positive-036",
+      "query": "cached_web",
+      "relevant_locators": [
+        "alie/knowledge_store.py"
+      ]
+    },
+    {
+      "id": "positive-037",
+      "query": "hybrid_search",
+      "relevant_locators": [
+        "alie/knowledge_mcp.py"
+      ]
+    },
+    {
+      "id": "positive-038",
+      "query": "reconcile",
+      "relevant_locators": [
+        "alie/controller.py"
+      ]
+    },
+    {
+      "id": "positive-039",
+      "query": "entry",
+      "relevant_locators": [
+        "alie/m3_bundle.py"
+      ]
+    },
+    {
+      "id": "positive-040",
+      "query": "setup_lock",
+      "relevant_locators": [
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "positive-041",
+      "query": "run_result",
+      "relevant_locators": [
+        "alie/m3_evidence.py"
+      ]
+    },
+    {
+      "id": "positive-042",
+      "query": "select_memory",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-043",
+      "query": "run_granted",
+      "relevant_locators": [
+        "alie/controller.py"
+      ]
+    },
+    {
+      "id": "positive-044",
+      "query": "ResourceRejected",
+      "relevant_locators": [
+        "alie/agent_client.py"
+      ]
+    },
+    {
+      "id": "positive-045",
+      "query": "ClientAdmission",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-046",
+      "query": "snapshot_state",
+      "relevant_locators": [
+        "alie/state_backup.py"
+      ]
+    },
+    {
+      "id": "positive-047",
+      "query": "SwapRuntime",
+      "relevant_locators": [
+        "alie/lab_runtime.py"
+      ]
+    },
+    {
+      "id": "positive-048",
+      "query": "Profile",
+      "relevant_locators": [
+        "alie/profiles.py"
+      ]
+    },
+    {
+      "id": "positive-049",
+      "query": "benchmark",
+      "relevant_locators": [
+        "alie/lab_bench.py"
+      ]
+    },
+    {
+      "id": "positive-050",
+      "query": "cancel",
+      "relevant_locators": [
+        "alie/ledger.py"
+      ]
+    },
+    {
+      "id": "positive-051",
+      "query": "native_precheck",
+      "relevant_locators": [
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "positive-052",
+      "query": "walk_schema",
+      "relevant_locators": [
+        "alie/requests.py"
+      ]
+    },
+    {
+      "id": "positive-053",
+      "query": "ident",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-054",
+      "query": "parity",
+      "relevant_locators": [
+        "alie/parity.py"
+      ]
+    },
+    {
+      "id": "positive-055",
+      "query": "worker",
+      "relevant_locators": [
+        "alie/knowledge_cli.py"
+      ]
+    },
+    {
+      "id": "positive-056",
+      "query": "name",
+      "relevant_locators": [
+        "alie/requests.py"
+      ]
+    },
+    {
+      "id": "positive-057",
+      "query": "validate_settings",
+      "relevant_locators": [
+        "alie/architect.py"
+      ]
+    },
+    {
+      "id": "positive-058",
+      "query": "add_evidence",
+      "relevant_locators": [
+        "alie/registry.py"
+      ]
+    },
+    {
+      "id": "positive-059",
+      "query": "verify_observed",
+      "relevant_locators": [
+        "alie/knowledge_repository.py"
+      ]
+    },
+    {
+      "id": "positive-060",
+      "query": "watch_parent",
+      "relevant_locators": [
+        "alie/knowledge_worker.py"
+      ]
+    },
+    {
+      "id": "positive-061",
+      "query": "begin",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-062",
+      "query": "normalize_body",
+      "relevant_locators": [
+        "alie/requests.py"
+      ]
+    },
+    {
+      "id": "positive-063",
+      "query": "health_identity",
+      "relevant_locators": [
+        "alie/m5_checks.py"
+      ]
+    },
+    {
+      "id": "positive-064",
+      "query": "strict_json",
+      "relevant_locators": [
+        "alie/common.py"
+      ]
+    },
+    {
+      "id": "positive-065",
+      "query": "deny",
+      "relevant_locators": [
+        "alie/probe.py"
+      ]
+    },
+    {
+      "id": "positive-066",
+      "query": "health",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-067",
+      "query": "model_record",
+      "relevant_locators": [
+        "alie/model_fetch.py"
+      ]
+    },
+    {
+      "id": "positive-068",
+      "query": "safe_arg",
+      "relevant_locators": [
+        "alie/configure.py"
+      ]
+    },
+    {
+      "id": "positive-069",
+      "query": "related_code",
+      "relevant_locators": [
+        "alie/knowledge_mcp.py"
+      ]
+    },
+    {
+      "id": "positive-070",
+      "query": "await_abort",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-071",
+      "query": "trace_sink",
+      "relevant_locators": [
+        "alie/lab_deploy.py"
+      ]
+    },
+    {
+      "id": "positive-072",
+      "query": "export",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-073",
+      "query": "verified_assets",
+      "relevant_locators": [
+        "alie/knowledge_embed.py"
+      ]
+    },
+    {
+      "id": "positive-074",
+      "query": "rank",
+      "relevant_locators": [
+        "alie/profiles.py"
+      ]
+    },
+    {
+      "id": "positive-075",
+      "query": "emit",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-076",
+      "query": "hashed",
+      "relevant_locators": [
+        "alie/configure.py"
+      ]
+    },
+    {
+      "id": "positive-077",
+      "query": "make_manifest",
+      "relevant_locators": [
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "positive-078",
+      "query": "sha256_file",
+      "relevant_locators": [
+        "alie/common.py"
+      ]
+    },
+    {
+      "id": "positive-079",
+      "query": "run_windows",
+      "relevant_locators": [
+        "alie/lab_deploy.py"
+      ]
+    },
+    {
+      "id": "positive-080",
+      "query": "post",
+      "relevant_locators": [
+        "alie/agent_client.py"
+      ]
+    },
+    {
+      "id": "positive-081",
+      "query": "safe_relative",
+      "relevant_locators": [
+        "alie/common.py"
+      ]
+    },
+    {
+      "id": "positive-082",
+      "query": "commit",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-083",
+      "query": "Tools",
+      "relevant_locators": [
+        "alie/knowledge_cli.py"
+      ]
+    },
+    {
+      "id": "positive-084",
+      "query": "operation",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-085",
+      "query": "uncertain",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-086",
+      "query": "stop",
+      "relevant_locators": [
+        "alie/winjob.py"
+      ]
+    },
+    {
+      "id": "positive-087",
+      "query": "verify_registered_architect",
+      "relevant_locators": [
+        "alie/m3_bundle.py"
+      ]
+    },
+    {
+      "id": "positive-088",
+      "query": "budget",
+      "relevant_locators": [
+        "alie/profiles.py"
+      ]
+    },
+    {
+      "id": "positive-089",
+      "query": "error",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-090",
+      "query": "feed",
+      "relevant_locators": [
+        "alie/protocol.py"
+      ]
+    },
+    {
+      "id": "positive-091",
+      "query": "rank_trials",
+      "relevant_locators": [
+        "alie/m3_evidence.py"
+      ]
+    },
+    {
+      "id": "positive-092",
+      "query": "plan",
+      "relevant_locators": [
+        "alie/calibration.py"
+      ]
+    },
+    {
+      "id": "positive-093",
+      "query": "read_json",
+      "relevant_locators": [
+        "alie/common.py"
+      ]
+    },
+    {
+      "id": "positive-094",
+      "query": "acquire",
+      "relevant_locators": [
+        "alie/resource_gate.py"
+      ]
+    },
+    {
+      "id": "positive-095",
+      "query": "parse",
+      "relevant_locators": [
+        "alie/profiles.py"
+      ]
+    },
+    {
+      "id": "positive-096",
+      "query": "limit_parser_process",
+      "relevant_locators": [
+        "alie/knowledge_documents.py"
+      ]
+    },
+    {
+      "id": "positive-097",
+      "query": "local_client",
+      "relevant_locators": [
+        "alie/probe.py"
+      ]
+    },
+    {
+      "id": "positive-098",
+      "query": "security_evidence_valid",
+      "relevant_locators": [
+        "alie/m5_checks.py"
+      ]
+    },
+    {
+      "id": "positive-099",
+      "query": "unload",
+      "relevant_locators": [
+        "alie/lab_runtime.py"
+      ]
+    },
+    {
+      "id": "positive-100",
+      "query": "chunks",
+      "relevant_locators": [
+        "alie/knowledge_store.py"
+      ]
+    },
+    {
+      "id": "positive-101",
+      "query": "private",
+      "relevant_locators": [
+        "alie/m4_probe.py"
+      ]
+    },
+    {
+      "id": "positive-102",
+      "query": "supervised",
+      "relevant_locators": [
+        "alie/knowledge_worker.py"
+      ]
+    },
+    {
+      "id": "positive-103",
+      "query": "render",
+      "relevant_locators": [
+        "alie/configure.py"
+      ]
+    },
+    {
+      "id": "positive-104",
+      "query": "grant",
+      "relevant_locators": [
+        "alie/ledger.py"
+      ]
+    },
+    {
+      "id": "positive-105",
+      "query": "MEMORYSTATUSEX",
+      "relevant_locators": [
+        "alie/hardware.py"
+      ]
+    },
+    {
+      "id": "positive-106",
+      "query": "candidate",
+      "relevant_locators": [
+        "alie/architect.py"
+      ]
+    },
+    {
+      "id": "positive-107",
+      "query": "overview",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-108",
+      "query": "deny_tool",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-109",
+      "query": "install",
+      "relevant_locators": [
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "positive-110",
+      "query": "run_context",
+      "relevant_locators": [
+        "alie/context_probe.py"
+      ]
+    },
+    {
+      "id": "positive-111",
+      "query": "Watchdog",
+      "relevant_locators": [
+        "alie/lab_monitor.py"
+      ]
+    },
+    {
+      "id": "positive-112",
+      "query": "source_read",
+      "relevant_locators": [
+        "alie/knowledge_mcp.py"
+      ]
+    },
+    {
+      "id": "positive-113",
+      "query": "bind_runtime",
+      "relevant_locators": [
+        "alie/m4_deploy.py"
+      ]
+    },
+    {
+      "id": "positive-114",
+      "query": "enqueue",
+      "relevant_locators": [
+        "alie/ledger.py"
+      ]
+    },
+    {
+      "id": "positive-115",
+      "query": "claim_outbound",
+      "relevant_locators": [
+        "alie/knowledge_store.py"
+      ]
+    },
+    {
+      "id": "positive-116",
+      "query": "ingest_document",
+      "relevant_locators": [
+        "alie/knowledge_documents.py"
+      ]
+    },
+    {
+      "id": "positive-117",
+      "query": "create",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-118",
+      "query": "idle",
+      "relevant_locators": [
+        "alie/lab_runtime.py"
+      ]
+    },
+    {
+      "id": "positive-119",
+      "query": "verify_worker_identity",
+      "relevant_locators": [
+        "alie/configure.py"
+      ]
+    },
+    {
+      "id": "positive-120",
+      "query": "configured",
+      "relevant_locators": [
+        "alie/knowledge_cli.py"
+      ]
+    },
+    {
+      "id": "positive-121",
+      "query": "require_text",
+      "relevant_locators": [
+        "alie/requests.py"
+      ]
+    },
+    {
+      "id": "positive-122",
+      "query": "compact_apply",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-123",
+      "query": "release",
+      "relevant_locators": [
+        "alie/resource_gate.py"
+      ]
+    },
+    {
+      "id": "positive-124",
+      "query": "StorageDomainError",
+      "relevant_locators": [
+        "alie/db_scope.py"
+      ]
+    },
+    {
+      "id": "positive-125",
+      "query": "generation",
+      "relevant_locators": [
+        "alie/m4_probe.py"
+      ]
+    },
+    {
+      "id": "positive-126",
+      "query": "auth",
+      "relevant_locators": [
+        "alie/lab_service.py"
+      ]
+    },
+    {
+      "id": "positive-127",
+      "query": "verify_state",
+      "relevant_locators": [
+        "alie/state_backup.py"
+      ]
+    },
+    {
+      "id": "positive-128",
+      "query": "begin_preparation",
+      "relevant_locators": [
+        "alie/ledger.py"
+      ]
+    },
+    {
+      "id": "positive-129",
+      "query": "nonempty",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-130",
+      "query": "build_or_resume",
+      "relevant_locators": [
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "positive-131",
+      "query": "monitor",
+      "relevant_locators": [
+        "alie/lab_monitor.py"
+      ]
+    },
+    {
+      "id": "positive-132",
+      "query": "read_response",
+      "relevant_locators": [
+        "alie/knowledge_web.py"
+      ]
+    },
+    {
+      "id": "positive-133",
+      "query": "build",
+      "relevant_locators": [
+        "alie/knowledge_native.py"
+      ]
+    },
+    {
+      "id": "positive-134",
+      "query": "stage_cuda_libraries",
+      "relevant_locators": [
+        "alie/native_build.py"
+      ]
+    },
+    {
+      "id": "positive-135",
+      "query": "digest",
+      "relevant_locators": [
+        "alie/common.py"
+      ]
+    },
+    {
+      "id": "positive-136",
+      "query": "plan_id",
+      "relevant_locators": [
+        "alie/m4_service.py"
+      ]
+    },
+    {
+      "id": "positive-137",
+      "query": "render_dual",
+      "relevant_locators": [
+        "alie/m4_deploy.py"
+      ]
+    },
+    {
+      "id": "positive-138",
+      "query": "read_json_bounded",
+      "relevant_locators": [
+        "alie/knowledge_cli.py"
+      ]
+    },
+    {
+      "id": "positive-139",
+      "query": "reject_credentials",
+      "relevant_locators": [
+        "alie/knowledge_repository.py"
+      ]
+    },
+    {
+      "id": "positive-140",
+      "query": "sync_repository",
+      "relevant_locators": [
+        "alie/knowledge_repository.py"
+      ]
+    },
+    {
+      "id": "positive-141",
+      "query": "reconcile_inference",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-142",
+      "query": "doctor",
+      "relevant_locators": [
+        "alie/operations.py"
+      ]
+    },
+    {
+      "id": "positive-143",
+      "query": "poll",
+      "relevant_locators": [
+        "alie/controller.py"
+      ]
+    },
+    {
+      "id": "positive-144",
+      "query": "reject_context",
+      "relevant_locators": [
+        "alie/agent_store.py"
+      ]
+    },
+    {
+      "id": "positive-145",
+      "query": "unpack_core",
+      "relevant_locators": [
+        "alie/install.py"
+      ]
+    },
+    {
+      "id": "positive-146",
+      "query": "run_soak",
+      "relevant_locators": [
+        "alie/m5_checks.py"
+      ]
+    },
+    {
+      "id": "positive-147",
+      "query": "number",
+      "relevant_locators": [
+        "alie/profiles.py"
+      ]
+    },
+    {
+      "id": "positive-148",
+      "query": "groups",
+      "relevant_locators": [
+        "alie/test_runner.py"
+      ]
+    },
+    {
+      "id": "positive-149",
+      "query": "verify_snapshot",
+      "relevant_locators": [
+        "alie/source_bundle.py"
+      ]
+    },
+    {
+      "id": "positive-150",
+      "query": "result",
+      "relevant_locators": [
+        "alie/protocol.py"
+      ]
+    },
+    {
+      "id": "positive-151",
+      "query": "WindowsJob",
+      "relevant_locators": [
+        "alie/winjob.py"
+      ]
+    },
+    {
+      "id": "positive-152",
+      "query": "verify_bundle",
+      "relevant_locators": [
+        "alie/m3_bundle.py"
+      ]
+    },
+    {
+      "id": "positive-153",
+      "query": "summarize",
+      "relevant_locators": [
+        "alie/lab_bench.py"
+      ]
+    },
+    {
+      "id": "positive-154",
+      "query": "normalize",
+      "relevant_locators": [
+        "alie/requests.py"
+      ]
+    },
+    {
+      "id": "positive-155",
+      "query": "neighbors",
+      "relevant_locators": [
+        "alie/knowledge_store.py"
+      ]
+    },
+    {
+      "id": "positive-156",
+      "query": "check_domain",
+      "relevant_locators": [
+        "alie/db_scope.py"
+      ]
+    },
+    {
+      "id": "positive-157",
+      "query": "verify_artifacts",
+      "relevant_locators": [
+        "alie/artifacts.py"
+      ]
+    },
+    {
+      "id": "positive-158",
+      "query": "deactivate",
+      "relevant_locators": [
+        "alie/knowledge_store.py"
+      ]
+    },
+    {
+      "id": "positive-159",
+      "query": "fetch",
+      "relevant_locators": [
+        "alie/knowledge_web.py"
+      ]
+    },
+    {
+      "id": "positive-160",
+      "query": "Registry",
+      "relevant_locators": [
+        "alie/registry.py"
+      ]
+    },
+    {
+      "id": "negative-001",
+      "query": "zzalieabsentqualificationsymbol001xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-002",
+      "query": "zzalieabsentqualificationsymbol002xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-003",
+      "query": "zzalieabsentqualificationsymbol003xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-004",
+      "query": "zzalieabsentqualificationsymbol004xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-005",
+      "query": "zzalieabsentqualificationsymbol005xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-006",
+      "query": "zzalieabsentqualificationsymbol006xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-007",
+      "query": "zzalieabsentqualificationsymbol007xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-008",
+      "query": "zzalieabsentqualificationsymbol008xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-009",
+      "query": "zzalieabsentqualificationsymbol009xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-010",
+      "query": "zzalieabsentqualificationsymbol010xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-011",
+      "query": "zzalieabsentqualificationsymbol011xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-012",
+      "query": "zzalieabsentqualificationsymbol012xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-013",
+      "query": "zzalieabsentqualificationsymbol013xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-014",
+      "query": "zzalieabsentqualificationsymbol014xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-015",
+      "query": "zzalieabsentqualificationsymbol015xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-016",
+      "query": "zzalieabsentqualificationsymbol016xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-017",
+      "query": "zzalieabsentqualificationsymbol017xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-018",
+      "query": "zzalieabsentqualificationsymbol018xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-019",
+      "query": "zzalieabsentqualificationsymbol019xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-020",
+      "query": "zzalieabsentqualificationsymbol020xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-021",
+      "query": "zzalieabsentqualificationsymbol021xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-022",
+      "query": "zzalieabsentqualificationsymbol022xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-023",
+      "query": "zzalieabsentqualificationsymbol023xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-024",
+      "query": "zzalieabsentqualificationsymbol024xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-025",
+      "query": "zzalieabsentqualificationsymbol025xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-026",
+      "query": "zzalieabsentqualificationsymbol026xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-027",
+      "query": "zzalieabsentqualificationsymbol027xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-028",
+      "query": "zzalieabsentqualificationsymbol028xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-029",
+      "query": "zzalieabsentqualificationsymbol029xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-030",
+      "query": "zzalieabsentqualificationsymbol030xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-031",
+      "query": "zzalieabsentqualificationsymbol031xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-032",
+      "query": "zzalieabsentqualificationsymbol032xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-033",
+      "query": "zzalieabsentqualificationsymbol033xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-034",
+      "query": "zzalieabsentqualificationsymbol034xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-035",
+      "query": "zzalieabsentqualificationsymbol035xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-036",
+      "query": "zzalieabsentqualificationsymbol036xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-037",
+      "query": "zzalieabsentqualificationsymbol037xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-038",
+      "query": "zzalieabsentqualificationsymbol038xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-039",
+      "query": "zzalieabsentqualificationsymbol039xq",
+      "relevant_locators": []
+    },
+    {
+      "id": "negative-040",
+      "query": "zzalieabsentqualificationsymbol040xq",
+      "relevant_locators": []
+    }
+  ]
+}

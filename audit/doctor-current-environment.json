@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "os": "Linux",
+  "release": "6.18.64",
+  "cpu": "",
+  "logical_cpus": 5,
+  "ram_total": 6236819456,
+  "ram_available": 4944019456,
+  "commit_available": null,
+  "disk_free": 32004177920,
+  "gpus": [],
+  "probe_errors": [
+    "nvidia-smi unavailable or invalid"
+  ],
+  "wddm_process_budget": null,
+  "measured_monotonic": 5707.952565643,
+  "measured_unix": 1797145055.5135217
+}

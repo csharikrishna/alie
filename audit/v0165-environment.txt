@@ -1,0 +1,12 @@
+Python 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
+OS Linux-6.18.64-x86_64-with-glibc2.41
+SQLite 3.46.1
+mcp not installed
+trafilatura not installed
+tree_sitter not installed
+fastembed not installed
+pip_audit not installed
+cryptography available
+packaging available
+PowerShell None
+Git /usr/bin/git

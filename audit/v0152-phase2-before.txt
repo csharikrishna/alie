@@ -1,0 +1,176 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+_____________________ test_orphan_checkpoint_not_recreated _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_orphan_checkpoint_not_rec0')
+
+    def test_orphan_checkpoint_not_recreated(tmp_path):
+        s=AgentStore(tmp_path/'agent.db');s.create('w','a',config())
+        with sqlite3.connect(s.path) as db:db.execute('DELETE FROM agent_states')
+>       with pytest.raises(ContractError):s.create('w','a',config())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_revalidation.py:28: Failed
+______________________ test_missing_middle_event_detected ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_missing_middle_event_dete0')
+
+    def test_missing_middle_event_detected(tmp_path):
+        s,state=setup_history(tmp_path)
+        with sqlite3.connect(s.path) as db:db.execute('DELETE FROM agent_events WHERE revision=1')
+>       with pytest.raises(ContractError):s.get('w','a')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_revalidation.py:34: Failed
+________________ test_commit_enforces_requested_output_reserve _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_commit_enforces_requested0')
+
+    def test_commit_enforces_requested_output_reserve(tmp_path):
+        s=AgentStore(tmp_path/'agent.db');s.create('w','a',config());s.append_user('w','a',0,'question')
+        i=s.begin('w','a',1);r=response();r['usage']={'prompt_tokens':8100,'completion_tokens':10,'total_tokens':8110}
+>       with pytest.raises(ContractError):s.commit('w','a',2,i['checkpoint']['operation']['id'],r)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_revalidation.py:40: Failed
+___________________ test_compaction_proposal_requires_usage ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_compaction_proposal_requi0')
+
+    def test_compaction_proposal_requires_usage(tmp_path):
+        s,state=setup_history(tmp_path);p=s.compact_plan('w','a',state['revision'],1)
+        r=response(text=json.dumps(summary(p)));r.pop('usage')
+>       with pytest.raises(ContractError):propose(s,'w','a',state['revision'],1,8090,'k'*40,lambda *args:r)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_revalidation.py:47: Failed
+___________ test_compaction_proposal_checks_revision_after_inference ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_compaction_proposal_check0')
+
+    def test_compaction_proposal_checks_revision_after_inference(tmp_path):
+        s,state=setup_history(tmp_path);rev=state['revision'];p=s.compact_plan('w','a',rev,1)
+        def transport(*args):
+            s.append_user('w','a',rev,'changed during proposal')
+            return response(text=json.dumps(summary(p)))
+>       with pytest.raises(ContractError,match='stale'):propose(s,'w','a',rev,1,8090,'k'*40,transport)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_revalidation.py:55: Failed
+________________ test_corrupt_archive_blocks_further_compaction ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_corrupt_archive_blocks_fu0')
+
+    def test_corrupt_archive_blocks_further_compaction(tmp_path):
+        s,state=setup_history(tmp_path);state=compact(s,state)
+        for _ in range(2):state=turn(s,content='another '+'x '*600,answer='reply '+'y '*600)
+        with sqlite3.connect(s.path) as db:
+            raw=json.loads(db.execute('SELECT payload FROM agent_archive').fetchone()[0]);raw['messages'][0]['content']='tampered';db.execute('UPDATE agent_archive SET payload=?',(canonical(raw),))
+>       with pytest.raises(ContractError,match='archive digest'):s.compact_plan('w','a',state['revision'],1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_revalidation.py:63: Failed
+___________________ test_command_file_link_ancestor_rejected ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_command_file_link_ancesto0')
+
+    def test_command_file_link_ancestor_rejected(tmp_path):
+        real=tmp_path/'real';real.mkdir();(real/'command.json').write_text('{}');link=tmp_path/'link'
+        try:link.symlink_to(real,target_is_directory=True)
+        except OSError:pytest.skip('symlinks unavailable')
+>       with pytest.raises(ContractError):read_record(link/'command.json')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_phase2_revalidation.py:70: Failed
+____________ test_memory_selection_reduction_allows_context_replan _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_memory_selection_reductio0')
+
+    def test_memory_selection_reduction_allows_context_replan(tmp_path):
+        s,state=setup_history(tmp_path);state=compact(s,state);ref=recall(s,'w','a','anchor0',1)['results'][0]['id']
+        state=s.select_memory('w','a',state['revision'],[ref]);state=s.append_user('w','a',state['revision'],'continue')
+        def reject(*args):raise ContextRejected('limit')
+        with pytest.raises(ContextRejected):run(s,'w','a',state['revision'],8090,'k'*40,reject)
+        state=s.get('w','a');state=s.select_memory('w','a',state['revision'],[])
+>       assert not state['context_rejected']
+E       assert not True
+
+tests/test_phase2_revalidation.py:79: AssertionError
+________________ test_reviewed_memory_retirement_keeps_original ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_reviewed_memory_retiremen0')
+
+    def test_reviewed_memory_retirement_keeps_original(tmp_path):
+        s,state=setup_history(tmp_path);state=compact(s,state);ref=recall(s,'w','a','anchor0',1)['results'][0]['id']
+        state=s.promote_memory('w','a',state['revision'],'semantic','retiretoken',[ref],5,[]);mid=state['reviewed_memories'][0]['id']
+        command={'action':'retire-memory','workflow':'w','agent':'a','revision':state['revision'],'id':mid,'reason':'outdated','reviewed':True}
+>       state=dispatch(s,command,8090)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase2_revalidation.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <alie.agent_store.AgentStore object at 0x7f9011c82e00>
+cmd = {'action': 'retire-memory', 'agent': 'a', 'id': '0f662e8916866470a2e369196a9ae507fe289d2645fbb13cbc0eb65bef1f9610', 'reason': 'outdated', ...}
+port = 8090, key = None
+
+    def dispatch(store,cmd,port,key=None):
+        if not isinstance(cmd,dict):raise ContractError('command object required')
+        action=cmd.get('action');w=cmd.get('workflow');a=cmd.get('agent');rev=cmd.get('revision')
+        fields={'create':('config',),'get':(),'append':('revision','content'),'run':('revision',),'advance':('revision',),'tool-start':('revision',),'tool-deny':('revision','reason'),'tool-result':('revision','operation','content'),'uncertain':('revision','operation'),'reconcile':('revision','operation','note'),'complete':('revision','completion'),'compact-plan':('revision','keep'),'compact-propose':('revision','keep'),'compact-review':('revision','keep','source_hash','summary','requirements'),'compact-apply':('revision','keep','source_hash','summary','reviewed'),'export':(),'events':('after','limit'),'overview':(),'recall':('query','k'),'select-memory':('revision','ids'),'govern-constraints':('revision','constraints','reviewed'),'promote-memory':('revision','category','content','sources','importance','supersedes','reviewed')}
+>       if action not in fields:raise ContractError('unknown agent action')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       alie.common.ContractError: unknown agent action
+
+alie/agent_cli.py:21: ContractError
+_______________________ test_resolve_scans_archive_once ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_resolve_scans_archive_onc0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f90119db950>
+
+    def test_resolve_scans_archive_once(tmp_path,monkeypatch):
+        s,state=setup_history(tmp_path);state=compact(s,state);ref=recall(s,'w','a','anchor0',1)['results'][0]['id']
+        for i in range(3):state=s.promote_memory('w','a',state['revision'],'semantic',f'fact{i}',[ref],5,[])
+        original=s._archives;calls=[]
+        def counted(*args):calls.append(1);yield from original(*args)
+        monkeypatch.setattr(s,'_archives',counted)
+>       s.select_memory('w','a',state['revision'],[r['id'] for r in state['reviewed_memories']]);assert len(calls)==1
+                                                                                                 ^^^^^^^^^^^^^^^^^^^^
+E       assert 4 == 1
+E        +  where 4 = len([1, 1, 1, 1])
+
+tests/test_phase2_revalidation.py:99: AssertionError
+________________ test_recall_offers_selectable_evidence_budget _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_recall_offers_selectable_0')
+
+    def test_recall_offers_selectable_evidence_budget(tmp_path):
+        s=AgentStore(tmp_path/'agent.db');s.create('w','a',config())
+        for i in range(5):state=turn(s,content='common '+ 'x '*2500,answer='result '+'y '*2500)
+        state=compact(s,state);r=recall(s,'w','a','common',8)
+>       assert r['selectable_ids'] and len(r['selectable_ids'])<=6
+               ^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'selectable_ids'
+
+tests/test_phase2_revalidation.py:106: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_phase2_revalidation.py::test_orphan_checkpoint_not_recreated - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_revalidation.py::test_missing_middle_event_detected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_revalidation.py::test_commit_enforces_requested_output_reserve - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_revalidation.py::test_compaction_proposal_requires_usage - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_revalidation.py::test_compaction_proposal_checks_revision_after_inference - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_revalidation.py::test_corrupt_archive_blocks_further_compaction - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_revalidation.py::test_command_file_link_ancestor_rejected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_phase2_revalidation.py::test_memory_selection_reduction_allows_context_replan - assert not True
+FAILED tests/test_phase2_revalidation.py::test_reviewed_memory_retirement_keeps_original - alie.common.ContractError: unknown agent action
+FAILED tests/test_phase2_revalidation.py::test_resolve_scans_archive_once - assert 4 == 1
+ +  where 4 = len([1, 1, 1, 1])
+FAILED tests/test_phase2_revalidation.py::test_recall_offers_selectable_evidence_budget - KeyError: 'selectable_ids'
+11 failed in 2.12s

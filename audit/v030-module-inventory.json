@@ -1,0 +1,1566 @@
+{
+  "modules": [
+    {
+      "file": "alie/__init__.py",
+      "bytes": 100,
+      "lines": 3,
+      "imports": [],
+      "functions": 0
+    },
+    {
+      "file": "alie/acquire.py",
+      "bytes": 2611,
+      "lines": 45,
+      "imports": [
+        ".common",
+        "os",
+        "pathlib",
+        "re",
+        "subprocess",
+        "tempfile"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/agent_cli.py",
+      "bytes": 5781,
+      "lines": 79,
+      "imports": [
+        ".agent_client",
+        ".agent_store",
+        ".common",
+        ".compression_review",
+        ".memory_recall",
+        ".profiles",
+        "argparse",
+        "getpass",
+        "httpx",
+        "json",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "sys"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/agent_client.py",
+      "bytes": 5820,
+      "lines": 83,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".lab_runtime",
+        ".profiles",
+        ".protocol",
+        "httpx",
+        "time"
+      ],
+      "functions": 4
+    },
+    {
+      "file": "alie/agent_store.py",
+      "bytes": 25791,
+      "lines": 351,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".memory_recall",
+        ".profiles",
+        ".protocol",
+        ".requests",
+        "contextlib",
+        "hashlib",
+        "itertools",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "time",
+        "uuid"
+      ],
+      "functions": 40
+    },
+    {
+      "file": "alie/architect.py",
+      "bytes": 7455,
+      "lines": 136,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".profiles",
+        "copy",
+        "pathlib"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/artifacts.py",
+      "bytes": 1834,
+      "lines": 34,
+      "imports": [
+        ".common",
+        "pathlib",
+        "re"
+      ],
+      "functions": 1
+    },
+    {
+      "file": "alie/backup_set.py",
+      "bytes": 6110,
+      "lines": 91,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".knowledge_cli",
+        ".profiles",
+        ".state_backup",
+        "contextlib",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "sqlite3",
+        "tempfile"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/calibration.py",
+      "bytes": 15507,
+      "lines": 223,
+      "imports": [
+        ".calibration_measurements",
+        ".common",
+        ".hardware",
+        ".hardware_profiles",
+        ".install",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".profiles",
+        ".requests",
+        ".runtime_retirement",
+        ".worker_tuning",
+        "pathlib",
+        "platform",
+        "secrets",
+        "statistics",
+        "time"
+      ],
+      "functions": 10
+    },
+    {
+      "file": "alie/calibration_measurements.py",
+      "bytes": 4295,
+      "lines": 77,
+      "imports": [
+        ".common",
+        ".governor",
+        ".profiles"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/cli.py",
+      "bytes": 47030,
+      "lines": 436,
+      "imports": [
+        ".",
+        ".acquire",
+        ".architect",
+        ".backup_set",
+        ".calibration",
+        ".common",
+        ".configure",
+        ".context_probe",
+        ".db_scope",
+        ".hardware",
+        ".hardware_profiles",
+        ".install",
+        ".install_plan",
+        ".installation_backup",
+        ".knowledge_cli",
+        ".lab_bench",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".ledger",
+        ".lifecycle",
+        ".lifecycle_supervisor",
+        ".m3_bundle",
+        ".m3_evidence",
+        ".m4_deploy",
+        ".m4_probe",
+        ".m4_workflow",
+        ".m5_acceptance",
+        ".m5_checks",
+        ".m5_release",
+        ".migrations",
+        ".model_fetch",
+        ".model_memory",
+        ".native_build",
+        ".native_bundle",
+        ".operations",
+        ".parallel_probe",
+        ".parity",
+        ".probe",
+        ".profiles",
+        ".registry",
+        ".resource_profile",
+        ".runtime_retirement",
+        ".source_bundle",
+        ".state_backup",
+        ".supply_chain",
+        ".vulnerability_scan",
+        ".wddm",
+        ".worker_tuning",
+        "__future__",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "sqlite3",
+        "sys"
+      ],
+      "functions": 1
+    },
+    {
+      "file": "alie/common.py",
+      "bytes": 4378,
+      "lines": 114,
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "tempfile"
+      ],
+      "functions": 13
+    },
+    {
+      "file": "alie/compression_review.py",
+      "bytes": 1867,
+      "lines": 28,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".profiles"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/configure.py",
+      "bytes": 4488,
+      "lines": 58,
+      "imports": [
+        ".artifacts",
+        ".common",
+        "hashlib",
+        "pathlib",
+        "re",
+        "secrets",
+        "subprocess",
+        "yaml"
+      ],
+      "functions": 4
+    },
+    {
+      "file": "alie/context_probe.py",
+      "bytes": 2546,
+      "lines": 31,
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".probe",
+        ".profiles"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/controller.py",
+      "bytes": 3008,
+      "lines": 58,
+      "imports": [
+        ".common",
+        ".governor",
+        ".ledger",
+        ".profiles",
+        ".requests",
+        "time",
+        "typing"
+      ],
+      "functions": 10
+    },
+    {
+      "file": "alie/db_scope.py",
+      "bytes": 2807,
+      "lines": 48,
+      "imports": [
+        ".common",
+        "pathlib",
+        "stat"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/desktop_acceptance.py",
+      "bytes": 5890,
+      "lines": 90,
+      "imports": [
+        ".common",
+        ".context_probe",
+        ".knowledge_cli",
+        ".lab_bench",
+        ".m4_probe",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        ".qualification_bundle",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib",
+        "time"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/engineering_eval.py",
+      "bytes": 6090,
+      "lines": 87,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib"
+      ],
+      "functions": 4
+    },
+    {
+      "file": "alie/governor.py",
+      "bytes": 2183,
+      "lines": 35,
+      "imports": [
+        ".common",
+        ".profiles",
+        "__future__"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/hardware.py",
+      "bytes": 6543,
+      "lines": 102,
+      "imports": [
+        ".common",
+        ".hardware_profiles",
+        ".profiles",
+        "__future__",
+        "csv",
+        "ctypes",
+        "pathlib",
+        "platform",
+        "psutil",
+        "re",
+        "shutil",
+        "subprocess",
+        "time"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/hardware_profiles.py",
+      "bytes": 2813,
+      "lines": 53,
+      "imports": [
+        ".common",
+        ".profiles",
+        ".worker_tuning"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/install.py",
+      "bytes": 34485,
+      "lines": 478,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".hardware",
+        ".hardware_profiles",
+        ".knowledge_cli",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".lifecycle",
+        ".lifecycle_supervisor",
+        ".m4_deploy",
+        ".model_fetch",
+        ".native_build",
+        ".native_bundle",
+        ".profiles",
+        ".runtime_retirement",
+        ".source_bundle",
+        ".winjob",
+        ".worker_tuning",
+        "__future__",
+        "argparse",
+        "contextlib",
+        "fcntl",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "platform",
+        "secrets",
+        "shutil",
+        "stat",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "time",
+        "zipfile"
+      ],
+      "functions": 23
+    },
+    {
+      "file": "alie/install_plan.py",
+      "bytes": 6320,
+      "lines": 82,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".hardware_profiles",
+        ".install",
+        ".lab_monitor",
+        ".model_fetch",
+        ".native_bundle",
+        ".runtime_retirement",
+        "pathlib",
+        "platform",
+        "shutil"
+      ],
+      "functions": 1
+    },
+    {
+      "file": "alie/installation_backup.py",
+      "bytes": 10218,
+      "lines": 147,
+      "imports": [
+        ".architect",
+        ".backup_set",
+        ".common",
+        ".hardware_profiles",
+        ".install",
+        ".knowledge_cli",
+        ".lab_deploy",
+        ".lifecycle",
+        ".profiles",
+        ".worker_tuning",
+        "os",
+        "pathlib",
+        "tempfile"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/knowledge_adaptive.py",
+      "bytes": 3473,
+      "lines": 51,
+      "imports": [
+        ".common",
+        ".knowledge_freshness",
+        ".knowledge_store",
+        "re"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/knowledge_assets.py",
+      "bytes": 5531,
+      "lines": 96,
+      "imports": [
+        ".common",
+        "argparse",
+        "hashlib",
+        "huggingface_hub",
+        "importlib.metadata",
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "tempfile"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/knowledge_cli.py",
+      "bytes": 17571,
+      "lines": 258,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".db_scope",
+        ".knowledge_adaptive",
+        ".knowledge_documents",
+        ".knowledge_embed",
+        ".knowledge_eval",
+        ".knowledge_freshness",
+        ".knowledge_integrity",
+        ".knowledge_relationships",
+        ".knowledge_repository",
+        ".knowledge_store",
+        ".knowledge_web",
+        ".profiles",
+        ".research_plan",
+        "argparse",
+        "base64",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "psutil",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "tempfile"
+      ],
+      "functions": 10
+    },
+    {
+      "file": "alie/knowledge_documents.py",
+      "bytes": 7539,
+      "lines": 142,
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        ".parser_isolation",
+        "base64",
+        "defusedxml.ElementTree",
+        "docx",
+        "docx.table",
+        "docx.text.paragraph",
+        "io",
+        "openpyxl",
+        "pathlib",
+        "pptx",
+        "pypdf",
+        "resource",
+        "stat",
+        "sys",
+        "win32api",
+        "win32job",
+        "zipfile"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/knowledge_embed.py",
+      "bytes": 4184,
+      "lines": 72,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".profiles",
+        "fastembed",
+        "fastembed.rerank.cross_encoder",
+        "importlib.metadata",
+        "math",
+        "pathlib",
+        "psutil"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/knowledge_eval.py",
+      "bytes": 3380,
+      "lines": 40,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".profiles",
+        "math",
+        "statistics",
+        "time"
+      ],
+      "functions": 1
+    },
+    {
+      "file": "alie/knowledge_freshness.py",
+      "bytes": 1942,
+      "lines": 37,
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        "hashlib",
+        "pathlib"
+      ],
+      "functions": 1
+    },
+    {
+      "file": "alie/knowledge_integrity.py",
+      "bytes": 4701,
+      "lines": 53,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".knowledge_syntax",
+        "ast",
+        "hashlib",
+        "math",
+        "struct",
+        "time"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/knowledge_mcp.py",
+      "bytes": 3357,
+      "lines": 65,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        "mcp.server.mcpserver",
+        "threading"
+      ],
+      "functions": 13
+    },
+    {
+      "file": "alie/knowledge_mcp_probe.py",
+      "bytes": 2438,
+      "lines": 37,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        "argparse",
+        "asyncio",
+        "json",
+        "mcp.client.session",
+        "mcp.client.stdio",
+        "pathlib",
+        "sys",
+        "tempfile"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/knowledge_native.py",
+      "bytes": 3701,
+      "lines": 48,
+      "imports": [
+        ".common",
+        ".profiles",
+        "argparse",
+        "json",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "string",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "zipfile"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/knowledge_relationships.py",
+      "bytes": 3179,
+      "lines": 49,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".knowledge_syntax",
+        "ast"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/knowledge_repository.py",
+      "bytes": 9330,
+      "lines": 147,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".resource_gate",
+        "contextlib",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "stat",
+        "subprocess",
+        "tempfile"
+      ],
+      "functions": 10
+    },
+    {
+      "file": "alie/knowledge_store.py",
+      "bytes": 32909,
+      "lines": 436,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".knowledge_repository",
+        ".knowledge_syntax",
+        ".knowledge_web",
+        "array",
+        "ast",
+        "bisect",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "struct",
+        "time"
+      ],
+      "functions": 25
+    },
+    {
+      "file": "alie/knowledge_syntax.py",
+      "bytes": 1679,
+      "lines": 44,
+      "imports": [
+        ".common",
+        "ast",
+        "re"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/knowledge_web.py",
+      "bytes": 11305,
+      "lines": 203,
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        ".profiles",
+        "http.client",
+        "ipaddress",
+        "json",
+        "re",
+        "socket",
+        "ssl",
+        "time",
+        "trafilatura",
+        "urllib.parse"
+      ],
+      "functions": 12
+    },
+    {
+      "file": "alie/knowledge_worker.py",
+      "bytes": 4088,
+      "lines": 92,
+      "imports": [
+        ".common",
+        ".knowledge_documents",
+        ".knowledge_embed",
+        ".knowledge_web",
+        ".profiles",
+        ".resource_gate",
+        "base64",
+        "contextlib",
+        "os",
+        "psutil",
+        "resource",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "functions": 4
+    },
+    {
+      "file": "alie/lab_bench.py",
+      "bytes": 2704,
+      "lines": 40,
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        "statistics",
+        "time"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/lab_deploy.py",
+      "bytes": 16556,
+      "lines": 201,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".governor",
+        ".hardware_profiles",
+        ".lab_monitor",
+        ".lab_runtime",
+        ".lab_service",
+        ".ledger",
+        ".profiles",
+        ".resource_gate",
+        ".winjob",
+        ".worker_tuning",
+        "asyncio",
+        "hashlib",
+        "os",
+        "pathlib",
+        "platform",
+        "psutil",
+        "secrets",
+        "subprocess",
+        "time",
+        "uvicorn",
+        "yaml"
+      ],
+      "functions": 7
+    },
+    {
+      "file": "alie/lab_monitor.py",
+      "bytes": 4794,
+      "lines": 83,
+      "imports": [
+        ".common",
+        ".governor",
+        ".hardware",
+        ".hardware_profiles",
+        ".profiles",
+        "asyncio",
+        "platform",
+        "psutil",
+        "pynvml",
+        "time"
+      ],
+      "functions": 10
+    },
+    {
+      "file": "alie/lab_runtime.py",
+      "bytes": 7171,
+      "lines": 118,
+      "imports": [
+        ".common",
+        ".profiles",
+        ".protocol",
+        "asyncio",
+        "httpx"
+      ],
+      "functions": 12
+    },
+    {
+      "file": "alie/lab_service.py",
+      "bytes": 17199,
+      "lines": 294,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".governor",
+        ".requests",
+        ".resource_gate",
+        "asyncio",
+        "fastapi",
+        "fastapi.responses",
+        "hmac",
+        "re",
+        "sqlite3",
+        "starlette.requests",
+        "time",
+        "uuid"
+      ],
+      "functions": 25
+    },
+    {
+      "file": "alie/ledger.py",
+      "bytes": 14203,
+      "lines": 196,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".profiles",
+        "__future__",
+        "contextlib",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "time",
+        "uuid"
+      ],
+      "functions": 21
+    },
+    {
+      "file": "alie/lifecycle.py",
+      "bytes": 6486,
+      "lines": 117,
+      "imports": [
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".profiles",
+        ".resource_gate",
+        "contextlib",
+        "pathlib",
+        "psutil",
+        "time",
+        "uuid"
+      ],
+      "functions": 8
+    },
+    {
+      "file": "alie/lifecycle_supervisor.py",
+      "bytes": 8065,
+      "lines": 144,
+      "imports": [
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".lifecycle",
+        ".profiles",
+        ".runtime_retirement",
+        ".worker_tuning",
+        "argparse",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "subprocess",
+        "sys",
+        "time"
+      ],
+      "functions": 7
+    },
+    {
+      "file": "alie/m3_bundle.py",
+      "bytes": 4583,
+      "lines": 73,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".m3_evidence",
+        ".profiles",
+        ".registry",
+        "pathlib"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/m3_evidence.py",
+      "bytes": 13009,
+      "lines": 198,
+      "imports": [
+        ".architect",
+        ".common",
+        ".governor",
+        ".profiles"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/m4_deploy.py",
+      "bytes": 7262,
+      "lines": 116,
+      "imports": [
+        ".common",
+        ".hardware_profiles",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".lab_runtime",
+        ".lab_service",
+        ".ledger",
+        ".m4_service",
+        ".profiles",
+        ".resource_gate",
+        ".winjob",
+        "asyncio",
+        "pathlib",
+        "platform",
+        "psutil",
+        "subprocess",
+        "time",
+        "uvicorn",
+        "yaml"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/m4_probe.py",
+      "bytes": 2323,
+      "lines": 36,
+      "imports": [
+        ".common",
+        ".probe"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/m4_service.py",
+      "bytes": 2934,
+      "lines": 49,
+      "imports": [
+        ".common",
+        ".lab_service",
+        ".profiles",
+        "asyncio"
+      ],
+      "functions": 4
+    },
+    {
+      "file": "alie/m4_workflow.py",
+      "bytes": 11765,
+      "lines": 146,
+      "imports": [
+        ".common",
+        ".profiles",
+        "pathlib",
+        "re",
+        "yaml"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/m5_acceptance.py",
+      "bytes": 6950,
+      "lines": 84,
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".profiles"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/m5_checks.py",
+      "bytes": 9554,
+      "lines": 149,
+      "imports": [
+        ".common",
+        ".probe",
+        ".profiles",
+        "pathlib",
+        "time"
+      ],
+      "functions": 10
+    },
+    {
+      "file": "alie/m5_release.py",
+      "bytes": 9416,
+      "lines": 177,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".profiles",
+        "contextlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "tempfile"
+      ],
+      "functions": 11
+    },
+    {
+      "file": "alie/memory_recall.py",
+      "bytes": 6967,
+      "lines": 110,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".profiles",
+        "itertools",
+        "re",
+        "time"
+      ],
+      "functions": 7
+    },
+    {
+      "file": "alie/migrations.py",
+      "bytes": 2902,
+      "lines": 51,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".state_backup",
+        "contextlib",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "tempfile"
+      ],
+      "functions": 1
+    },
+    {
+      "file": "alie/model_fetch.py",
+      "bytes": 4262,
+      "lines": 79,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".hardware_profiles",
+        ".resource_gate",
+        "copy",
+        "huggingface_hub",
+        "os",
+        "pathlib",
+        "shutil"
+      ],
+      "functions": 4
+    },
+    {
+      "file": "alie/model_memory.py",
+      "bytes": 4873,
+      "lines": 81,
+      "imports": [
+        ".common",
+        ".profiles",
+        "os",
+        "pathlib",
+        "struct"
+      ],
+      "functions": 8
+    },
+    {
+      "file": "alie/native_build.py",
+      "bytes": 9759,
+      "lines": 149,
+      "imports": [
+        ".common",
+        ".profiles",
+        ".source_bundle",
+        "os",
+        "pathlib",
+        "platform",
+        "re",
+        "shutil",
+        "subprocess",
+        "time"
+      ],
+      "functions": 8
+    },
+    {
+      "file": "alie/native_bundle.py",
+      "bytes": 4275,
+      "lines": 63,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".lab_monitor",
+        ".profiles",
+        ".runtime_retirement",
+        "os",
+        "pathlib",
+        "tempfile"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/operations.py",
+      "bytes": 5855,
+      "lines": 79,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".hardware",
+        ".hardware_profiles",
+        ".install",
+        ".runtime_retirement",
+        "pathlib"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/parallel_probe.py",
+      "bytes": 4244,
+      "lines": 54,
+      "imports": [
+        ".common",
+        ".lab_runtime",
+        ".profiles",
+        ".protocol",
+        "concurrent.futures",
+        "httpx",
+        "threading",
+        "time"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/parity.py",
+      "bytes": 2199,
+      "lines": 33,
+      "imports": [
+        ".common",
+        ".probe"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/parser_isolation.py",
+      "bytes": 2710,
+      "lines": 43,
+      "imports": [
+        ".common",
+        "ctypes",
+        "errno",
+        "sys"
+      ],
+      "functions": 1
+    },
+    {
+      "file": "alie/performance_eval.py",
+      "bytes": 5350,
+      "lines": 73,
+      "imports": [
+        "alie",
+        "alie.agent_store",
+        "alie.common",
+        "alie.knowledge_store",
+        "alie.profiles",
+        "alie.requests",
+        "argparse",
+        "hashlib",
+        "inspect",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "psutil",
+        "sqlite3",
+        "statistics",
+        "subprocess",
+        "sys",
+        "time",
+        "tracemalloc"
+      ],
+      "functions": 5
+    },
+    {
+      "file": "alie/probe.py",
+      "bytes": 5042,
+      "lines": 78,
+      "imports": [
+        ".common",
+        ".protocol",
+        "httpx",
+        "time"
+      ],
+      "functions": 9
+    },
+    {
+      "file": "alie/profiles.py",
+      "bytes": 6501,
+      "lines": 106,
+      "imports": [
+        ".common",
+        ".hardware_profiles",
+        "__future__",
+        "dataclasses",
+        "math"
+      ],
+      "functions": 9
+    },
+    {
+      "file": "alie/protocol.py",
+      "bytes": 8681,
+      "lines": 134,
+      "imports": [
+        ".common",
+        "__future__",
+        "jsonschema"
+      ],
+      "functions": 11
+    },
+    {
+      "file": "alie/qualification_bundle.py",
+      "bytes": 7386,
+      "lines": 104,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        ".lab_bench",
+        ".m5_acceptance",
+        ".m5_checks",
+        ".profiles",
+        "argparse",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/registry.py",
+      "bytes": 3408,
+      "lines": 56,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".profiles",
+        "pathlib"
+      ],
+      "functions": 8
+    },
+    {
+      "file": "alie/requests.py",
+      "bytes": 7952,
+      "lines": 125,
+      "imports": [
+        ".common",
+        ".profiles",
+        "__future__",
+        "jsonschema",
+        "jsonschema.exceptions",
+        "re"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/research_plan.py",
+      "bytes": 4623,
+      "lines": 79,
+      "imports": [
+        ".common",
+        ".knowledge_web",
+        "math",
+        "time",
+        "uuid"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/resource_gate.py",
+      "bytes": 2774,
+      "lines": 78,
+      "imports": [
+        ".common",
+        ".hardware",
+        "errno",
+        "fcntl",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "psutil",
+        "stat",
+        "sys"
+      ],
+      "functions": 7
+    },
+    {
+      "file": "alie/resource_profile.py",
+      "bytes": 9104,
+      "lines": 145,
+      "imports": [
+        ".common",
+        ".hardware",
+        ".profiles",
+        ".wddm",
+        "math",
+        "os",
+        "pathlib",
+        "platform",
+        "psutil",
+        "shutil",
+        "stat",
+        "statistics",
+        "time"
+      ],
+      "functions": 7
+    },
+    {
+      "file": "alie/restart_qualification.py",
+      "bytes": 6264,
+      "lines": 86,
+      "imports": [
+        ".common",
+        ".lifecycle",
+        ".lifecycle_supervisor",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        "argparse",
+        "json",
+        "pathlib",
+        "time"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/runtime_retirement.py",
+      "bytes": 6585,
+      "lines": 123,
+      "imports": [
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".lifecycle",
+        ".profiles",
+        ".resource_gate",
+        "contextlib",
+        "os",
+        "pathlib"
+      ],
+      "functions": 9
+    },
+    {
+      "file": "alie/source_bundle.py",
+      "bytes": 10517,
+      "lines": 171,
+      "imports": [
+        ".common",
+        "__future__",
+        "hashlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "stat",
+        "tempfile",
+        "zipfile"
+      ],
+      "functions": 6
+    },
+    {
+      "file": "alie/state_backup.py",
+      "bytes": 4593,
+      "lines": 83,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".db_scope",
+        ".knowledge_integrity",
+        ".knowledge_store",
+        ".resource_gate",
+        "contextlib",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "tempfile",
+        "time"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/supply_chain.py",
+      "bytes": 5891,
+      "lines": 99,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        ".m5_release",
+        "cryptography.exceptions",
+        "cryptography.hazmat.primitives.asymmetric.ed25519",
+        "hashlib",
+        "importlib",
+        "packaging.markers",
+        "packaging.requirements",
+        "packaging.utils",
+        "pathlib",
+        "tomllib"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/test_runner.py",
+      "bytes": 1314,
+      "lines": 31,
+      "imports": [
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/vulnerability_scan.py",
+      "bytes": 3906,
+      "lines": 58,
+      "imports": [
+        ".common",
+        ".profiles",
+        "importlib.util",
+        "os",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys",
+        "tempfile"
+      ],
+      "functions": 2
+    },
+    {
+      "file": "alie/wddm.py",
+      "bytes": 3352,
+      "lines": 59,
+      "imports": [
+        ".common",
+        ".profiles",
+        "os",
+        "pathlib",
+        "psutil",
+        "re",
+        "subprocess",
+        "time"
+      ],
+      "functions": 3
+    },
+    {
+      "file": "alie/winjob.py",
+      "bytes": 5269,
+      "lines": 89,
+      "imports": [
+        ".common",
+        "os",
+        "psutil",
+        "re",
+        "subprocess",
+        "time",
+        "win32api",
+        "win32con",
+        "win32event",
+        "win32job",
+        "win32process",
+        "winerror"
+      ],
+      "functions": 8
+    },
+    {
+      "file": "alie/worker_tuning.py",
+      "bytes": 2947,
+      "lines": 50,
+      "imports": [
+        ".calibration",
+        ".common",
+        ".hardware_profiles",
+        ".lab_deploy",
+        ".profiles"
+      ],
+      "functions": 3
+    }
+  ],
+  "classification": "static AST imports; not complete dynamic runtime graph"
+}

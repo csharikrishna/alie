@@ -1,0 +1,8 @@
+{
+  "atomic_parent_link": "rejected",
+  "artifact_parent_link": "rejected",
+  "setup_parent_link": "rejected",
+  "direct_secret_ingest": "rejected",
+  "missing_table": "rejected",
+  "redirect_credential": "rejected"
+}

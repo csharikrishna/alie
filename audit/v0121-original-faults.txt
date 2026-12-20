@@ -1,0 +1,421 @@
+FFFFFFFFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+_______________ test_storage_domains_do_not_mix[agent-knowledge] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_storage_domains_do_not_mi0')
+owner = 'agent', other = 'knowledge'
+
+    @pytest.mark.parametrize('owner,other', [('agent','knowledge'),('agent','ledger'),('knowledge','agent'),('knowledge','ledger'),('ledger','agent'),('ledger','knowledge')])
+    def test_storage_domains_do_not_mix(tmp_path,owner,other):
+        p=tmp_path/'state.sqlite';cs={'agent':AgentStore,'ledger':Ledger,'knowledge':lambda p:KnowledgeStore(p,'w')}
+        cs[owner](p);before=tables(p)
+>       with pytest.raises(ContractError,match='storage domain'):cs[other](p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:25: Failed
+________________ test_storage_domains_do_not_mix[agent-ledger] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_storage_domains_do_not_mi1')
+owner = 'agent', other = 'ledger'
+
+    @pytest.mark.parametrize('owner,other', [('agent','knowledge'),('agent','ledger'),('knowledge','agent'),('knowledge','ledger'),('ledger','agent'),('ledger','knowledge')])
+    def test_storage_domains_do_not_mix(tmp_path,owner,other):
+        p=tmp_path/'state.sqlite';cs={'agent':AgentStore,'ledger':Ledger,'knowledge':lambda p:KnowledgeStore(p,'w')}
+        cs[owner](p);before=tables(p)
+>       with pytest.raises(ContractError,match='storage domain'):cs[other](p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:25: Failed
+_______________ test_storage_domains_do_not_mix[knowledge-agent] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_storage_domains_do_not_mi2')
+owner = 'knowledge', other = 'agent'
+
+    @pytest.mark.parametrize('owner,other', [('agent','knowledge'),('agent','ledger'),('knowledge','agent'),('knowledge','ledger'),('ledger','agent'),('ledger','knowledge')])
+    def test_storage_domains_do_not_mix(tmp_path,owner,other):
+        p=tmp_path/'state.sqlite';cs={'agent':AgentStore,'ledger':Ledger,'knowledge':lambda p:KnowledgeStore(p,'w')}
+        cs[owner](p);before=tables(p)
+>       with pytest.raises(ContractError,match='storage domain'):cs[other](p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:25: Failed
+______________ test_storage_domains_do_not_mix[knowledge-ledger] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_storage_domains_do_not_mi3')
+owner = 'knowledge', other = 'ledger'
+
+    @pytest.mark.parametrize('owner,other', [('agent','knowledge'),('agent','ledger'),('knowledge','agent'),('knowledge','ledger'),('ledger','agent'),('ledger','knowledge')])
+    def test_storage_domains_do_not_mix(tmp_path,owner,other):
+        p=tmp_path/'state.sqlite';cs={'agent':AgentStore,'ledger':Ledger,'knowledge':lambda p:KnowledgeStore(p,'w')}
+        cs[owner](p);before=tables(p)
+>       with pytest.raises(ContractError,match='storage domain'):cs[other](p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:25: Failed
+________________ test_storage_domains_do_not_mix[ledger-agent] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_storage_domains_do_not_mi4')
+owner = 'ledger', other = 'agent'
+
+    @pytest.mark.parametrize('owner,other', [('agent','knowledge'),('agent','ledger'),('knowledge','agent'),('knowledge','ledger'),('ledger','agent'),('ledger','knowledge')])
+    def test_storage_domains_do_not_mix(tmp_path,owner,other):
+        p=tmp_path/'state.sqlite';cs={'agent':AgentStore,'ledger':Ledger,'knowledge':lambda p:KnowledgeStore(p,'w')}
+        cs[owner](p);before=tables(p)
+>       with pytest.raises(ContractError,match='storage domain'):cs[other](p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:25: Failed
+______________ test_storage_domains_do_not_mix[ledger-knowledge] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_storage_domains_do_not_mi5')
+owner = 'ledger', other = 'knowledge'
+
+    @pytest.mark.parametrize('owner,other', [('agent','knowledge'),('agent','ledger'),('knowledge','agent'),('knowledge','ledger'),('ledger','agent'),('ledger','knowledge')])
+    def test_storage_domains_do_not_mix(tmp_path,owner,other):
+        p=tmp_path/'state.sqlite';cs={'agent':AgentStore,'ledger':Ledger,'knowledge':lambda p:KnowledgeStore(p,'w')}
+        cs[owner](p);before=tables(p)
+>       with pytest.raises(ContractError,match='storage domain'):cs[other](p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:25: Failed
+_______________________ test_knowledge_rechecks_identity _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_knowledge_rechecks_identi0')
+
+    def test_knowledge_rechecks_identity(tmp_path):
+        p=tmp_path/'knowledge';s=KnowledgeStore(p,'w')
+        with sqlite3.connect(p) as db:db.execute("UPDATE knowledge_identity SET workspace='other'")
+>       with pytest.raises(ContractError,match='different workspace'):s.search('text')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:31: Failed
+___________________ test_truncation_cannot_unlock_dependency ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_truncation_cannot_unlock_0')
+
+    def test_truncation_cannot_unlock_dependency(tmp_path):
+        a=AgentStore(tmp_path/'agents');a.create('w','a',config());a.create('w','b',config(deps=['a']))
+        s=a.append_user('w','a',0,'implement');s=run(a,'w','a',s['revision'],8090,KEY,lambda *x:response(text='partial',finish='length'))
+>       with pytest.raises(ContractError,match='truncated'):a.complete('w','a',s['revision'],{'summary':'finished','evidence':['a'*64]})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:36: Failed
+_________________ test_compaction_cannot_forget_tool_identity __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_compaction_cannot_forget_0')
+
+    def test_compaction_cannot_forget_tool_identity(tmp_path):
+        a=AgentStore(tmp_path/'agents');a.create('w','a',config(tools=[TOOL]));s=a.append_user('w','a',0,'lookup '+('x '*1000))
+        calls=[{'id':'old-call','type':'function','function':{'name':'lookup_demo','arguments':'{"key":"alpha"}'}}]
+        transport=lambda *x:response(text=None,calls=calls,finish='tool_calls')
+        s=run(a,'w','a',s['revision'],8090,KEY,transport);s=a.tool_start('w','a',s['revision']);s=a.tool_result('w','a',s['revision'],s['operation']['id'],'result')
+        s=run(a,'w','a',s['revision'],8090,KEY,lambda *x:response(text='done '+('y '*1000)))
+        s=turn(a,content='next question',answer='next answer');p=a.compact_plan('w','a',s['revision'],1)
+        summary={'facts':[{'text':'lookup completed','sources':list(p['source'])}],'decisions':[],'open_tasks':[],'risks':[],'omitted':[]}
+        s=a.compact_apply('w','a',s['revision'],1,p['source_hash'],summary);assert 'old-call' not in json.dumps(s['messages'])
+        s=a.append_user('w','a',s['revision'],'new lookup')
+>       with pytest.raises(ContractError,match='archived tool'):run(a,'w','a',s['revision'],8090,KEY,transport)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:50: Failed
+__________________ test_search_refuses_corrupted_raw_evidence __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_search_refuses_corrupted_0')
+
+    def test_search_refuses_corrupted_raw_evidence(tmp_path):
+        s=KnowledgeStore(tmp_path/'knowledge','w');body='def alpha():\n    return 1\n';r=s.ingest('code','a.py','a',body,'test',body.encode())
+        assert s.search('alpha')['results'] and s.symbol_lookup('alpha')['results']
+        with sqlite3.connect(s.path) as db:db.execute('UPDATE sources SET raw=? WHERE id=?',(b'wrong',r['source_id']))
+        for retrieve in (lambda:s.search('alpha'),lambda:s.symbol_lookup('alpha')):
+>           with pytest.raises(ContractError,match='raw source integrity'):retrieve()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:58: Failed
+_________________ test_result_commit_failure_never_reexecutes __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_result_commit_failure_nev0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4f68379a70>
+
+    def test_result_commit_failure_never_reexecutes(tmp_path,monkeypatch):
+        p=tmp_path/'agent';a=AgentStore(p);a.create('w','a',config(tools=[knowledge_tool()]));s=a.append_user('w','a',0,'research')
+        s=run(a,'w','a',s['revision'],8090,KEY,lambda *x:response(text=None,calls=[call()],finish='tool_calls'))
+        tools=Tools(KnowledgeStore(tmp_path/'knowledge','w'));calls=[]
+        monkeypatch.setattr(tools,'call',lambda *args:calls.append(args) or {'result':'evidence'})
+        def fail(*args):raise OSError('simulated disk failure')
+        monkeypatch.setattr(AgentStore,'tool_result',fail)
+        with pytest.raises(OSError,match='disk failure'):managed_tool(tools,p,'w','a',s['revision'],True)
+>       current=a.get('w','a');assert current['status']=='UNKNOWN' and current['operation']['kind']=='tool'
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('TOOL_IN_FLIGHT' == 'UNKNOWN'
+E         
+E         - UNKNOWN
+E         + TOOL_IN_FLIGHT)
+
+tests/test_six_pillars.py:73: AssertionError
+_______________________ test_duplicate_encoding_rejected _______________________
+
+    def test_duplicate_encoding_rejected():
+        class R:
+            headers=Message()
+            def read1(self,_):return b''
+            def getheader(self,key,default=None):return self.headers.get(key,default)
+        r=R();r.headers.add_header('Content-Encoding','identity');r.headers.add_header('Content-Encoding','gzip')
+>       with pytest.raises(ContractError,match='encoding'):read_response(r,float('inf'))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+
+tests/test_six_pillars.py:83: Failed
+____ test_ledger_damage_blocks_reasoning_and_trips_containment[wrong_plan] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_ledger_damage_blocks_reas0')
+upstream = (<test_lab.State object at 0x7f4f68246e40>, [42219, 42059])
+damage = 'wrong_plan'
+
+    @pytest.mark.parametrize('damage', ['wrong_plan','missing_control','foreign_table'])
+    def test_ledger_damage_blocks_reasoning_and_trips_containment(tmp_path,upstream,damage):
+        from test_lab import scenario,BODY
+        async def verify(c,ledger,svc,state):
+            assert (await c.get('/health')).status_code==200
+            with sqlite3.connect(ledger.path) as db:
+                if damage=='wrong_plan':db.execute("UPDATE control SET profile=?",('f'*64,))
+                elif damage=='missing_control':db.execute('DELETE FROM control')
+                else:db.execute('CREATE TABLE foreign_state(id INTEGER)')
+            assert (await c.get('/health')).status_code==503
+            await svc.await_abort()
+            assert svc.faulted and state.abort==1
+            assert (await c.post('/v1/chat/completions',json=BODY)).status_code==503
+            assert not state.calls
+>       scenario(tmp_path,upstream,verify)
+
+tests/test_six_pillars.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7f4f6815c2d0>
+ledger = <alie.ledger.Ledger object at 0x7f4f6837b230>
+svc = <alie.lab_service.LabService object at 0x7f4f68071d30>
+state = <test_lab.State object at 0x7f4f68246e40>
+
+    async def verify(c,ledger,svc,state):
+        assert (await c.get('/health')).status_code==200
+        with sqlite3.connect(ledger.path) as db:
+            if damage=='wrong_plan':db.execute("UPDATE control SET profile=?",('f'*64,))
+            elif damage=='missing_control':db.execute('DELETE FROM control')
+            else:db.execute('CREATE TABLE foreign_state(id INTEGER)')
+>       assert (await c.get('/health')).status_code==503
+E       assert 200 == 503
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_six_pillars.py:128: AssertionError
+__ test_ledger_damage_blocks_reasoning_and_trips_containment[missing_control] __
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_ledger_damage_blocks_reas1')
+upstream = (<test_lab.State object at 0x7f4f6830d810>, [33595, 37903])
+damage = 'missing_control'
+
+    @pytest.mark.parametrize('damage', ['wrong_plan','missing_control','foreign_table'])
+    def test_ledger_damage_blocks_reasoning_and_trips_containment(tmp_path,upstream,damage):
+        from test_lab import scenario,BODY
+        async def verify(c,ledger,svc,state):
+            assert (await c.get('/health')).status_code==200
+            with sqlite3.connect(ledger.path) as db:
+                if damage=='wrong_plan':db.execute("UPDATE control SET profile=?",('f'*64,))
+                elif damage=='missing_control':db.execute('DELETE FROM control')
+                else:db.execute('CREATE TABLE foreign_state(id INTEGER)')
+            assert (await c.get('/health')).status_code==503
+            await svc.await_abort()
+            assert svc.faulted and state.abort==1
+            assert (await c.post('/v1/chat/completions',json=BODY)).status_code==503
+            assert not state.calls
+>       scenario(tmp_path,upstream,verify)
+
+tests/test_six_pillars.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+tests/test_six_pillars.py:128: in verify
+    assert (await c.get('/health')).status_code==503
+            ^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/applications.py:1138: in __call__
+    await super().__call__(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/applications.py:107: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/opt/pyvenv/lib/python3.13/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+alie/lab_service.py:28: in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/routing.py:716: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/routing.py:736: in app
+    await route.handle(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/routing.py:290: in handle
+    await self.app(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:115: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/pyvenv/lib/python3.13/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:101: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:355: in app
+    raw_response = await run_endpoint_function(
+/opt/pyvenv/lib/python3.13/site-packages/fastapi/routing.py:243: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+alie/lab_service.py:202: in health
+    s=status()
+      ^^^^^^^^
+alie/lab_service.py:196: in status
+    try:return service.ledger.status()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <alie.ledger.Ledger object at 0x7f4f683a6330>
+
+    def status(self):
+>       with self.read() as db:return dict(self._control(db))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+alie/ledger.py:49: TypeError
+___ test_ledger_damage_blocks_reasoning_and_trips_containment[foreign_table] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-70/test_ledger_damage_blocks_reas2')
+upstream = (<test_lab.State object at 0x7f4f6830de50>, [34767, 41435])
+damage = 'foreign_table'
+
+    @pytest.mark.parametrize('damage', ['wrong_plan','missing_control','foreign_table'])
+    def test_ledger_damage_blocks_reasoning_and_trips_containment(tmp_path,upstream,damage):
+        from test_lab import scenario,BODY
+        async def verify(c,ledger,svc,state):
+            assert (await c.get('/health')).status_code==200
+            with sqlite3.connect(ledger.path) as db:
+                if damage=='wrong_plan':db.execute("UPDATE control SET profile=?",('f'*64,))
+                elif damage=='missing_control':db.execute('DELETE FROM control')
+                else:db.execute('CREATE TABLE foreign_state(id INTEGER)')
+            assert (await c.get('/health')).status_code==503
+            await svc.await_abort()
+            assert svc.faulted and state.abort==1
+            assert (await c.post('/v1/chat/completions',json=BODY)).status_code==503
+            assert not state.calls
+>       scenario(tmp_path,upstream,verify)
+
+tests/test_six_pillars.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lab.py:86: in scenario
+    asyncio.run(run())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_lab.py:84: in run
+    await fn(c,l,svc,state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <httpx.AsyncClient object at 0x7f4f680d2c50>
+ledger = <alie.ledger.Ledger object at 0x7f4f68243680>
+svc = <alie.lab_service.LabService object at 0x7f4f6815f390>
+state = <test_lab.State object at 0x7f4f6830de50>
+
+    async def verify(c,ledger,svc,state):
+        assert (await c.get('/health')).status_code==200
+        with sqlite3.connect(ledger.path) as db:
+            if damage=='wrong_plan':db.execute("UPDATE control SET profile=?",('f'*64,))
+            elif damage=='missing_control':db.execute('DELETE FROM control')
+            else:db.execute('CREATE TABLE foreign_state(id INTEGER)')
+>       assert (await c.get('/health')).status_code==503
+E       assert 200 == 503
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_six_pillars.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_six_pillars.py::test_storage_domains_do_not_mix[agent-knowledge] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_storage_domains_do_not_mix[agent-ledger] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_storage_domains_do_not_mix[knowledge-agent] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_storage_domains_do_not_mix[knowledge-ledger] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_storage_domains_do_not_mix[ledger-agent] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_storage_domains_do_not_mix[ledger-knowledge] - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_knowledge_rechecks_identity - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_truncation_cannot_unlock_dependency - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_compaction_cannot_forget_tool_identity - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_search_refuses_corrupted_raw_evidence - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_result_commit_failure_never_reexecutes - AssertionError: assert ('TOOL_IN_FLIGHT' == 'UNKNOWN'
+  
+  - UNKNOWN
+  + TOOL_IN_FLIGHT)
+FAILED tests/test_six_pillars.py::test_duplicate_encoding_rejected - Failed: DID NOT RAISE <class 'alie.common.ContractError'>
+FAILED tests/test_six_pillars.py::test_ledger_damage_blocks_reasoning_and_trips_containment[wrong_plan] - assert 200 == 503
+ +  where 200 = <Response [200 OK]>.status_code
+FAILED tests/test_six_pillars.py::test_ledger_damage_blocks_reasoning_and_trips_containment[missing_control] - TypeError: 'NoneType' object is not iterable
+FAILED tests/test_six_pillars.py::test_ledger_damage_blocks_reasoning_and_trips_containment[foreign_table] - assert 200 == 503
+ +  where 200 = <Response [200 OK]>.status_code
+15 failed, 1 deselected in 4.09s

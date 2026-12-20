@@ -1,0 +1,76 @@
+import asyncio
+import os
+import pytest
+from alie.common import ContractError,canonical,digest
+from alie import calibration,hardware
+from alie.governor import RESERVE
+from alie.lab_monitor import Watchdog
+from alie.resource_gate import ResourceGate
+from test_core import snap
+from test_m2 import profile
+from test_v016_operations import result
+@pytest.mark.parametrize('change', ['duplicate','impossible','hot','invalid_time','ram'])
+def test_preflight_rejects_inconsistent_data(change):
+    s=snap()
+    if change=='duplicate':s['gpus'].append(dict(s['gpus'][0]))
+    elif change=='impossible':s['gpus'][0]['vram_free']=s['gpus'][0]['vram_total']+1
+    elif change=='hot':s['gpus'][0]['temperature_c']=90
+    elif change=='invalid_time':s['measured_monotonic']=True
+    else:s['ram_total']=s['ram_available']-1
+    with pytest.raises(ContractError):hardware.preflight(s,'GPU-a',1,1,1,1 if change=='invalid_time' else 101)
+
+def test_resource_gate_rejects_hardlink(tmp_path):
+    a=tmp_path/'a';a.write_bytes(b'keep')
+    try:os.link(a,tmp_path/'lock')
+    except OSError:pytest.skip('hardlink unavailable')
+    with pytest.raises(ContractError):
+        with ResourceGate(tmp_path/'lock'):pass
+    assert a.read_bytes()==b'keep'
+
+def test_db_rejects_hardlink(tmp_path):
+    from alie.agent_store import AgentStore
+    AgentStore(tmp_path/'a')
+    try:os.link(tmp_path/'a',tmp_path/'b')
+    except OSError:pytest.skip('hardlink unavailable')
+    with pytest.raises(ContractError):AgentStore(tmp_path/'b')
+
+def test_watchdog_rejects_negative_reservation():
+    async def go():
+        w=Watchdog(lambda:{'t':100,'ram':2**33,'vram':2**33,'commit':2**33},clock=lambda:101)
+        with pytest.raises(ContractError):await w.check({'ram':-1,'vram':0,'commit':0})
+    asyncio.run(go())
+
+def test_calibration_plan_rejects_mixed_runtime():
+    a,b=profile(),profile(context=16384,runtime_hash='9'*64)
+    with pytest.raises(ContractError):calibration.plan([a.record,b.record],a.id)
+
+def test_calibration_rejects_noncomparable_prompt_counts(tmp_path):
+    a,b=profile(),profile(context=16384)
+    def trial(p,*_):
+        r=result(p)
+        if p.id==b.id:r['measurements'][0]['prompt_tokens']+=1
+        return r
+    r=calibration.execute([a.record,b.record],a.id,tmp_path/'run',trial)
+    assert not r['completed'] and r['recommended_profile'] is None
+
+def test_calibration_physical_evidence_required(tmp_path):
+    a=profile()
+    r=calibration.execute([a.record],a.id,tmp_path/'run',lambda p,*_:result(p,environment='windows_lab'))
+    assert not r['completed'] and 'resource evidence' in r['detail']
+
+def test_invalid_offline_type_rejected_before_writes(tmp_path):
+    from alie.install import install
+    with pytest.raises(ContractError,match='offline'):install(tmp_path,tmp_path/'work',offline='false')
+    assert not (tmp_path/'work').exists()
+
+def test_bounded_json_rejects_directory(tmp_path):
+    from alie.knowledge_cli import read_json_bounded
+    with pytest.raises(ContractError):read_json_bounded(tmp_path)
+
+def test_lifecycle_rejects_invalid_transitions(tmp_path):
+    from alie.lifecycle import ForegroundRun,read_state
+    r=ForegroundRun(tmp_path)
+    with pytest.raises(ContractError):r.publish('ready')
+    r.publish('stopped')
+    with pytest.raises(ContractError):r.publish('running')
+    assert read_state(tmp_path)['state']=='stopped'

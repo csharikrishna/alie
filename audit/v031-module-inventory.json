@@ -1,0 +1,1626 @@
+{
+  "modules": [
+    {
+      "module": "__init__",
+      "bytes": 100,
+      "lines": 3,
+      "functions": 0,
+      "imports": []
+    },
+    {
+      "module": "acquire",
+      "bytes": 2611,
+      "lines": 45,
+      "functions": 2,
+      "imports": [
+        ".common",
+        "os",
+        "pathlib",
+        "re",
+        "subprocess",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "agent_cli",
+      "bytes": 5781,
+      "lines": 79,
+      "functions": 3,
+      "imports": [
+        ".agent_client",
+        ".agent_store",
+        ".common",
+        ".compression_review",
+        ".memory_recall",
+        ".profiles",
+        "argparse",
+        "getpass",
+        "httpx",
+        "json",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "sys"
+      ]
+    },
+    {
+      "module": "agent_client",
+      "bytes": 5820,
+      "lines": 83,
+      "functions": 4,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".lab_runtime",
+        ".profiles",
+        ".protocol",
+        "httpx",
+        "time"
+      ]
+    },
+    {
+      "module": "agent_store",
+      "bytes": 25791,
+      "lines": 351,
+      "functions": 40,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".memory_recall",
+        ".profiles",
+        ".protocol",
+        ".requests",
+        "contextlib",
+        "hashlib",
+        "itertools",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "time",
+        "uuid"
+      ]
+    },
+    {
+      "module": "architect",
+      "bytes": 7455,
+      "lines": 136,
+      "functions": 5,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".profiles",
+        "copy",
+        "pathlib"
+      ]
+    },
+    {
+      "module": "artifacts",
+      "bytes": 1834,
+      "lines": 34,
+      "functions": 1,
+      "imports": [
+        ".common",
+        "pathlib",
+        "re"
+      ]
+    },
+    {
+      "module": "backup_set",
+      "bytes": 6110,
+      "lines": 91,
+      "functions": 3,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".knowledge_cli",
+        ".profiles",
+        ".state_backup",
+        "contextlib",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "sqlite3",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "calibration",
+      "bytes": 15507,
+      "lines": 223,
+      "functions": 10,
+      "imports": [
+        ".calibration_measurements",
+        ".common",
+        ".hardware",
+        ".hardware_profiles",
+        ".install",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".profiles",
+        ".requests",
+        ".runtime_retirement",
+        ".worker_tuning",
+        "pathlib",
+        "platform",
+        "secrets",
+        "statistics",
+        "time"
+      ]
+    },
+    {
+      "module": "calibration_measurements",
+      "bytes": 4295,
+      "lines": 77,
+      "functions": 5,
+      "imports": [
+        ".common",
+        ".governor",
+        ".profiles"
+      ]
+    },
+    {
+      "module": "cli",
+      "bytes": 49214,
+      "lines": 452,
+      "functions": 2,
+      "imports": [
+        ".",
+        ".acquire",
+        ".architect",
+        ".backup_set",
+        ".calibration",
+        ".common",
+        ".configure",
+        ".context_probe",
+        ".db_scope",
+        ".hardware",
+        ".hardware_profiles",
+        ".install",
+        ".install_plan",
+        ".installation_backup",
+        ".knowledge_cli",
+        ".lab_bench",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".ledger",
+        ".lifecycle",
+        ".lifecycle_supervisor",
+        ".m3_bundle",
+        ".m3_evidence",
+        ".m4_deploy",
+        ".m4_probe",
+        ".m4_workflow",
+        ".m5_acceptance",
+        ".m5_checks",
+        ".m5_release",
+        ".migrations",
+        ".model_fetch",
+        ".model_memory",
+        ".native_build",
+        ".native_bundle",
+        ".native_memory_report",
+        ".operations",
+        ".parallel_probe",
+        ".parity",
+        ".phase1_audit",
+        ".probe",
+        ".profiles",
+        ".registry",
+        ".resource_profile",
+        ".runtime_retirement",
+        ".source_bundle",
+        ".state_backup",
+        ".supply_chain",
+        ".vulnerability_scan",
+        ".wddm",
+        ".worker_tuning",
+        "__future__",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "sqlite3",
+        "sys"
+      ]
+    },
+    {
+      "module": "common",
+      "bytes": 4378,
+      "lines": 114,
+      "functions": 13,
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "compression_review",
+      "bytes": 1867,
+      "lines": 28,
+      "functions": 2,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".profiles"
+      ]
+    },
+    {
+      "module": "configure",
+      "bytes": 4488,
+      "lines": 58,
+      "functions": 4,
+      "imports": [
+        ".artifacts",
+        ".common",
+        "hashlib",
+        "pathlib",
+        "re",
+        "secrets",
+        "subprocess",
+        "yaml"
+      ]
+    },
+    {
+      "module": "context_probe",
+      "bytes": 2546,
+      "lines": 31,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".probe",
+        ".profiles"
+      ]
+    },
+    {
+      "module": "controller",
+      "bytes": 3008,
+      "lines": 58,
+      "functions": 10,
+      "imports": [
+        ".common",
+        ".governor",
+        ".ledger",
+        ".profiles",
+        ".requests",
+        "time",
+        "typing"
+      ]
+    },
+    {
+      "module": "db_scope",
+      "bytes": 2807,
+      "lines": 48,
+      "functions": 2,
+      "imports": [
+        ".common",
+        "pathlib",
+        "stat"
+      ]
+    },
+    {
+      "module": "desktop_acceptance",
+      "bytes": 5890,
+      "lines": 90,
+      "functions": 5,
+      "imports": [
+        ".common",
+        ".context_probe",
+        ".knowledge_cli",
+        ".lab_bench",
+        ".m4_probe",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        ".qualification_bundle",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib",
+        "time"
+      ]
+    },
+    {
+      "module": "engineering_eval",
+      "bytes": 6090,
+      "lines": 87,
+      "functions": 4,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib"
+      ]
+    },
+    {
+      "module": "governor",
+      "bytes": 2183,
+      "lines": 35,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".profiles",
+        "__future__"
+      ]
+    },
+    {
+      "module": "hardware",
+      "bytes": 6543,
+      "lines": 102,
+      "functions": 6,
+      "imports": [
+        ".common",
+        ".hardware_profiles",
+        ".profiles",
+        "__future__",
+        "csv",
+        "ctypes",
+        "pathlib",
+        "platform",
+        "psutil",
+        "re",
+        "shutil",
+        "subprocess",
+        "time"
+      ]
+    },
+    {
+      "module": "hardware_profiles",
+      "bytes": 2813,
+      "lines": 53,
+      "functions": 6,
+      "imports": [
+        ".common",
+        ".profiles",
+        ".worker_tuning"
+      ]
+    },
+    {
+      "module": "install",
+      "bytes": 34485,
+      "lines": 478,
+      "functions": 23,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".hardware",
+        ".hardware_profiles",
+        ".knowledge_cli",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".lifecycle",
+        ".lifecycle_supervisor",
+        ".m4_deploy",
+        ".model_fetch",
+        ".native_build",
+        ".native_bundle",
+        ".profiles",
+        ".runtime_retirement",
+        ".source_bundle",
+        ".winjob",
+        ".worker_tuning",
+        "__future__",
+        "argparse",
+        "contextlib",
+        "fcntl",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "platform",
+        "secrets",
+        "shutil",
+        "stat",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "time",
+        "zipfile"
+      ]
+    },
+    {
+      "module": "install_plan",
+      "bytes": 6320,
+      "lines": 82,
+      "functions": 1,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".hardware_profiles",
+        ".install",
+        ".lab_monitor",
+        ".model_fetch",
+        ".native_bundle",
+        ".runtime_retirement",
+        "pathlib",
+        "platform",
+        "shutil"
+      ]
+    },
+    {
+      "module": "installation_backup",
+      "bytes": 10218,
+      "lines": 147,
+      "functions": 6,
+      "imports": [
+        ".architect",
+        ".backup_set",
+        ".common",
+        ".hardware_profiles",
+        ".install",
+        ".knowledge_cli",
+        ".lab_deploy",
+        ".lifecycle",
+        ".profiles",
+        ".worker_tuning",
+        "os",
+        "pathlib",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "knowledge_adaptive",
+      "bytes": 3473,
+      "lines": 51,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".knowledge_freshness",
+        ".knowledge_store",
+        "re"
+      ]
+    },
+    {
+      "module": "knowledge_assets",
+      "bytes": 5531,
+      "lines": 96,
+      "functions": 3,
+      "imports": [
+        ".common",
+        "argparse",
+        "hashlib",
+        "huggingface_hub",
+        "importlib.metadata",
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "knowledge_cli",
+      "bytes": 17571,
+      "lines": 258,
+      "functions": 10,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".db_scope",
+        ".knowledge_adaptive",
+        ".knowledge_documents",
+        ".knowledge_embed",
+        ".knowledge_eval",
+        ".knowledge_freshness",
+        ".knowledge_integrity",
+        ".knowledge_relationships",
+        ".knowledge_repository",
+        ".knowledge_store",
+        ".knowledge_web",
+        ".profiles",
+        ".research_plan",
+        "argparse",
+        "base64",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "psutil",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "knowledge_documents",
+      "bytes": 7539,
+      "lines": 142,
+      "functions": 5,
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        ".parser_isolation",
+        "base64",
+        "defusedxml.ElementTree",
+        "docx",
+        "docx.table",
+        "docx.text.paragraph",
+        "io",
+        "openpyxl",
+        "pathlib",
+        "pptx",
+        "pypdf",
+        "resource",
+        "stat",
+        "sys",
+        "win32api",
+        "win32job",
+        "zipfile"
+      ]
+    },
+    {
+      "module": "knowledge_embed",
+      "bytes": 4184,
+      "lines": 72,
+      "functions": 5,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".profiles",
+        "fastembed",
+        "fastembed.rerank.cross_encoder",
+        "importlib.metadata",
+        "math",
+        "pathlib",
+        "psutil"
+      ]
+    },
+    {
+      "module": "knowledge_eval",
+      "bytes": 3380,
+      "lines": 40,
+      "functions": 1,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".profiles",
+        "math",
+        "statistics",
+        "time"
+      ]
+    },
+    {
+      "module": "knowledge_freshness",
+      "bytes": 1942,
+      "lines": 37,
+      "functions": 1,
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        "hashlib",
+        "pathlib"
+      ]
+    },
+    {
+      "module": "knowledge_integrity",
+      "bytes": 4701,
+      "lines": 53,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".knowledge_syntax",
+        "ast",
+        "hashlib",
+        "math",
+        "struct",
+        "time"
+      ]
+    },
+    {
+      "module": "knowledge_mcp",
+      "bytes": 3357,
+      "lines": 65,
+      "functions": 13,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        "mcp.server.mcpserver",
+        "threading"
+      ]
+    },
+    {
+      "module": "knowledge_mcp_probe",
+      "bytes": 2438,
+      "lines": 37,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        "argparse",
+        "asyncio",
+        "json",
+        "mcp.client.session",
+        "mcp.client.stdio",
+        "pathlib",
+        "sys",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "knowledge_native",
+      "bytes": 3701,
+      "lines": 48,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".profiles",
+        "argparse",
+        "json",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "string",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "zipfile"
+      ]
+    },
+    {
+      "module": "knowledge_relationships",
+      "bytes": 3179,
+      "lines": 49,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".knowledge_syntax",
+        "ast"
+      ]
+    },
+    {
+      "module": "knowledge_repository",
+      "bytes": 9330,
+      "lines": 147,
+      "functions": 10,
+      "imports": [
+        ".common",
+        ".knowledge_store",
+        ".resource_gate",
+        "contextlib",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "stat",
+        "subprocess",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "knowledge_store",
+      "bytes": 32909,
+      "lines": 436,
+      "functions": 25,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".knowledge_repository",
+        ".knowledge_syntax",
+        ".knowledge_web",
+        "array",
+        "ast",
+        "bisect",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "struct",
+        "time"
+      ]
+    },
+    {
+      "module": "knowledge_syntax",
+      "bytes": 1679,
+      "lines": 44,
+      "functions": 6,
+      "imports": [
+        ".common",
+        "ast",
+        "re"
+      ]
+    },
+    {
+      "module": "knowledge_web",
+      "bytes": 11305,
+      "lines": 203,
+      "functions": 12,
+      "imports": [
+        ".common",
+        ".knowledge_repository",
+        ".knowledge_store",
+        ".profiles",
+        "http.client",
+        "ipaddress",
+        "json",
+        "re",
+        "socket",
+        "ssl",
+        "time",
+        "trafilatura",
+        "urllib.parse"
+      ]
+    },
+    {
+      "module": "knowledge_worker",
+      "bytes": 4088,
+      "lines": 92,
+      "functions": 4,
+      "imports": [
+        ".common",
+        ".knowledge_documents",
+        ".knowledge_embed",
+        ".knowledge_web",
+        ".profiles",
+        ".resource_gate",
+        "base64",
+        "contextlib",
+        "os",
+        "psutil",
+        "resource",
+        "sys",
+        "threading",
+        "time"
+      ]
+    },
+    {
+      "module": "lab_bench",
+      "bytes": 2704,
+      "lines": 40,
+      "functions": 3,
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        "statistics",
+        "time"
+      ]
+    },
+    {
+      "module": "lab_deploy",
+      "bytes": 16556,
+      "lines": 201,
+      "functions": 7,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".governor",
+        ".hardware_profiles",
+        ".lab_monitor",
+        ".lab_runtime",
+        ".lab_service",
+        ".ledger",
+        ".profiles",
+        ".resource_gate",
+        ".winjob",
+        ".worker_tuning",
+        "asyncio",
+        "hashlib",
+        "os",
+        "pathlib",
+        "platform",
+        "psutil",
+        "secrets",
+        "subprocess",
+        "time",
+        "uvicorn",
+        "yaml"
+      ]
+    },
+    {
+      "module": "lab_monitor",
+      "bytes": 4794,
+      "lines": 83,
+      "functions": 10,
+      "imports": [
+        ".common",
+        ".governor",
+        ".hardware",
+        ".hardware_profiles",
+        ".profiles",
+        "asyncio",
+        "platform",
+        "psutil",
+        "pynvml",
+        "time"
+      ]
+    },
+    {
+      "module": "lab_runtime",
+      "bytes": 7171,
+      "lines": 118,
+      "functions": 12,
+      "imports": [
+        ".common",
+        ".profiles",
+        ".protocol",
+        "asyncio",
+        "httpx"
+      ]
+    },
+    {
+      "module": "lab_service",
+      "bytes": 17199,
+      "lines": 294,
+      "functions": 25,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".governor",
+        ".requests",
+        ".resource_gate",
+        "asyncio",
+        "fastapi",
+        "fastapi.responses",
+        "hmac",
+        "re",
+        "sqlite3",
+        "starlette.requests",
+        "time",
+        "uuid"
+      ]
+    },
+    {
+      "module": "ledger",
+      "bytes": 14203,
+      "lines": 196,
+      "functions": 21,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".profiles",
+        "__future__",
+        "contextlib",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "time",
+        "uuid"
+      ]
+    },
+    {
+      "module": "lifecycle",
+      "bytes": 6486,
+      "lines": 117,
+      "functions": 8,
+      "imports": [
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".profiles",
+        ".resource_gate",
+        "contextlib",
+        "pathlib",
+        "psutil",
+        "time",
+        "uuid"
+      ]
+    },
+    {
+      "module": "lifecycle_supervisor",
+      "bytes": 8065,
+      "lines": 144,
+      "functions": 7,
+      "imports": [
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".lifecycle",
+        ".profiles",
+        ".runtime_retirement",
+        ".worker_tuning",
+        "argparse",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "subprocess",
+        "sys",
+        "time"
+      ]
+    },
+    {
+      "module": "m3_bundle",
+      "bytes": 4583,
+      "lines": 73,
+      "functions": 3,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".m3_evidence",
+        ".profiles",
+        ".registry",
+        "pathlib"
+      ]
+    },
+    {
+      "module": "m3_evidence",
+      "bytes": 13009,
+      "lines": 198,
+      "functions": 5,
+      "imports": [
+        ".architect",
+        ".common",
+        ".governor",
+        ".profiles"
+      ]
+    },
+    {
+      "module": "m4_deploy",
+      "bytes": 7262,
+      "lines": 116,
+      "functions": 6,
+      "imports": [
+        ".common",
+        ".hardware_profiles",
+        ".lab_deploy",
+        ".lab_monitor",
+        ".lab_runtime",
+        ".lab_service",
+        ".ledger",
+        ".m4_service",
+        ".profiles",
+        ".resource_gate",
+        ".winjob",
+        "asyncio",
+        "pathlib",
+        "platform",
+        "psutil",
+        "subprocess",
+        "time",
+        "uvicorn",
+        "yaml"
+      ]
+    },
+    {
+      "module": "m4_probe",
+      "bytes": 2323,
+      "lines": 36,
+      "functions": 6,
+      "imports": [
+        ".common",
+        ".probe"
+      ]
+    },
+    {
+      "module": "m4_service",
+      "bytes": 2934,
+      "lines": 49,
+      "functions": 4,
+      "imports": [
+        ".common",
+        ".lab_service",
+        ".profiles",
+        "asyncio"
+      ]
+    },
+    {
+      "module": "m4_workflow",
+      "bytes": 11765,
+      "lines": 146,
+      "functions": 6,
+      "imports": [
+        ".common",
+        ".profiles",
+        "pathlib",
+        "re",
+        "yaml"
+      ]
+    },
+    {
+      "module": "m5_acceptance",
+      "bytes": 6950,
+      "lines": 84,
+      "functions": 3,
+      "imports": [
+        ".common",
+        ".m5_checks",
+        ".profiles"
+      ]
+    },
+    {
+      "module": "m5_checks",
+      "bytes": 9554,
+      "lines": 149,
+      "functions": 10,
+      "imports": [
+        ".common",
+        ".probe",
+        ".profiles",
+        "pathlib",
+        "time"
+      ]
+    },
+    {
+      "module": "m5_release",
+      "bytes": 9416,
+      "lines": 177,
+      "functions": 11,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".profiles",
+        "contextlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "memory_recall",
+      "bytes": 6967,
+      "lines": 110,
+      "functions": 7,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".profiles",
+        "itertools",
+        "re",
+        "time"
+      ]
+    },
+    {
+      "module": "migrations",
+      "bytes": 2902,
+      "lines": 51,
+      "functions": 1,
+      "imports": [
+        ".common",
+        ".db_scope",
+        ".state_backup",
+        "contextlib",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "model_fetch",
+      "bytes": 4262,
+      "lines": 79,
+      "functions": 4,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".configure",
+        ".hardware_profiles",
+        ".resource_gate",
+        "copy",
+        "huggingface_hub",
+        "os",
+        "pathlib",
+        "shutil"
+      ]
+    },
+    {
+      "module": "model_memory",
+      "bytes": 4873,
+      "lines": 81,
+      "functions": 8,
+      "imports": [
+        ".common",
+        ".profiles",
+        "os",
+        "pathlib",
+        "struct"
+      ]
+    },
+    {
+      "module": "native_build",
+      "bytes": 9759,
+      "lines": 149,
+      "functions": 8,
+      "imports": [
+        ".common",
+        ".profiles",
+        ".source_bundle",
+        "os",
+        "pathlib",
+        "platform",
+        "re",
+        "shutil",
+        "subprocess",
+        "time"
+      ]
+    },
+    {
+      "module": "native_bundle",
+      "bytes": 4275,
+      "lines": 63,
+      "functions": 2,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".lab_monitor",
+        ".profiles",
+        ".runtime_retirement",
+        "os",
+        "pathlib",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "native_memory_report",
+      "bytes": 4173,
+      "lines": 70,
+      "functions": 3,
+      "imports": [
+        ".common",
+        ".profiles",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re"
+      ]
+    },
+    {
+      "module": "operations",
+      "bytes": 5855,
+      "lines": 79,
+      "functions": 2,
+      "imports": [
+        ".architect",
+        ".artifacts",
+        ".common",
+        ".hardware",
+        ".hardware_profiles",
+        ".install",
+        ".runtime_retirement",
+        "pathlib"
+      ]
+    },
+    {
+      "module": "parallel_probe",
+      "bytes": 4244,
+      "lines": 54,
+      "functions": 5,
+      "imports": [
+        ".common",
+        ".lab_runtime",
+        ".profiles",
+        ".protocol",
+        "concurrent.futures",
+        "httpx",
+        "threading",
+        "time"
+      ]
+    },
+    {
+      "module": "parity",
+      "bytes": 2199,
+      "lines": 33,
+      "functions": 3,
+      "imports": [
+        ".common",
+        ".probe"
+      ]
+    },
+    {
+      "module": "parser_isolation",
+      "bytes": 2710,
+      "lines": 43,
+      "functions": 1,
+      "imports": [
+        ".common",
+        "ctypes",
+        "errno",
+        "sys"
+      ]
+    },
+    {
+      "module": "performance_eval",
+      "bytes": 5350,
+      "lines": 73,
+      "functions": 5,
+      "imports": [
+        "alie",
+        "alie.agent_store",
+        "alie.common",
+        "alie.knowledge_store",
+        "alie.profiles",
+        "alie.requests",
+        "argparse",
+        "hashlib",
+        "inspect",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "psutil",
+        "sqlite3",
+        "statistics",
+        "subprocess",
+        "sys",
+        "time",
+        "tracemalloc"
+      ]
+    },
+    {
+      "module": "phase1_audit",
+      "bytes": 5686,
+      "lines": 84,
+      "functions": 5,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".knowledge_store",
+        ".performance_eval",
+        ".profiles",
+        ".requests",
+        ".resource_profile",
+        "ast",
+        "cProfile",
+        "hashlib",
+        "os",
+        "pathlib",
+        "platform",
+        "pstats",
+        "psutil",
+        "sqlite3",
+        "statistics",
+        "sys",
+        "time"
+      ]
+    },
+    {
+      "module": "probe",
+      "bytes": 5042,
+      "lines": 78,
+      "functions": 9,
+      "imports": [
+        ".common",
+        ".protocol",
+        "httpx",
+        "time"
+      ]
+    },
+    {
+      "module": "profiles",
+      "bytes": 6501,
+      "lines": 106,
+      "functions": 9,
+      "imports": [
+        ".common",
+        ".hardware_profiles",
+        "__future__",
+        "dataclasses",
+        "math"
+      ]
+    },
+    {
+      "module": "protocol",
+      "bytes": 8681,
+      "lines": 134,
+      "functions": 11,
+      "imports": [
+        ".common",
+        "__future__",
+        "jsonschema"
+      ]
+    },
+    {
+      "module": "qualification_bundle",
+      "bytes": 7386,
+      "lines": 104,
+      "functions": 6,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        ".lab_bench",
+        ".m5_acceptance",
+        ".m5_checks",
+        ".profiles",
+        "argparse",
+        "json",
+        "pathlib",
+        "re"
+      ]
+    },
+    {
+      "module": "registry",
+      "bytes": 3408,
+      "lines": 56,
+      "functions": 8,
+      "imports": [
+        ".artifacts",
+        ".common",
+        ".profiles",
+        "pathlib"
+      ]
+    },
+    {
+      "module": "requests",
+      "bytes": 7952,
+      "lines": 125,
+      "functions": 6,
+      "imports": [
+        ".common",
+        ".profiles",
+        "__future__",
+        "jsonschema",
+        "jsonschema.exceptions",
+        "re"
+      ]
+    },
+    {
+      "module": "research_plan",
+      "bytes": 4623,
+      "lines": 79,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".knowledge_web",
+        "math",
+        "time",
+        "uuid"
+      ]
+    },
+    {
+      "module": "resource_gate",
+      "bytes": 2774,
+      "lines": 78,
+      "functions": 7,
+      "imports": [
+        ".common",
+        ".hardware",
+        "errno",
+        "fcntl",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "psutil",
+        "stat",
+        "sys"
+      ]
+    },
+    {
+      "module": "resource_profile",
+      "bytes": 15618,
+      "lines": 229,
+      "functions": 11,
+      "imports": [
+        ".common",
+        ".hardware",
+        ".lifecycle",
+        ".profiles",
+        ".wddm",
+        ".windows_performance",
+        "math",
+        "os",
+        "pathlib",
+        "platform",
+        "psutil",
+        "shutil",
+        "stat",
+        "statistics",
+        "tempfile",
+        "time"
+      ]
+    },
+    {
+      "module": "restart_qualification",
+      "bytes": 6264,
+      "lines": 86,
+      "functions": 3,
+      "imports": [
+        ".common",
+        ".lifecycle",
+        ".lifecycle_supervisor",
+        ".m5_checks",
+        ".probe",
+        ".profiles",
+        "argparse",
+        "json",
+        "pathlib",
+        "time"
+      ]
+    },
+    {
+      "module": "runtime_retirement",
+      "bytes": 6585,
+      "lines": 123,
+      "functions": 9,
+      "imports": [
+        ".common",
+        ".install",
+        ".knowledge_cli",
+        ".lifecycle",
+        ".profiles",
+        ".resource_gate",
+        "contextlib",
+        "os",
+        "pathlib"
+      ]
+    },
+    {
+      "module": "source_bundle",
+      "bytes": 10517,
+      "lines": 171,
+      "functions": 6,
+      "imports": [
+        ".common",
+        "__future__",
+        "hashlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "stat",
+        "tempfile",
+        "zipfile"
+      ]
+    },
+    {
+      "module": "state_backup",
+      "bytes": 4593,
+      "lines": 83,
+      "functions": 3,
+      "imports": [
+        ".agent_store",
+        ".common",
+        ".db_scope",
+        ".knowledge_integrity",
+        ".knowledge_store",
+        ".resource_gate",
+        "contextlib",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "tempfile",
+        "time"
+      ]
+    },
+    {
+      "module": "supply_chain",
+      "bytes": 5891,
+      "lines": 99,
+      "functions": 3,
+      "imports": [
+        ".common",
+        ".knowledge_cli",
+        ".m5_release",
+        "cryptography.exceptions",
+        "cryptography.hazmat.primitives.asymmetric.ed25519",
+        "hashlib",
+        "importlib",
+        "packaging.markers",
+        "packaging.requirements",
+        "packaging.utils",
+        "pathlib",
+        "tomllib"
+      ]
+    },
+    {
+      "module": "test_runner",
+      "bytes": 1314,
+      "lines": 31,
+      "functions": 2,
+      "imports": [
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ]
+    },
+    {
+      "module": "vulnerability_scan",
+      "bytes": 3906,
+      "lines": 58,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".profiles",
+        "importlib.util",
+        "os",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys",
+        "tempfile"
+      ]
+    },
+    {
+      "module": "wddm",
+      "bytes": 6634,
+      "lines": 111,
+      "functions": 5,
+      "imports": [
+        ".common",
+        ".profiles",
+        "os",
+        "pathlib",
+        "psutil",
+        "re",
+        "subprocess",
+        "time"
+      ]
+    },
+    {
+      "module": "windows_performance",
+      "bytes": 1911,
+      "lines": 29,
+      "functions": 2,
+      "imports": [
+        ".common",
+        ".profiles",
+        "ctypes",
+        "platform"
+      ]
+    },
+    {
+      "module": "winjob",
+      "bytes": 5269,
+      "lines": 89,
+      "functions": 8,
+      "imports": [
+        ".common",
+        "os",
+        "psutil",
+        "re",
+        "subprocess",
+        "time",
+        "win32api",
+        "win32con",
+        "win32event",
+        "win32job",
+        "win32process",
+        "winerror"
+      ]
+    },
+    {
+      "module": "worker_tuning",
+      "bytes": 2947,
+      "lines": 50,
+      "functions": 3,
+      "imports": [
+        ".calibration",
+        ".common",
+        ".hardware_profiles",
+        ".lab_deploy",
+        ".profiles"
+      ]
+    }
+  ],
+  "module_count": 92,
+  "lines": 9964,
+  "scope": "static AST; dynamic imports and runtime ownership not inferred"
+}
