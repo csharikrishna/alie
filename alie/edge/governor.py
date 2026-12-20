@@ -421,6 +421,9 @@ class ResourceGovernor:
             'circuit_open': self.is_circuit_open(),
             'circuit_failures': self._breaker_failures,
             'pressure': pressure,
+            'pressure_reason': (last_snap['pressure_reasons'][0].split('_', 1)[-1]
+                                if last_snap and last_snap.get('pressure_reasons') else pressure),
+            'pressure_reasons': list(last_snap.get('pressure_reasons', [])) if last_snap else [],
             'allow_optional_retrieval': (not self.is_circuit_open()) and pressure == 'normal',
             'last_wait_ms': self._wait_samples_ms[-1] if self._wait_samples_ms else 0.0,
             'avg_wait_ms': avg_wait,

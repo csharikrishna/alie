@@ -16,6 +16,12 @@ param(
 
     [string]$MemoryDb = '',
 
+    [string]$Model = '',
+
+    [int]$ContextWindow = 0,
+
+    [switch]$FixOllamaCtx,
+
     [switch]$Foreground
 )
 
@@ -75,11 +81,30 @@ if ($listening) {
     throw "Port $Port is already in use by PID(s): $owners."
 }
 
+# Explicit model checks are read-only unless -FixOllamaCtx is requested.
+if ($FixOllamaCtx -and -not $Model) { throw '-FixOllamaCtx requires -Model' }
+if ($Model) {
+    $CheckArgs = @('-m', 'alie.edge.ollama_context', '--model', $Model, '--upstream', $Upstream)
+    if ($Config) { $CheckArgs += @('--config', (Resolve-Path $Config).Path) }
+    if ($ContextWindow -gt 0) { $CheckArgs += @('--context', "$ContextWindow") }
+    if ($FixOllamaCtx) { $CheckArgs += '--fix-ollama-ctx' }
+    Push-Location $RepoRoot
+    try {
+        $SelectedModel = & $PythonExe @CheckArgs
+        if ($LASTEXITCODE -ne 0) { throw 'Ollama Modelfile context verification failed.' }
+        if ("$SelectedModel" -ne $Model) {
+            throw "Created separate model '$SelectedModel'. Regenerate OpenCode profile with that model before launching Edge."
+        }
+        Write-Host "Verified explicit num_ctx for $Model."
+    } finally { Pop-Location }
+}
+
 # Build CLI arguments for python -m alie.edge
 $EdgeArgs = @('-m', 'alie.edge', '--host', '127.0.0.1', '--port', "$Port", '--upstream', $Upstream)
 if ($Config -and $Config.Trim().Length -gt 0) {
     $EdgeArgs += @('--config', $Config)
 }
+if ($ContextWindow -gt 0) { $EdgeArgs += @('--context-window', "$ContextWindow") }
 if ($Profile -eq 'offline') {
     $EdgeArgs += '--offline'
 } else {

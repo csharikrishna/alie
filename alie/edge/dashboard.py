@@ -26,7 +26,7 @@ async function refresh(){
     summary.textContent=(j.upstream?.ok?'Upstream reachable':'Upstream unavailable')+
       ' | Requests: '+(m.requests_total??0)+' | Saved estimated tokens: '+(m.saved_prompt_tokens_est_total??0)+
       ' | Last remaining estimated tokens: '+(c.remaining_tokens_est??'—')+
-      ' | Pressure bypasses: '+(m.pressure_bypasses??0)+' | Reasoning-only finals: '+(m.reasoning_only_finals??0);
+      ' | Pressure: '+(j.governor?.pressure_reason??'unknown')+' | Pressure bypasses: '+(m.pressure_bypasses??0)+' | Reasoning-only finals: '+(m.reasoning_only_finals??0);
     data.textContent=JSON.stringify(j,null,2);
   }catch(e){summary.textContent='Status request failed';data.textContent='';}
 }

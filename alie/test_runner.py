@@ -1,5 +1,7 @@
 """Run installation regressions in bounded subprocesses, with failure diagnostics."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import argparse
 import os
@@ -19,7 +21,17 @@ def _default_jobs():
     if raw:
         try:return max(1,min(8,int(raw)))
         except ValueError:pass
-    return min(3,max(1,(os.cpu_count() or 2)//2))
+    return min(4,max(1,(os.cpu_count() or 2)//2))
+
+
+@contextmanager
+def _module_env(env, *, windows):
+    """Isolate each Windows test-module process and descendants, not production locks."""
+    if windows:
+        with TemporaryDirectory(prefix="alie-test-localappdata-") as directory:
+            yield {**env, "LOCALAPPDATA": directory}
+    else:
+        yield dict(env)
 
 
 def _run_group(root, index, files, timeout, env, capture=False):
@@ -29,7 +41,9 @@ def _run_group(root, index, files, timeout, env, capture=False):
             kw['stdout']=subprocess.PIPE
             kw['stderr']=subprocess.STDOUT
             kw['text']=True
-        result=subprocess.run([sys.executable,'-m','pytest','-q','-p','no:cacheprovider','-o','faulthandler_timeout=60',*files],**kw)
+        with _module_env(env, windows=sys.platform == 'win32') as group_env:
+            kw['env'] = group_env
+            result=subprocess.run([sys.executable,'-m','pytest','-q','-p','no:cacheprovider','-o','faulthandler_timeout=60',*files],**kw)
         return index, files, result.returncode, (result.stdout if capture else '')
     except subprocess.TimeoutExpired as exc:
         out=(exc.stdout.decode('utf-8','replace') if isinstance(exc.stdout,bytes) else (exc.stdout or '')) if capture else ''
@@ -80,7 +94,7 @@ def run(root, timeout=300, jobs=1):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--jobs','-j',type=int,default=_default_jobs(),help='Bounded parallel module subprocesses (default: 1-3)')
+    p.add_argument('--jobs','-j',type=int,default=_default_jobs(),help='Bounded parallel module subprocesses (default: 1-4)')
     p.add_argument('--timeout',type=int,default=300,help='Per-module timeout in seconds')
     args=p.parse_args(argv)
     return run(Path.cwd(),timeout=args.timeout,jobs=args.jobs)

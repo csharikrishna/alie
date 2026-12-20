@@ -27,11 +27,11 @@ from .context import estimate_prompt_tokens, remaining_context
 from .governor import AdmissionRejected, ResourceGovernor
 from .memory import ProjectMemoryStore
 from .proxy import InferenceProvider, OllamaProvider, UpstreamError, sse_with_keepalive
-from .router import StateGateRouter
+from .router import StateGateRouter, factual_web_turn
 from .webrag import AdaptiveWebRAG, public_research_query
 from .research import ParallelResearch, prune_previous_research
 from .activity import ResearchActivity
-from .workstation import CompletionObserver, compact_tools, prompt_breakdown
+from .workstation import CompletionObserver, compact_tools, prompt_breakdown, restrict_core_tools
 
 _SCOPE_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _OLLAMA_CTX_RE = re.compile(r"request \((\d+) tokens\) exceeds the available context size \((\d+) tokens\)")
@@ -41,8 +41,7 @@ def _context_mismatch_message(model: str | None, actual: int, expected: int) -> 
     label = model or "model"
     return (
         f"Ollama loaded '{label}' with context_length={actual}, "
-        f"but ALIE Edge requires {expected}. Quit Ollama Desktop and restart "
-        "with start-ollama-salieri.ps1 -Profile 16k-q8."
+        f"but ALIE Edge requires {expected}. Verify the selected model Modelfile num_ctx and restart the configured upstream."
     )
 
 
@@ -578,14 +577,23 @@ def create_edge_app(
             original_estimate = estimate_prompt_tokens(payload)
             compacted_count = 0
             pruned_research = 0
+            removed_tools = 0
+            original_tool_costs = prompt_breakdown(payload)["tool_costs"]
+            if config.strict_core_tools:
+                try:
+                    payload, removed_tools = restrict_core_tools(payload, visible_search=(
+                        config.enable_web_rag and not config.offline_mode and config.web_research_mode == "visible"))
+                except ValueError as exc:
+                    return _error_response(400, str(exc), "invalid_request_error")
             if config.enable_web_rag and config.web_research_mode == "visible" and config.research_prune_history:
                 payload, pruned_research = prune_previous_research(payload)
                 messages = payload.get("messages")
             if config.compact_tool_descriptions:
                 payload, compacted_count = compact_tools(payload)
+            explicit_reasoning = "reasoning_effort" in payload
             if config.default_reasoning_effort is not None:
                 payload.setdefault("reasoning_effort", config.default_reasoning_effort)
-            forwarded_estimate = estimate_prompt_tokens(payload) if compacted_count or pruned_research else original_estimate
+            forwarded_estimate = estimate_prompt_tokens(payload) if compacted_count or pruned_research or removed_tools else original_estimate
             output = payload.get("max_completion_tokens", payload.get("max_tokens", config.default_output_tokens))
             if type(output) is not int or output < 1:
                 output = config.default_output_tokens
@@ -595,6 +603,8 @@ def create_edge_app(
             breakdown.update({"before_tokens_est": original_estimate,
                               "saved_tokens_est": saved,
                               "compacted_tools": compacted_count,
+                              "removed_tools": removed_tools,
+                              "original_tool_costs": original_tool_costs,
                               "pruned_research_outputs": pruned_research,
                               "remaining_tokens_est": initial_remaining})
         except (UnicodeEncodeError, RecursionError):
@@ -614,45 +624,39 @@ def create_edge_app(
             })
             return _error_response(400, "Estimated context limit exceeded. Compact the session or reduce tool/file context.", "context_length_exceeded")
 
-        # Safeguard: detect Ollama Desktop silently reloading a smaller context
-        # (e.g. 8192 instead of 16384), attempt one automatic HTTP reload at
-        # config.context_window, and fail with 503 if it still mismatches so
-        # OpenCode Web never enters an infinite auto-compaction loop on HTTP 400.
-        ctx_fn = getattr(edge_provider, "loaded_context_length", None)
-        if callable(ctx_fn) and model:
-            loaded_ctx = await ctx_fn(model)
-            if isinstance(loaded_ctx, int) and 0 < loaded_ctx < config.context_window:
-                heal_fn = getattr(edge_provider, "ensure_context_length", None)
-                if callable(heal_fn):
-                    healed_ctx = await heal_fn(model, config.context_window)
-                    if isinstance(healed_ctx, int) and healed_ctx >= config.context_window:
-                        loaded_ctx = healed_ctx
-                if loaded_ctx < config.context_window and (
-                    forwarded_estimate + output + config.context_safety_tokens > loaded_ctx
-                ):
-                    metrics.requests_rejected += 1
-                    metrics.record({
-                        "request_id": request_id,
-                        "model": model,
-                        "project_id": project_id,
-                        "stream": is_stream,
-                        "status_code": 503,
-                        "rejected": True,
-                        "reason": "upstream_context_mismatch",
-                        "loaded_context_length": loaded_ctx,
-                        "expected_context_window": config.context_window,
-                        "context": breakdown,
-                        "saved_prompt_tokens_est": saved,
-                        "total_ms": round((time.perf_counter() - started) * 1000, 2),
-                    })
-                    return _error_response(
-                        503,
-                        _context_mismatch_message(model, loaded_ctx, config.context_window),
-                        error_type="upstream_context_mismatch",
-                    )
-
-        async def prepare_payload(lease: Any) -> None:
+        async def prepare_payload(lease: Any) -> JSONResponse | None:
             nonlocal messages, payload, route_name, research_trace
+            # Passive verification and optional reload happen only after admission.
+            ctx_fn = getattr(edge_provider, "loaded_context_length", None)
+            if callable(ctx_fn) and model:
+                loaded_ctx = await ctx_fn(model)
+                if isinstance(loaded_ctx, int) and 0 < loaded_ctx < config.context_window:
+                    heal_fn = getattr(edge_provider, "ensure_context_length", None)
+                    if config.auto_heal_context and callable(heal_fn) and getattr(lease, "pressure", None) == "normal":
+                        healed_ctx = await heal_fn(model, config.context_window)
+                        if isinstance(healed_ctx, int) and healed_ctx >= config.context_window:
+                            loaded_ctx = healed_ctx
+                    if loaded_ctx < config.context_window:
+                        metrics.requests_rejected += 1
+                        metrics.record({
+                            "request_id": request_id,
+                            "model": model,
+                            "project_id": project_id,
+                            "stream": is_stream,
+                            "status_code": 503,
+                            "rejected": True,
+                            "reason": "upstream_context_mismatch",
+                            "loaded_context_length": loaded_ctx,
+                            "expected_context_window": config.context_window,
+                            "context": breakdown,
+                            "saved_prompt_tokens_est": saved,
+                            "total_ms": round((time.perf_counter() - started) * 1000, 2),
+                        })
+                        return _error_response(
+                            503,
+                            _context_mismatch_message(model, loaded_ctx, config.context_window),
+                            error_type="upstream_context_mismatch",
+                        )
             pressure = getattr(lease, "pressure", None)
             base_event["pressure_bypass"] = pressure == "soft" and (
                 config.enable_web_rag or config.enable_memory)
@@ -661,6 +665,7 @@ def create_edge_app(
             # Skip routing and all retrieval if no enrichment can fit.
             allow_optional_retrieval = allow_optional_retrieval and initial_remaining >= 96
             original_payload = payload
+            factual_web = False
 
             # StateGateRouter (deterministic, zero LLM calls, inspects last user message only).
             if isinstance(messages, list):
@@ -720,6 +725,7 @@ def create_edge_app(
                 ):
                     user_query = _extract_clean_user_query(_extract_last_user_text(messages))
                     if user_query:
+                        factual_web = factual_web_turn(user_query)
                         research_started = time.perf_counter()
                         activity.record(project_id, session_id, request_id, {"phase": "admission"})
                         kwargs = {"project_id": project_id, "session_id": session_id}
@@ -746,7 +752,8 @@ def create_edge_app(
                                         prov = getattr(rec, "provider", "web")
                                         kind = getattr(rec, "evidence_kind", "snippet")
                                         lines.append(f"• {prov} ({kind}): {rec.source_url}")
-                                    research_trace = "\n".join(lines) + "\n\n"
+                                    if config.emit_research_in_reasoning:
+                                        research_trace = "\n".join(lines) + "\n\n"
                                     break
                     if not base_event.get("evidence_records"):
                         candidate = {**payload, "messages": _inject_user_context(
@@ -782,11 +789,18 @@ def create_edge_app(
                                 payload = dict(payload)
                                 payload["messages"] = messages
 
+            if (route_name == "WEB" and factual_web and base_event.get("evidence_records") and
+                    config.web_reasoning_effort is not None and not explicit_reasoning):
+                # Only factual auto-retrieval turns with evidence; coding/tool turns
+                # and explicit client choices are preserved.
+                payload = {**payload, "reasoning_effort": config.web_reasoning_effort}
             if payload is not original_payload and context_left(payload) < 0:
                 # Optional evidence must never crowd out the original request.
                 payload = original_payload
                 messages = payload.get("messages")
                 base_event["evidence_budget_bypass"] = True
+                base_event["evidence_records"] = 0
+                research_trace = None
             if payload is original_payload:
                 breakdown["remaining_tokens_est"] = initial_remaining
                 breakdown["forwarded_tokens_est"] = forwarded_estimate
@@ -818,7 +832,9 @@ def create_edge_app(
         if not is_stream:
             try:
                 async with _watch_disconnect(request), acquire_slot(request_id) as lease:
-                    await prepare_payload(lease)
+                    refusal = await prepare_payload(lease)
+                    if refusal is not None:
+                        return refusal
                     base_event["route"] = route_name
                     base_event["estimated_prompt_tokens"] = breakdown["forwarded_tokens_est"]
                     resp = await edge_provider.chat_completion(payload)
@@ -889,7 +905,10 @@ def create_edge_app(
             async with _watch_disconnect(request):
                 lease = await slot_cm.__aenter__()
                 acquired = True
-                await prepare_payload(lease)
+                refusal = await prepare_payload(lease)
+                if refusal is not None:
+                    await _cleanup_stream()
+                    return refusal
                 base_event["route"] = route_name
                 base_event["estimated_prompt_tokens"] = breakdown["forwarded_tokens_est"]
                 open_stream = getattr(edge_provider, "open_chat_stream", None)

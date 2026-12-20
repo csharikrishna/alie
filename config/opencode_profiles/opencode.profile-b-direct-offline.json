@@ -27,11 +27,6 @@
     "patch": false,
     "apply_patch": false
   },
-  "mcp": {
-    "search": {
-      "enabled": false
-    }
-  },
   "provider": {
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",
@@ -74,11 +69,23 @@
     "skill": "deny",
     "todowrite": "deny",
     "todoread": "deny",
-    "apply_patch": "deny"
+    "apply_patch": "deny",
+    "search_*": "deny"
   },
   "compaction": {
     "auto": true,
     "prune": true,
     "reserved": 2048
+  },
+  "mcp": {
+    "search": {
+      "type": "local",
+      "command": [
+        "python",
+        "-c",
+        "raise SystemExit('ALIE search MCP disabled')"
+      ],
+      "enabled": false
+    }
   }
 }

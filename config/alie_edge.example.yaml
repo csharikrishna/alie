@@ -60,6 +60,10 @@ critical_temp_c: 90.0
 
 # Opt-in workstation optimization; leave off for unknown tool harnesses.
 compact_tool_descriptions: false
+strict_core_tools: false  # opt-in: expose only the six coding tools (+ visible research, if enabled)
+auto_heal_context: false  # explicit, admitted model reload only
+emit_research_in_reasoning: true
+web_reasoning_effort: null  # opt-in none for WEB evidence turns; verify upstream support
 default_reasoning_effort: null  # only set for an upstream that supports it
 
 # Context / evidence token budgets

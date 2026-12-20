@@ -16,7 +16,7 @@ import re
 import threading
 import time
 from typing import Any, Callable
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urlsplit, unquote
 import xml.etree.ElementTree as ET
 
 import httpx
@@ -25,6 +25,12 @@ from ..common import ContractError
 from ..knowledge_web import PinnedHTTPS, media_type, public_addresses, public_url, read_response, reject_url_credentials
 
 MAX_WIRE = 512 * 1024
+
+
+class PublicSourceUnavailable(ContractError):
+    def __init__(self, status: int):
+        self.status = status
+        super().__init__("public source unavailable (no redirects)")
 _MAX_JOBS = 6
 _POOL = ThreadPoolExecutor(max_workers=_MAX_JOBS, thread_name_prefix="alie-research")
 _SLOTS = threading.BoundedSemaphore(_MAX_JOBS)
@@ -64,7 +70,7 @@ def _get_public(url: str, deadline: float) -> tuple[str, bytes]:
                      "Accept-Encoding": "identity", "Connection": "close"})
         res = conn.getresponse()
         if res.status != 200:
-            raise ContractError("public source unavailable (no redirects)")
+            raise PublicSourceUnavailable(res.status)
         return media_type(res), read_response(res, deadline, maximum=MAX_WIRE)
     finally:
         conn.close()
@@ -220,6 +226,21 @@ def _select_passage(text_blocks: list[str], query: str, limit: int = 800) -> str
 
 
 def _enrich(row: dict, query: str, deadline: float) -> dict:
+    url = urlsplit(row["url"])
+    if row.get("provider") == "wikipedia" and url.hostname == "en.wikipedia.org" and url.path.startswith("/wiki/"):
+        # Plain-text extracts avoid downloading page HTML, ads and navigation.
+        api = "https://en.wikipedia.org/w/api.php?" + urlencode({
+            "action": "query", "prop": "extracts", "explaintext": 1, "exchars": 4000,
+            "titles": unquote(url.path[len("/wiki/"):]), "format": "json", "formatversion": 2,
+        })
+        media, data = _get_public(api, deadline)
+        if media != "application/json":
+            return row
+        pages = json.loads(data).get("query", {}).get("pages", [])
+        extracts = [p.get("extract", "") for p in pages if isinstance(p, dict) and isinstance(p.get("extract"), str)]
+        blocks = [" ".join(part.split())[:2000] for extract in extracts[:1] for part in extract.split("\n")[:256]]
+        passage = _select_passage(blocks, query)
+        return {**row, "snippet": passage, "evidence_kind": "page_excerpt"} if passage else row
     media, data = _get_public(row["url"], deadline)
     if media not in ("text/html", "application/xhtml+xml", "text/plain"):
         return row
@@ -305,6 +326,12 @@ class ParallelResearch:
                     if emit:
                         emit({"phase": "provider", "provider": name, "status": "ok" if data else "empty",
                               "count": len(data) if isinstance(data, list) else int(bool(data))})
+                except PublicSourceUnavailable as exc:
+                    self._record(name, "error")
+                    status = "redirect_blocked" if 300 <= exc.status < 400 else f"http_{exc.status}"
+                    self._record(name, status)
+                    if emit:
+                        emit({"phase": "provider", "provider": name, "status": status})
                 except Exception:
                     self._record(name, "error")
                     if emit:
@@ -337,6 +364,8 @@ class ParallelResearch:
         for name in providers:
             if not self._available(name):
                 self._record(name, "breaker")
+                if emit:
+                    emit({"phase": "provider", "provider": name, "status": "breaker"})
                 continue
             task = _submit(self._collect, name, query, discovery_deadline, self.searxng_url)
             if task is not None:

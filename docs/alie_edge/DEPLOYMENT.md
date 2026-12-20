@@ -130,3 +130,13 @@ Stops **only** the PID recorded in `C:\ALIE-042-evidence\edge.pid` after verifyi
 - Memory operations need an explicit `x-alie-project-id` header or an intentionally pinned default project ID in private gateway config. Web cache reuse also needs a reliable session ID. Ordinary OpenCode requests without those headers will not receive persistent memory or cross-session cached evidence.
 - The context guard uses an estimate, not the native Qwen tokenizer. Match `context_window` and OpenCode's context declaration to Ollama's actual profile, and compact before the limit. Avoid full-file/large terminal output.
 - Use Ctrl+C in the foreground launch console; the Stop script is intended for a tracked background Edge process. Validate the actual PowerShell workflow on Windows before promoting this branch.
+
+### Optional runtime-efficiency profile
+
+See [GTX 1650 runtime validation](RUNTIME_EFFICIENCY.md) for strict tool
+offers, Ollama context verification, and header scope checks. The project
+header must match `default_project_id`; native OpenCode session header
+trust is enabled only for a locked workspace. Verify actual
+`x-opencode-session-id` on the local request and use the corresponding
+`x-alie-session-id` for session-scoped activity checks. Do not share complete
+prompt or authorization-header captures.
