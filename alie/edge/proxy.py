@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
@@ -258,25 +259,56 @@ class OllamaProvider:
             body=resp.content,
         )
 
+    @asynccontextmanager
+    async def open_chat_stream(
+        self,
+        payload: dict[str, Any],
+        headers: dict[str, str] | None = None,
+    ) -> AsyncIterator[AsyncIterator[bytes]]:
+        """Validate upstream HTTP status before streaming any downstream bytes."""
+        url = f"{self._v1_url}/chat/completions"
+        try:
+            async with self._client.stream("POST", url, json=payload, headers=self._build_headers(headers)) as resp:
+                if resp.status_code != 200:
+                    raise UpstreamError(
+                        status_code=resp.status_code,
+                        message=f"Upstream returned HTTP {resp.status_code}",
+                        body=await resp.aread(),
+                        content_type=resp.headers.get("content-type", "application/json"),
+                    )
+                if not resp.headers.get("content-type", "").lower().startswith("text/event-stream"):
+                    raise UpstreamError(502, "Upstream did not return an SSE stream.")
+                # aiter_bytes transparently decodes any HTTP content encoding.
+                async def validated_stream() -> AsyncIterator[bytes]:
+                    # Keep only a short suffix to detect a split terminal SSE line.
+                    # Never rewrite or buffer the actual response.
+                    suffix = b"\n"
+                    done = False
+                    async for chunk in resp.aiter_bytes():
+                        if not chunk:
+                            continue
+                        scan = suffix + chunk
+                        if b"\ndata: [DONE]\n" in scan or b"\ndata: [DONE]\r\n" in scan:
+                            done = True
+                        suffix = scan[-32:]
+                        yield chunk
+                    if not done:
+                        raise UpstreamError(502, "Upstream SSE ended without a terminal DONE event.")
+
+                yield validated_stream()
+        except httpx.TimeoutException as exc:
+            raise UpstreamError(504, "Upstream timeout during streaming.") from exc
+        except httpx.HTTPError as exc:
+            raise UpstreamError(502, "Upstream transport error during streaming.") from exc
+
     async def stream_chat_completion(
         self,
         payload: dict[str, Any],
         headers: dict[str, str] | None = None,
     ) -> AsyncIterator[bytes]:
-        """Stream raw SSE bytes from POST /v1/chat/completions without retrying mid-stream."""
-        url = f"{self._v1_url}/chat/completions"
-        req_headers = self._build_headers(headers)
-
-        async with self._client.stream("POST", url, json=payload, headers=req_headers) as resp:
-            if resp.status_code != 200:
-                body = await resp.aread()
-                raise UpstreamError(
-                    status_code=resp.status_code,
-                    message=f"Upstream returned HTTP {resp.status_code}",
-                    body=body,
-                    content_type=resp.headers.get("content-type", "application/json"),
-                )
-            async for chunk in resp.aiter_raw():
+        """Stream SSE, preserving event bytes without retries."""
+        async with self.open_chat_stream(payload, headers) as stream:
+            async for chunk in stream:
                 if chunk:
                     yield chunk
 

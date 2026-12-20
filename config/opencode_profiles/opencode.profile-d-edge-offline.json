@@ -1,9 +1,15 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "enabled_providers": ["ollama"],
+  "enabled_providers": [
+    "ollama"
+  ],
   "agent": {
-    "title": { "disable": true },
-    "summary": { "disable": true }
+    "title": {
+      "disable": true
+    },
+    "summary": {
+      "disable": true
+    }
   },
   "tools": {
     "read": true,
@@ -18,9 +24,14 @@
     "todoread": false,
     "task": false,
     "skill": false,
-    "patch": false
+    "patch": false,
+    "apply_patch": false
   },
-  "mcp": {},
+  "mcp": {
+    "search": {
+      "enabled": false
+    }
+  },
   "provider": {
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",
@@ -46,5 +57,28 @@
       }
     }
   },
-  "model": "ollama/qwen3.5-4b-salieri:q4_k_m"
+  "model": "ollama/qwen3.5-4b-salieri:q4_k_m",
+  "share": "disabled",
+  "autoupdate": false,
+  "permission": {
+    "*": "ask",
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "edit": "ask",
+    "bash": "ask",
+    "external_directory": "deny",
+    "webfetch": "deny",
+    "websearch": "deny",
+    "task": "deny",
+    "skill": "deny",
+    "todowrite": "deny",
+    "todoread": "deny",
+    "apply_patch": "deny"
+  },
+  "compaction": {
+    "auto": true,
+    "prune": true,
+    "reserved": 2048
+  }
 }

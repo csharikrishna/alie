@@ -45,6 +45,10 @@ jobs:
             if ($errors.Count -gt 0) { throw "PowerShell parse failure in $($_.Name)" }
           }
       - name: Isolated software regression modules
+        if: runner.os != 'Windows'
         run: python -m alie.test_runner
+      - name: Isolated software regression modules (Windows serial)
+        if: runner.os == 'Windows'
+        run: python -m alie.test_runner -j 1
       - name: Local dependency inventory (not a vulnerability verdict)
         run: python -m alie.cli sbom --repo . --out sbom-ci.json --extra test --extra documents --extra supplychain --extra windows

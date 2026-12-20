@@ -47,8 +47,8 @@ class EdgeConfig:
     gateway_api_key: str | None = None
 
     # Scope defaults (used when x-alie-project-id / x-alie-session-id are absent)
-    default_project_id: str = "default"
-    default_session_id: str = "default"
+    default_project_id: str | None = None
+    default_session_id: str | None = None
 
     # Feature flags (privacy-first / opt-in)
     offline_mode: bool = False
@@ -58,12 +58,12 @@ class EdgeConfig:
 
     # Concurrency & timeouts
     max_concurrent: int = 1
-    max_queue: int = 8
+    max_queue: int = 2
     queue_timeout_s: float = 30.0
     request_timeout_s: float = 300.0
     health_timeout_s: float = 2.0
     sse_keepalive_s: float = 4.0
-    max_body_bytes: int = 16 * 1024 * 1024
+    max_body_bytes: int = 2 * 1024 * 1024
 
     # Upstream HTTP pool limits
     upstream_max_connections: int = 16
@@ -79,6 +79,8 @@ class EdgeConfig:
     web_evidence_max_tokens: int = 1000
     memory_max_tokens: int = 400
     context_window: int = 16384
+    default_output_tokens: int = 1024
+    context_safety_tokens: int = 512
 
     # Optional persistent SQLite+FTS5 memory DB path (used when enable_memory=True)
     memory_db_path: str | None = None
@@ -134,6 +136,8 @@ class EdgeConfig:
             raise ValueError("web_evidence_max_tokens must be >= 0")
         if self.memory_max_tokens < 0:
             raise ValueError("memory_max_tokens must be >= 0")
+        if self.default_output_tokens < 1 or self.context_safety_tokens < 0 or self.default_output_tokens + self.context_safety_tokens >= self.context_window:
+            raise ValueError("output and safety token budgets must fit context_window")
         if self.context_window < 512:
             raise ValueError(f"context_window must be >= 512, got {self.context_window}")
         if self.metrics_max_bytes < 1024:
@@ -187,6 +191,8 @@ class EdgeConfig:
             "web_evidence_max_tokens": self.web_evidence_max_tokens,
             "memory_max_tokens": self.memory_max_tokens,
             "context_window": self.context_window,
+            "default_output_tokens": self.default_output_tokens,
+            "context_safety_tokens": self.context_safety_tokens,
             "memory_db_path_set": bool(self.memory_db_path),
         }
 

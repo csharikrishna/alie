@@ -42,7 +42,7 @@ _KNOWLEDGE_CUE_RE = re.compile(
     re.IGNORECASE,
 )
 _EXPLICIT_WEB_CUE_RE = re.compile(
-    r'\b(search the web|web search|look up online|check online|external docs?|official docs?|upstream docs?|changelog|release notes|latest version|documentation for)\b',
+    r'\b(search the web|web search|look up online|check online|external docs?|official docs?|upstream docs?|changelog|release notes|latest (?:[\w.-]+ ){0,3}(?:version|release)|current (?:[\w.-]+ ){0,3}(?:version|release)|documentation for)\b',
     re.IGNORECASE,
 )
 _SECRET_SCRUB_RE = re.compile(
@@ -162,6 +162,8 @@ class StateGateRouter:
         last_msg = messages[-1] if isinstance(messages[-1], dict) else {}
         if last_msg.get('role') == 'tool':
             return self._direct(started_ns, 'tool_response', bypass_reason='tool_response')
+        if last_msg.get('role') != 'user':
+            return self._direct(started_ns, 'non_user_turn', bypass_reason='non_user_turn')
 
         # Strictly inspect ONLY the last user message text (never tool or assistant).
         last_user_text = ''
@@ -232,7 +234,7 @@ class StateGateRouter:
             )
 
         # Bypass code/file-edit/refactor/debug/test requests before web heuristics.
-        if '```' in cleaned or _FILE_REF_RE.search(cleaned) or _CODING_TASK_RE.search(cleaned):
+        if '```' in cleaned or _FILE_REF_RE.search(cleaned) or (_CODING_TASK_RE.search(cleaned) and not _EXPLICIT_WEB_CUE_RE.search(cleaned)):
             return self._direct(started_ns, 'coding_task', confidence=0.95, bypass_reason='coding_task', preview=preview)
 
         # Web retrieval (freshness-sensitive, external docs, explicit search).

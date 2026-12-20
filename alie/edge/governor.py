@@ -7,10 +7,12 @@ Ollama ``16k-q8`` (~830 MiB free VRAM on a 4 GiB GTX 1650).
 from __future__ import annotations
 
 import asyncio
+import atexit
 from collections import deque
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
+import threading
 import time
 from typing import Any, AsyncIterator, Callable
 
@@ -46,21 +48,93 @@ class AdmissionLease:
     snapshot: dict[str, Any]
 
 
+_NVML_LOCK = threading.Lock()
+_NVML_MOD: Any = None
+_NVML_HANDLES: list[Any] = []
+_NVML_INITIALIZED = False
+
+
+def _shutdown_nvml() -> None:
+    global _NVML_MOD, _NVML_HANDLES, _NVML_INITIALIZED
+    with _NVML_LOCK:
+        mod = _NVML_MOD
+        _NVML_MOD = None
+        _NVML_HANDLES = []
+        if _NVML_INITIALIZED and mod is not None:
+            try:
+                mod.nvmlShutdown()
+            except Exception:
+                pass
+        _NVML_INITIALIZED = False
+
+
+atexit.register(_shutdown_nvml)
+
+
+def _probe_nvml() -> dict[str, Any]:
+    """Query GPU memory and temperature via a persistent NVML session (~0.1 ms warm vs ~17 ms init/shutdown)."""
+    global _NVML_MOD, _NVML_HANDLES, _NVML_INITIALIZED
+    import pynvml
+
+    for attempt in range(2):
+        with _NVML_LOCK:
+            if not _NVML_INITIALIZED:
+                pynvml.nvmlInit()
+                _NVML_MOD = pynvml
+                _NVML_INITIALIZED = True
+                _NVML_HANDLES = [
+                    pynvml.nvmlDeviceGetHandleByIndex(i)
+                    for i in range(pynvml.nvmlDeviceGetCount())
+                ]
+            handles = list(_NVML_HANDLES)
+        try:
+            gpus = []
+            for handle in handles:
+                memory = pynvml.nvmlDeviceGetMemoryInfo(handle)
+                try:
+                    temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
+                except pynvml.NVMLError:
+                    temp = None
+                gpus.append({
+                    "vram_total": memory.total,
+                    "vram_free": memory.free,
+                    "temperature_c": temp,
+                })
+            vm = psutil.virtual_memory()
+            return {
+                "ram_total": vm.total,
+                "ram_available": vm.available,
+                "commit_available": windows_commit(),
+                "gpus": gpus,
+                "backend": "cuda" if gpus else "cpu",
+                "probe_errors": [],
+                "measured_unix": time.time(),
+            }
+        except pynvml.NVMLError:
+            _shutdown_nvml()
+            if attempt == 1:
+                raise
+    raise RuntimeError("NVML probe retry exhausted")
+
+
 def _default_probe(path: Path) -> dict[str, Any]:
-    """Read host RAM/commit and GPU telemetry via existing ALIE hardware helpers."""
+    """Read host RAM/commit and GPU telemetry via persistent NVML with fallback."""
     try:
-        return hardware_snapshot(path)
-    except Exception as exc:
-        vm = psutil.virtual_memory()
-        return {
-            'ram_total': vm.total,
-            'ram_available': vm.available,
-            'commit_available': windows_commit(),
-            'gpus': [],
-            'backend': 'cpu',
-            'probe_errors': [f'{type(exc).__name__}: {exc}'],
-            'measured_unix': time.time(),
-        }
+        return _probe_nvml()
+    except Exception:
+        try:
+            return hardware_snapshot(path)
+        except Exception as exc:
+            vm = psutil.virtual_memory()
+            return {
+                'ram_total': vm.total,
+                'ram_available': vm.available,
+                'commit_available': windows_commit(),
+                'gpus': [],
+                'backend': 'cpu',
+                'probe_errors': [f'{type(exc).__name__}: {exc}'],
+                'measured_unix': time.time(),
+            }
 
 
 def _to_mib(val: Any) -> float | None:
@@ -279,7 +353,7 @@ class ResourceGovernor:
         if self.is_circuit_open():
             raise self._reject('circuit_open', self._last_snapshot)
 
-        if self._active >= self.max_concurrent and self._queued >= self.max_queue:
+        if self._semaphore.locked() and self._queued >= self.max_queue:
             raise self._reject('queue_full', self._last_snapshot)
 
         # Reserve a queue slot synchronously before awaiting so contention cannot
@@ -287,13 +361,14 @@ class ResourceGovernor:
         entered_wait = time.monotonic()
         waiting = False
         acquired = False
-        if self._active >= self.max_concurrent:
+        if self._semaphore.locked():
             self._queued += 1
             waiting = True
 
         try:
             try:
-                await asyncio.wait_for(self._semaphore.acquire(), timeout=self.queue_timeout_s)
+                async with asyncio.timeout(self.queue_timeout_s):
+                    await self._semaphore.acquire()
                 acquired = True
             except asyncio.TimeoutError:
                 raise self._reject('queue_timeout', self._last_snapshot) from None
@@ -304,7 +379,7 @@ class ResourceGovernor:
         waited_ms = round((time.monotonic() - entered_wait) * 1000.0, 2)
         self._active += 1
         try:
-            snap = self.snapshot()
+            snap = await asyncio.to_thread(self.snapshot)
             self._check_admission_health(snap)
             self._accepted += 1
             self._wait_samples_ms.append(waited_ms)

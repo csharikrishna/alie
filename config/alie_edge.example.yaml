@@ -18,8 +18,8 @@ upstream_base_url: "http://127.0.0.1:11434/v1"
 # gateway_api_key: null
 
 # Fallback scope when x-alie-project-id / x-alie-session-id headers are absent
-default_project_id: "default"
-default_session_id: "default"
+default_project_id: null
+default_session_id: null
 
 # Privacy-first feature flags (Profile C enables enable_web_rag: true)
 offline_mode: false
@@ -29,12 +29,12 @@ enable_knowledge: false
 
 # Single-flight admission & timeouts
 max_concurrent: 1
-max_queue: 8
+max_queue: 2
 queue_timeout_s: 30.0
 request_timeout_s: 300.0
 health_timeout_s: 2.0
 sse_keepalive_s: 4.0
-max_body_bytes: 16777216  # 16 MiB
+max_body_bytes: 2097152  # 2 MiB
 
 # Bounded upstream connection pool
 upstream_max_connections: 16
@@ -51,6 +51,8 @@ critical_ram_free_mib: 2048
 web_evidence_max_tokens: 1000
 memory_max_tokens: 400
 context_window: 16384
+default_output_tokens: 1024
+context_safety_tokens: 512
 
 # Optional privacy-safe rotating JSONL metrics log (no prompts or secrets logged)
 metrics_log_path: null

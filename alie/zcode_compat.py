@@ -32,14 +32,8 @@ _SUPPORTED_DIALECTS = frozenset({
     'https://json-schema.org/draft/2020-12/schema#',
     'http://json-schema.org/draft/2020-12/schema',
     'http://json-schema.org/draft/2020-12/schema#',
-    'https://json-schema.org/draft/2019-09/schema',
-    'https://json-schema.org/draft/2019-09/schema#',
-    'http://json-schema.org/draft-07/schema#',
-    'http://json-schema.org/draft-07/schema',
-    'https://json-schema.org/draft-07/schema#',
-    'https://json-schema.org/draft-07/schema',
 })
-_REDOS_RE = re.compile(r'(\([^)]*[+*][^)]*\)[+*?{])|(\[[^\]]*\][+*]{2,})|(\\[1-9])|(\(\?<[=!])')
+_REDOS_RE = re.compile(r'(\([^)]*[+*|][^)]*\)[+*?{])|(\[[^\]]*\][+*]{2,})|(\\[1-9])|(\(\?<[=!])')
 
 
 class ContextBudgetError(ContractError):
@@ -1226,7 +1220,7 @@ def _normalize_web_url(url: str) -> str:
         return url.strip()
 
 
-def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float = 4.5) -> list[dict[str, str]]:
+def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float = 4.5, shared_cache: bool = True, local_search: bool = True) -> list[dict[str, str]]:
     """Opt-in, SSRF-guarded, cached & circuit-broken web snippet retrieval."""
     import html as _html
     import time as _time
@@ -1237,7 +1231,7 @@ def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float =
     norm_q = ' '.join(query.strip().lower().split())
     now = _time.monotonic()
     with _WEB_CACHE_LOCK:
-        cached = _WEB_CACHE.get(norm_q)
+        cached = _WEB_CACHE.get(norm_q) if shared_cache else None
         if cached is not None and (now - cached[0]) < _WEB_CACHE_TTL_S:
             _WEB_CACHE.move_to_end(norm_q)
             return list(cached[1])[:max_results]
@@ -1268,15 +1262,33 @@ def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float =
             'snippet': clean_snip,
         })
 
+    def _get(client, url, **kwargs):
+        if shared_cache:
+            return client.get(url, **kwargs)
+        # Edge uses bounded reads from fixed public endpoints. Enforce the
+        # decoded-byte cap as well as Content-Length (which may be compressed).
+        with client.stream('GET', url, **kwargs) as response:
+            if response.status_code != 200:
+                return httpx.Response(response.status_code, request=response.request)
+            chunks = bytearray()
+            for chunk in response.iter_bytes():
+                if len(chunks) + len(chunk) > 512 * 1024:
+                    raise ContractError('web provider response exceeds byte limit')
+                chunks.extend(chunk)
+            return httpx.Response(response.status_code, content=bytes(chunks),
+                                  headers={'content-type': response.headers.get('content-type', '')},
+                                  request=response.request)
+
     # 1. Try local loopback SearXNG if running on 127.0.0.1:8088.
-    try:
-        with httpx.Client(trust_env=False, follow_redirects=False, timeout=1.5) as cli:
-            r = cli.get('http://127.0.0.1:8088/search', params={'q': query, 'format': 'json'})
-            if r.status_code == 200:
-                for item in (r.json().get('results') or [])[:max_results]:
-                    _add(str(item.get('title') or ''), str(item.get('url') or ''), str(item.get('content') or ''))
-    except Exception:
-        pass
+    if local_search:
+        try:
+            with httpx.Client(trust_env=False, follow_redirects=False, timeout=1.5) as cli:
+                r = _get(cli, 'http://127.0.0.1:8088/search', params={'q': query, 'format': 'json'})
+                if r.status_code == 200:
+                    for item in (r.json().get('results') or [])[:max_results]:
+                        _add(str(item.get('title') or ''), str(item.get('url') or ''), str(item.get('content') or ''))
+        except Exception:
+            pass
 
     # 2. Clean public APIs / RSS feeds (no scraping anti-bot pages, no redirects, no env proxies).
     had_network_ok = bool(results)
@@ -1287,7 +1299,7 @@ def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float =
             # 2a. Official Google News RSS feed (up to 2 fresh headlines for news/current events)
             news_cap = max_results if re.search(r'\b(news|trending|headlines?|today|breaking)\b', query, re.I) else min(2, max_results)
             try:
-                gn = cli.get('https://news.google.com/rss/search', params={'q': query, 'hl': 'en-IN', 'gl': 'IN', 'ceid': 'IN:en'})
+                gn = _get(cli, 'https://news.google.com/rss/search', params={'q': query, 'hl': 'en-IN', 'gl': 'IN', 'ceid': 'IN:en'})
                 if gn.status_code == 200 and '<item>' in gn.text:
                     had_network_ok = True
                     root = ET.fromstring(gn.text)
@@ -1308,7 +1320,7 @@ def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float =
             # 2b. Official DuckDuckGo Instant Answer JSON API
             if len(results) < max_results:
                 try:
-                    ia = cli.get('https://api.duckduckgo.com/', params={'q': query, 'format': 'json', 'no_html': '1', 'skip_disambig': '1'})
+                    ia = _get(cli, 'https://api.duckduckgo.com/', params={'q': query, 'format': 'json', 'no_html': '1', 'skip_disambig': '1'})
                     if ia.status_code == 200:
                         had_network_ok = True
                         data = ia.json()
@@ -1322,7 +1334,7 @@ def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float =
             # 2c. Official Wikipedia MediaWiki Search JSON API
             if len(results) < max_results:
                 try:
-                    wk = cli.get('https://en.wikipedia.org/w/api.php', params={'action': 'query', 'list': 'search', 'srsearch': query, 'srlimit': str(max_results), 'format': 'json'})
+                    wk = _get(cli, 'https://en.wikipedia.org/w/api.php', params={'action': 'query', 'list': 'search', 'srsearch': query, 'srlimit': str(max_results), 'format': 'json'})
                     if wk.status_code == 200:
                         had_network_ok = True
                         for hit in (wk.json().get('query', {}).get('search') or [])[:max_results]:
@@ -1338,7 +1350,7 @@ def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float =
         if had_network_ok:
             _WEB_BREAKER['failures'] = 0
             _WEB_BREAKER['open_until'] = 0.0
-            if results:
+            if results and shared_cache:
                 _WEB_CACHE[norm_q] = (_time.monotonic(), list(results))
                 _WEB_CACHE.move_to_end(norm_q)
                 while len(_WEB_CACHE) > _WEB_CACHE_MAX:
