@@ -23,7 +23,7 @@ import urllib.parse
 
 from ..common import ContractError
 from ..knowledge_repository import reject_credentials
-from ..knowledge_web import public_url
+from ..knowledge_web import public_url, reject_url_credentials
 from ..zcode_compat import fetch_web_rag_snippets, strip_stale_web_rag_evidence
 
 _UNTRUSTED_HEADER = (
@@ -68,7 +68,7 @@ def _content_hash(text: str) -> str:
 def _estimate_tokens(text: str) -> int:
     if not text:
         return 0
-    return max(1, (len(text) + 3) // 4)
+    return max(1, (len(text.encode("utf-8")) + 3) // 4)
 
 
 def _normalize_url(url: str) -> str:
@@ -88,6 +88,20 @@ def _contains_secret(text: str) -> bool:
     except ContractError:
         return True
     return bool(_FALLBACK_SECRET_RE.search(text))
+
+
+def public_research_query(query: Any) -> str | None:
+    """Fail closed for unsafe or oversized queries before any provider call."""
+    if not isinstance(query, str) or len(query) > 500 or any(ord(c) < 32 and c not in "\t\n\r" for c in query):
+        return None
+    try:
+        query.encode("utf-8")
+    except UnicodeEncodeError:
+        return None
+    norm = _normalize_query(query)
+    if not norm or _PRIVATE_PATH_RE.search(norm) or any(c in norm for c in ('```', '{', '}', ';')) or _contains_secret(norm):
+        return None
+    return norm
 
 
 def _message_text(content: Any) -> str:
@@ -118,6 +132,8 @@ class EvidenceRecord:
     evidence_text: str
     token_count: int
     relevance_score: float
+    provider: str = "unknown"
+    evidence_kind: str = "snippet"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -184,18 +200,21 @@ class AdaptiveWebRAG:
             if self._breaker_failures >= self.breaker_failure_threshold:
                 self._breaker_open_until = time.monotonic() + self.breaker_open_s
 
-    def _call_fetcher(self, query: str) -> list[dict[str, Any]]:
+    def _call_fetcher(self, query: str, progress: Callable | None = None) -> list[dict[str, Any]]:
         if self._fetcher is not None:
+            rich = getattr(self._fetcher, "research_with_progress", None)
+            if progress and callable(rich):
+                return list(rich(query, progress) or [])
             return list(self._fetcher(query) or [])
         return fetch_web_rag_snippets(query, max_results=self.max_sources, timeout=min(self.fetch_deadline_s, 4.5), shared_cache=False, local_search=False, pinned_https=True)
 
-    def _fetch_with_deadline(self, query: str) -> list[dict[str, Any]]:
+    def _fetch_with_deadline(self, query: str, progress: Callable | None = None) -> list[dict[str, Any]]:
         if self.fetch_deadline_s <= 0:
             return []
         if not _FETCH_SLOTS.acquire(blocking=False):
             return []
         try:
-            fut = _get_shared_executor().submit(self._call_fetcher, query)
+            fut = _get_shared_executor().submit(self._call_fetcher, query, progress)
         except BaseException:
             _FETCH_SLOTS.release()
             raise
@@ -218,6 +237,7 @@ class AdaptiveWebRAG:
         *,
         project_id: str | None = None,
         session_id: str | None = None,
+        progress: Callable | None = None,
     ) -> list[EvidenceRecord]:
         """Fetch, validate, deduplicate, budget, and optionally cache web evidence."""
         with self._lock:
@@ -228,13 +248,11 @@ class AdaptiveWebRAG:
                 self._blocked_offline += 1
             return []
 
-        norm_q = _normalize_query(query)
-        if not norm_q or len(norm_q) > 500 or _PRIVATE_PATH_RE.search(norm_q) or any(c in norm_q for c in ('```', '{', '}', ';')):
-            return []
-
-        if _contains_secret(norm_q):
-            with self._lock:
-                self._blocked_secrets += 1
+        norm_q = public_research_query(query)
+        if norm_q is None:
+            if isinstance(query, str) and _contains_secret(query):
+                with self._lock:
+                    self._blocked_secrets += 1
             return []
 
         pid = project_id.strip() if isinstance(project_id, str) and project_id.strip() else None
@@ -250,6 +268,8 @@ class AdaptiveWebRAG:
                 if cached is not None and cached[0] > now_mono:
                     self._cache.move_to_end(cache_key)
                     self._cache_hits += 1
+                    if progress:
+                        progress({"phase": "cache", "count": len(cached[1])})
                     return list(cached[1])
                 if cached is not None:
                     self._cache.pop(cache_key, None)
@@ -260,7 +280,7 @@ class AdaptiveWebRAG:
             return []
 
         try:
-            raw_items = self._fetch_with_deadline(norm_q)
+            raw_items = self._fetch_with_deadline(norm_q, progress)
         except Exception:
             with self._lock:
                 self._errors += 1
@@ -288,6 +308,7 @@ class AdaptiveWebRAG:
             raw_url = str(item.get('url') or item.get('source_url') or '').strip()
             try:
                 safe_url = public_url(raw_url)[0]
+                reject_url_credentials(safe_url)
             except ContractError:
                 continue
 
@@ -307,7 +328,7 @@ class AdaptiveWebRAG:
             if chash in seen_hashes:
                 continue
 
-            overhead = _estimate_tokens(f'{len(records)+1}. [{safe_url}] ') + 1
+            overhead = _estimate_tokens(f'{len(records)+1}. [{safe_url}] (provider_excerpt) ') + 1
             toks = _estimate_tokens(text) + overhead
             if records and (used_tokens + toks) > self.target_tokens and (used_tokens + toks) > self.hard_max_tokens:
                 break
@@ -315,7 +336,7 @@ class AdaptiveWebRAG:
                 max_chars = (self.hard_max_tokens - used_tokens - overhead) * 4
                 if max_chars < 4:
                     continue
-                text = text[: max_chars - 3].rstrip() + '...'
+                text = text.encode('utf-8')[: max_chars - 3].decode('utf-8', errors='ignore').rstrip() + '...'
                 toks = _estimate_tokens(text) + overhead
             elif records and (used_tokens + toks) > self.target_tokens:
                 break
@@ -341,6 +362,8 @@ class AdaptiveWebRAG:
                     evidence_text=text,
                     token_count=toks,
                     relevance_score=round(max(0.0, min(1.0, score)), 3),
+                    provider=item.get("provider") if item.get("provider") in ("searxng", "parallel", "wikipedia", "instant_answer", "news") else "unknown",
+                    evidence_kind=item.get("evidence_kind") if item.get("evidence_kind") in ("page_excerpt", "provider_excerpt") else "snippet",
                 )
             )
 
@@ -359,7 +382,7 @@ class AdaptiveWebRAG:
             return ''
         lines = [_UNTRUSTED_HEADER]
         for idx, rec in enumerate(records, start=1):
-            lines.append(f'{idx}. [{rec.source_url}] {rec.evidence_text}')
+            lines.append(f'{idx}. [{rec.source_url}] ({rec.evidence_kind}) {rec.evidence_text}')
         return '\n'.join(lines)
 
     def inject_evidence(
@@ -422,4 +445,5 @@ class AdaptiveWebRAG:
                 'target_tokens': self.target_tokens,
                 'hard_max_tokens': self.hard_max_tokens,
                 'ttl_s': self.ttl_s,
+                **({'research': self._fetcher.stats()} if callable(getattr(self._fetcher, 'stats', None)) else {}),
             }

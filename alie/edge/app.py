@@ -28,7 +28,9 @@ from .governor import AdmissionRejected, ResourceGovernor
 from .memory import ProjectMemoryStore
 from .proxy import InferenceProvider, OllamaProvider, UpstreamError, sse_with_keepalive
 from .router import StateGateRouter
-from .webrag import AdaptiveWebRAG
+from .webrag import AdaptiveWebRAG, public_research_query
+from .research import ParallelResearch, prune_previous_research
+from .activity import ResearchActivity
 from .workstation import CompletionObserver, compact_tools, prompt_breakdown
 
 _SCOPE_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -332,6 +334,10 @@ def create_edge_app(
             hard_max_tokens=max(1, config.web_evidence_max_tokens),
             target_tokens=max(1, min(700, config.web_evidence_max_tokens)),
             offline_mode=config.offline_mode,
+            fetch_deadline_s=config.research_deadline_s + 0.15,
+            fetcher=ParallelResearch(searxng_url=config.searxng_url,
+                                     deadline_s=config.research_deadline_s,
+                                     page_fetch=config.research_page_fetch, parallel_search=config.parallel_search),
         )
     )
     owns_memory = False
@@ -341,6 +347,7 @@ def create_edge_app(
         owns_memory = True
 
     metrics = _MetricsCollector(config)
+    activity = ResearchActivity()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -363,6 +370,7 @@ def create_edge_app(
     app.state.webrag = edge_webrag
     app.state.memory = edge_memory
     app.state.metrics = metrics
+    app.state.research_activity = activity
 
     async def require_auth(request: Request) -> None:
         if not config.auth_enabled:
@@ -519,11 +527,15 @@ def create_edge_app(
         try:
             original_estimate = estimate_prompt_tokens(payload)
             compacted_count = 0
+            pruned_research = 0
+            if config.enable_web_rag and config.web_research_mode == "visible" and config.research_prune_history:
+                payload, pruned_research = prune_previous_research(payload)
+                messages = payload.get("messages")
             if config.compact_tool_descriptions:
                 payload, compacted_count = compact_tools(payload)
             if config.default_reasoning_effort is not None:
                 payload.setdefault("reasoning_effort", config.default_reasoning_effort)
-            forwarded_estimate = estimate_prompt_tokens(payload) if compacted_count else original_estimate
+            forwarded_estimate = estimate_prompt_tokens(payload) if compacted_count or pruned_research else original_estimate
             output = payload.get("max_completion_tokens", payload.get("max_tokens", config.default_output_tokens))
             if type(output) is not int or output < 1:
                 output = config.default_output_tokens
@@ -533,6 +545,7 @@ def create_edge_app(
             breakdown.update({"before_tokens_est": original_estimate,
                               "saved_tokens_est": saved,
                               "compacted_tools": compacted_count,
+                              "pruned_research_outputs": pruned_research,
                               "remaining_tokens_est": initial_remaining})
         except (UnicodeEncodeError, RecursionError):
             return _error_response(400, "Invalid message encoding or nesting.", "invalid_request_error")
@@ -577,9 +590,40 @@ def create_edge_app(
                         decision.get("route") if isinstance(decision, dict) else None
                     )
 
+                # In visible mode the native tool event belongs to OpenCode,
+                # not the gateway. Steer the model only; NEVER prefetch the same
+                # evidence invisibly. Preserve an explicit client tool_choice.
+                if route_name == "WEB" and config.web_research_mode == "visible":
+                    tools = payload.get("tools")
+                    has_tool = isinstance(tools, list) and any(
+                        isinstance(t, dict) and t.get("type") == "function"
+                        and isinstance(t.get("function"), dict)
+                        and t["function"].get("name") == "alie_web_search"
+                        for t in tools
+                    )
+                    if has_tool and payload.get("tool_choice") != "none":
+                        hint = ("[ALIE route: live research] Call alie_web_search once with a short "
+                                "public search query, then answer using returned citations. "
+                                "Never include private code, paths, keys or personal data.")
+                        candidate = {**payload, "messages": _inject_user_context(messages, hint)}
+                        if config.research_force_tool_choice and payload.get("tool_choice") in (None, "auto"):
+                            candidate["tool_choice"] = {"type": "function", "function": {"name": "alie_web_search"}}
+                        if context_left(candidate) >= 0:
+                            payload, messages = candidate, candidate["messages"]
+                            route_name = "WEB_TOOL"
+                        else:
+                            route_name = "WEB_TOOL_CONTEXT_LIMIT"
+                    else:
+                        route_name = "WEB_TOOL_UNAVAILABLE"
+                        candidate = {**payload, "messages": _inject_user_context(
+                            messages, "[ALIE: live research tool unavailable. Do not claim current facts were verified.]")}
+                        if context_left(candidate) >= 0:
+                            payload, messages = candidate, candidate["messages"]
+
                 # AdaptiveWebRAG: strictly opt-in, disabled in offline_mode, non-destructive copy.
                 if (
                     route_name == "WEB"
+                    and config.web_research_mode == "auto"
                     and config.enable_web_rag
                     and config.web_evidence_max_tokens > 0
                     and not config.offline_mode
@@ -589,12 +633,17 @@ def create_edge_app(
                 ):
                     user_query = _extract_clean_user_query(_extract_last_user_text(messages))
                     if user_query:
-                        records = await asyncio.to_thread(
-                            edge_webrag.retrieve,
-                            user_query,
-                            project_id=project_id,
-                            session_id=session_id,
-                        )
+                        research_started = time.perf_counter()
+                        activity.record(project_id, session_id, request_id, {"phase": "admission"})
+                        kwargs = {"project_id": project_id, "session_id": session_id}
+                        if isinstance(edge_webrag, AdaptiveWebRAG):
+                            kwargs["progress"] = lambda event: activity.record(project_id, session_id, request_id, event)
+                        records = await asyncio.to_thread(edge_webrag.retrieve, user_query, **kwargs)
+                        activity.record(project_id, session_id, request_id, {
+                            "phase": "finished", "status": "ok" if records else "no_evidence",
+                            "count": len(records), "elapsed_ms": round((time.perf_counter()-research_started)*1000, 1),
+                            "sources": [{"url": rec.source_url, "kind": rec.evidence_kind, "provider": rec.provider} for rec in records],
+                        })
                         if records:
                             # Preserve complete citations; drop lowest-ranked records
                             # rather than dropping all evidence on a near-full context.
@@ -605,6 +654,11 @@ def create_edge_app(
                                     messages = payload["messages"]
                                     base_event["evidence_records"] = count
                                     break
+                    if not base_event.get("evidence_records"):
+                        candidate = {**payload, "messages": _inject_user_context(
+                            messages, "[ALIE: no usable live web evidence. Do not claim current facts were verified or invent citations.]")}
+                        if context_left(candidate) >= 0:
+                            payload, messages = candidate, candidate["messages"]
 
                 # ProjectMemoryStore: strictly opt-in & scoped by project_id, non-destructive copy.
                 # Run synchronous SQLite FTS5 retrieve off the event loop via asyncio.to_thread.
@@ -811,6 +865,120 @@ def create_edge_app(
                 **diagnostic_headers(),
             },
         )
+
+    @app.post("/v1/research", dependencies=[Depends(require_auth)])
+    async def research(request: Request, stream: bool = False) -> Response:
+        if not config.enable_web_rag or config.offline_mode or config.web_evidence_max_tokens <= 0:
+            return _error_response(403, "Web research is disabled/offline.", "research_disabled")
+        project_id, session_id = _resolve_scope(request, config)
+        if not project_id or not session_id:
+            return _error_response(400, "Explicit project and session scope required.", "research_scope_required")
+        body = await read_bounded_body(request)
+        try:
+            data = json.loads(body.decode("utf-8"))
+        except (ValueError, UnicodeError, RecursionError):
+            return _error_response(400, "Invalid JSON body.", "invalid_request_error")
+        query = public_research_query(data.get("query")) if isinstance(data, dict) and set(data) == {"query"} else None
+        if query is None:
+            return _error_response(400, "Research requires only a short public query without secrets or private paths.", "research_query_blocked")
+        started = time.perf_counter()
+        request_id = uuid.uuid4().hex
+
+        async def execute_research(progress: Any = None) -> dict[str, Any]:
+            def report(event: dict[str, Any]) -> None:
+                activity.record(project_id, session_id, request_id, event)
+                if progress:
+                    progress(event)
+
+            activity.record(project_id, session_id, request_id, {"phase": "admission"})
+            async with acquire_slot(request_id):
+                # Explicit approved research may run at soft pressure; the
+                # critical-pressure gate and single-flight queue still apply.
+                before = edge_webrag.stats()
+                kwargs = {"project_id": project_id, "session_id": session_id}
+                if isinstance(edge_webrag, AdaptiveWebRAG):
+                    kwargs["progress"] = report
+                records = await _call_async(edge_webrag.retrieve, query, **kwargs)
+                after = edge_webrag.stats()
+            elapsed = round((time.perf_counter() - started) * 1000, 1)
+            result = {
+                "status": "ok" if records else "no_evidence",
+                "elapsed_ms": elapsed,
+                "cache_hit": after.get("cache_hits", 0) > before.get("cache_hits", 0),
+                "sources": [{"url": rec.source_url, "kind": rec.evidence_kind, "provider": rec.provider} for rec in records],
+                "output": edge_webrag.format_evidence(records) or "No public evidence available. Do not invent current facts or citations.",
+            }
+            activity.record(project_id, session_id, request_id, {
+                "phase": "finished", "status": result["status"], "elapsed_ms": elapsed,
+                "cache_hit": result["cache_hit"], "count": len(records), "sources": result["sources"],
+            })
+            return result
+
+        if not stream:
+            try:
+                async with _watch_disconnect(request):
+                    result = await execute_research()
+                return JSONResponse(result)
+            except AdmissionRejected as exc:
+                activity.record(project_id, session_id, request_id, {"phase": "finished", "status": "admission_rejected"})
+                return _admission_rejected_response(exc)
+
+        async def events() -> AsyncIterator[bytes]:
+            queue: asyncio.Queue = asyncio.Queue(maxsize=32)
+            loop = asyncio.get_running_loop()
+            closed = False
+
+            def enqueue(event: dict[str, Any]) -> None:
+                if not closed and not queue.full():
+                    queue.put_nowait(event)
+
+            def progress(event: dict[str, Any]) -> None:
+                # Thread-safe, bounded, metadata-only. No query or source content.
+                try:
+                    loop.call_soon_threadsafe(enqueue, event)
+                except RuntimeError:
+                    pass
+
+            def ndjson(event: dict[str, Any]) -> bytes:
+                return (json.dumps(event, ensure_ascii=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+            task = asyncio.create_task(execute_research(progress))
+            try:
+                yield ndjson({"type": "progress", "phase": "admission"})
+                while not task.done() or not queue.empty():
+                    try:
+                        item = await asyncio.wait_for(queue.get(), timeout=0.1)
+                        yield ndjson({"type": "progress", **item})
+                    except asyncio.TimeoutError:
+                        continue
+                try:
+                    result = await task
+                    yield ndjson({"type": "result", **result})
+                except AdmissionRejected as exc:
+                    activity.record(project_id, session_id, request_id, {"phase": "finished", "status": "admission_rejected"})
+                    yield ndjson({"type": "error", "status": "admission_rejected", "reason": exc.reason})
+                except Exception:
+                    activity.record(project_id, session_id, request_id, {"phase": "finished", "status": "research_failed"})
+                    yield ndjson({"type": "error", "status": "research_failed"})
+            finally:
+                closed = True
+                if not task.done():
+                    task.cancel()
+                with anyio.CancelScope(shield=True):
+                    try:
+                        await task
+                    except (asyncio.CancelledError, Exception):
+                        pass
+
+        return StreamingResponse(events(), media_type="application/x-ndjson",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+    @app.get("/v1/research/activity", dependencies=[Depends(require_auth)])
+    async def research_activity(request: Request) -> JSONResponse:
+        project, session = _resolve_scope(request, config)
+        if not project or not session:
+            return _error_response(400, "Explicit project and session scope required.", "research_scope_required")
+        return JSONResponse({"events": activity.events(project, session)}, headers={"Cache-Control": "no-store"})
 
     @app.get("/dashboard", include_in_schema=False)
     async def dashboard() -> Response:

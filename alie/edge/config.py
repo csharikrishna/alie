@@ -59,6 +59,13 @@ class EdgeConfig:
     # Feature flags (privacy-first / opt-in)
     offline_mode: bool = False
     enable_web_rag: bool = False
+    web_research_mode: str = "auto"  # auto injection or visible native OpenCode tool
+    research_deadline_s: float = 4.0
+    research_page_fetch: bool = True
+    research_prune_history: bool = True
+    searxng_url: str | None = None
+    parallel_search: bool = False
+    research_force_tool_choice: bool = False
     enable_memory: bool = False
     enable_knowledge: bool = False
 
@@ -157,6 +164,15 @@ class EdgeConfig:
         for scope in (self.default_project_id, self.default_session_id):
             if scope is not None and not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", scope):
                 raise ValueError("invalid default scope")
+        if self.web_research_mode not in ("auto", "visible"):
+            raise ValueError("web_research_mode must be auto or visible")
+        if not math.isfinite(self.research_deadline_s) or not 0.3 <= self.research_deadline_s <= 10:
+            raise ValueError("research_deadline_s must be in 0.3..10 seconds")
+        if self.searxng_url is not None:
+            from .research import validate_searxng_url
+            validate_searxng_url(self.searxng_url)
+        if self.research_force_tool_choice and self.web_research_mode != "visible":
+            raise ValueError("research_force_tool_choice requires visible mode")
         if self.web_evidence_max_tokens < 0:
             raise ValueError("web_evidence_max_tokens must be >= 0")
         if self.memory_max_tokens < 0:
@@ -202,6 +218,13 @@ class EdgeConfig:
             "upstream_api_key_set": bool(self.upstream_api_key),
             "offline_mode": self.offline_mode,
             "enable_web_rag": self.enable_web_rag,
+            "web_research_mode": self.web_research_mode,
+            "research_deadline_s": self.research_deadline_s,
+            "research_page_fetch": self.research_page_fetch,
+            "research_prune_history": self.research_prune_history,
+            "searxng_configured": bool(self.searxng_url),
+            "parallel_search": self.parallel_search,
+            "research_force_tool_choice": self.research_force_tool_choice,
             "enable_memory": self.enable_memory,
             "enable_knowledge": self.enable_knowledge,
             "max_concurrent": self.max_concurrent,

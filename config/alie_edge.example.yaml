@@ -26,6 +26,13 @@ trust_opencode_session_header: false
 # Privacy-first feature flags (Profile C enables enable_web_rag: true)
 offline_mode: false
 enable_web_rag: false
+web_research_mode: auto  # visible = native alie_web_search tool via setup CLI
+research_deadline_s: 4.0
+research_page_fetch: true
+research_prune_history: true  # prior ALIE tool excerpts only, visible mode
+parallel_search: false  # explicit anonymous hosted MCP opt-in, no API keys
+searxng_url: null  # optional literal loopback such as http://127.0.0.1:8888/search
+research_force_tool_choice: false  # enable only with verified upstream
 enable_memory: false
 enable_knowledge: false
 
