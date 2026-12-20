@@ -34,6 +34,44 @@ from .activity import ResearchActivity
 from .workstation import CompletionObserver, compact_tools, prompt_breakdown
 
 _SCOPE_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_OLLAMA_CTX_RE = re.compile(r"request \((\d+) tokens\) exceeds the available context size \((\d+) tokens\)")
+
+
+def _context_mismatch_message(model: str | None, actual: int, expected: int) -> str:
+    label = model or "model"
+    return (
+        f"Ollama loaded '{label}' with context_length={actual}, "
+        f"but ALIE Edge requires {expected}. Quit Ollama Desktop and restart "
+        "with start-ollama-salieri.ps1 -Profile 16k-q8."
+    )
+
+
+def _rewrite_upstream_ctx_mismatch(
+    status_code: int,
+    body: bytes | None,
+    *,
+    model: str | None,
+    expected_window: int,
+) -> JSONResponse | None:
+    """Convert Ollama context-window drift (e.g. 8192 vs 16384) to 503.
+
+    Prevents OpenCode Web from entering an infinite auto-compaction loop when
+    Ollama Desktop silently reloads a model with a smaller default context.
+    """
+    if status_code != 400 or not body:
+        return None
+    text = body.decode("utf-8", errors="ignore")
+    match = _OLLAMA_CTX_RE.search(text)
+    if not match:
+        return None
+    actual_ctx = int(match.group(2))
+    if actual_ctx >= expected_window:
+        return None
+    return _error_response(
+        503,
+        _context_mismatch_message(model, actual_ctx, expected_window),
+        error_type="upstream_context_mismatch",
+    )
 
 
 def _extract_bearer_token(request: Request) -> str | None:
@@ -487,6 +525,17 @@ def create_edge_app(
         body: dict[str, Any] = {"ready": is_ready, "upstream": upstream}
         if gov_info:
             body["governor"] = gov_info
+        loaded_fn = getattr(edge_provider, "loaded_models", None)
+        if callable(loaded_fn):
+            loaded = await loaded_fn()
+            if loaded:
+                body["loaded_models"] = loaded
+                mismatches = {name: ctx for name, ctx in loaded.items() if ctx < config.context_window}
+                if mismatches:
+                    body["context_mismatch"] = True
+                    body["context_mismatches"] = mismatches
+                    body["ready"] = False
+                    is_ready = False
         return JSONResponse(status_code=200 if is_ready else 503, content=body)
 
     @app.get("/v1/models", dependencies=[Depends(require_auth)])
@@ -563,6 +612,37 @@ def create_edge_app(
                 "total_ms": round((time.perf_counter() - started) * 1000, 2),
             })
             return _error_response(400, "Estimated context limit exceeded. Compact the session or reduce tool/file context.", "context_length_exceeded")
+
+        # Safeguard: detect Ollama Desktop silently reloading a smaller context
+        # (e.g. 8192 instead of 16384) before OpenCode Web starts an infinite
+        # auto-compaction loop on HTTP 400.
+        ctx_fn = getattr(edge_provider, "loaded_context_length", None)
+        if callable(ctx_fn) and model:
+            loaded_ctx = await ctx_fn(model)
+            if isinstance(loaded_ctx, int) and 0 < loaded_ctx < config.context_window:
+                # Allow tiny requests (e.g. quick ping) only if they comfortably fit;
+                # reject oversized ones with 503 so clients never loop auto-compaction.
+                if forwarded_estimate + output + config.context_safety_tokens > loaded_ctx:
+                    metrics.requests_rejected += 1
+                    metrics.record({
+                        "request_id": request_id,
+                        "model": model,
+                        "project_id": project_id,
+                        "stream": is_stream,
+                        "status_code": 503,
+                        "rejected": True,
+                        "reason": "upstream_context_mismatch",
+                        "loaded_context_length": loaded_ctx,
+                        "expected_context_window": config.context_window,
+                        "context": breakdown,
+                        "saved_prompt_tokens_est": saved,
+                        "total_ms": round((time.perf_counter() - started) * 1000, 2),
+                    })
+                    return _error_response(
+                        503,
+                        _context_mismatch_message(model, loaded_ctx, config.context_window),
+                        error_type="upstream_context_mismatch",
+                    )
 
         async def prepare_payload(lease: Any) -> None:
             nonlocal messages, payload, route_name
@@ -746,6 +826,12 @@ def create_edge_app(
                 _record_gov_failure()
             else:
                 _record_gov_success()
+            rewritten = _rewrite_upstream_ctx_mismatch(
+                resp.status_code, resp.body, model=model, expected_window=config.context_window
+            )
+            if rewritten is not None:
+                metrics.record({**base_event, "status_code": 503, "reason": "upstream_context_mismatch", "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+                return rewritten
             observer = CompletionObserver()
             if resp.status_code == 200:
                 observer.nonstream(resp.body)
@@ -807,9 +893,15 @@ def create_edge_app(
             metrics.record({**base_event, "status_code": resp_obj.status_code, "reason": exc.reason, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             return resp_obj
         except UpstreamError as exc:
+            rewritten = _rewrite_upstream_ctx_mismatch(
+                exc.status_code, exc.body, model=model, expected_window=config.context_window
+            )
+            await _cleanup_stream()
+            if rewritten is not None:
+                metrics.record({**base_event, "status_code": 503, "reason": "upstream_context_mismatch", "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+                return rewritten
             if exc.status_code >= 500:
                 _record_gov_failure()
-            await _cleanup_stream()
             metrics.record({**base_event, "status_code": exc.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             return _upstream_error_response(exc)
         except asyncio.CancelledError:

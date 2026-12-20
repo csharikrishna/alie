@@ -5,6 +5,8 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+import json
+import time
 from typing import Any, Protocol, runtime_checkable
 
 import httpx
@@ -143,6 +145,9 @@ class OllamaProvider:
         self._default_headers: dict[str, str] = {}
         if config.upstream_api_key:
             self._default_headers["Authorization"] = f"Bearer {config.upstream_api_key}"
+        self._ps_cache_at: float = 0.0
+        self._ps_cache_models: dict[str, int] = {}
+        self._ps_cache_ttl_s: float = 10.0
 
         self._client = httpx.AsyncClient(
             trust_env=False,
@@ -218,6 +223,49 @@ class OllamaProvider:
                 }
 
         return {"ok": False, "probe": "/v1/models", "status_code": 404}
+
+    async def loaded_models(self, *, force: bool = False) -> dict[str, int]:
+        """Passive cached ``GET /api/ps`` returning ``{model_name: context_length}``.
+
+        Never loads models or invokes the ``ollama`` CLI. Returns ``{}`` on error
+        or when upstream is not Ollama so callers fall back safely.
+        """
+        now = time.monotonic()
+        if not force and self._ps_cache_at and (now - self._ps_cache_at) < self._ps_cache_ttl_s:
+            return dict(self._ps_cache_models)
+        timeout = httpx.Timeout(timeout=min(2.0, self._config.health_timeout_s))
+        found: dict[str, int] = {}
+        try:
+            async with self._client.stream(
+                "GET",
+                f"{self._root_url}/api/ps",
+                headers=self._build_headers(),
+                timeout=timeout,
+            ) as resp:
+                if resp.status_code == 200 and "json" in resp.headers.get("content-type", "").lower():
+                    payload = json.loads((await resp.aread()).decode("utf-8"))
+                    items = payload.get("models") if isinstance(payload, dict) else None
+                    if isinstance(items, list):
+                        for item in items:
+                            if not isinstance(item, dict):
+                                continue
+                            ctx = item.get("context_length")
+                            if isinstance(ctx, int) and not isinstance(ctx, bool) and ctx > 0:
+                                for key in ("name", "model"):
+                                    name = item.get(key)
+                                    if isinstance(name, str) and name:
+                                        found[name] = ctx
+        except (httpx.HTTPError, ValueError, UnicodeDecodeError):
+            found = {}
+        self._ps_cache_at = now
+        self._ps_cache_models = found
+        return dict(found)
+
+    async def loaded_context_length(self, model: str | None) -> int | None:
+        if not model:
+            return None
+        models = await self.loaded_models()
+        return models.get(model)
 
     async def list_models(self) -> UpstreamResponse:
         try:
