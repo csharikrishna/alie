@@ -498,6 +498,16 @@ def create_edge_app(
         except (UnicodeEncodeError, RecursionError):
             return _error_response(400, "Invalid message encoding or nesting.", "invalid_request_error")
         if initial_remaining < 0:
+            metrics.record({
+                "request_id": request_id,
+                "model": model,
+                "project_id": project_id,
+                "stream": bool(payload.get("stream")),
+                "status_code": 400,
+                "rejected": True,
+                "reason": "context_length_exceeded",
+                "total_ms": round((time.perf_counter() - started) * 1000, 2),
+            })
             return _error_response(400, "Estimated context limit exceeded. Compact the session or reduce tool/file context.", "context_length_exceeded")
 
         async def prepare_payload(lease: Any) -> None:

@@ -52,7 +52,8 @@ Post-review re-verification:
 | Context overflow guard | **PASS** | `400 context_length_exceeded` before hitting Ollama |
 | Streaming cancellation cleanup | **PASS** | `active: 0`, `queued: 0` immediately after canceling at 5 chunks |
 | Memory CRUD & isolation (`POST`/`DELETE`, unscoped `400`) | **PASS** | Unscoped `400`, scoped `201`, `DELETE 200`, zero leakage across projects |
-| Live `WEB` / `MEMORY` injection under `<82°C` normal pressure | **PENDING** | GPU ran `84.9–88.0°C`, so governor correctly fired `pressure_bypass` (`pressure: "soft"`) |
-| Live browser OpenCode Web (`:4096`) Profile C file-edit/approval E2E | **PENDING** | Operator approval to switch `Test_ALIE\opencode.json` |
+| Live `WEB` / `MEMORY` injection against Ollama `16k-q8` (scratch `soft_ram_free_mib=1024`, `soft_temp_c=95.0`) | **PASS** | `MEMORY` (`live-p1` saw `QUARTZ-918`; `live-p2`/unscoped `0` leaks); `WEB` returned **Python 3.15** (`errors: 0, timeouts: 0`) |
+| Context estimator fix (`context.py` `3 → 4` bytes/token) + `metrics` rejection logging (`app.py`) | **PASS** | `test_edge_dataflow.py` + `test_edge_proxy.py`: **17/17 passed in `15.51s`** |
+| Live browser OpenCode Web (`:4096`) Profile C (`read` + 2× `bash`) | **PASS** | **5/5 `HTTP 200`**, `0` errors, `13,639` native tokens (`13,635` cached), `last_ttft_ms: 800.9 ms`, `tool_response: 3` bypasses, `avg 55.2 µs` routing (note: model stopped cleanly at `10` tokens after 2nd shell call with no closing summary) |
 
 > Note: Existing `C:\ALIE-035-light`, `C:\ALIE-035-evidence`, and `C:\ALIE-042-light` installations were preserved untouched throughout testing.

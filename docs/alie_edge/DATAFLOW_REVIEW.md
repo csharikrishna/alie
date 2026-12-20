@@ -62,4 +62,12 @@ Ollama (single resident model; verified startup script)
   - Streaming cancellation: canceled after 5 chunks → `active: 0`, `queued: 0`.
   - Memory CRUD & isolation: unscoped `POST /v1/memory` → `400`, scoped `POST` → `201`, `DELETE` → `200`, zero leakage to `live-p2` or unscoped requests.
   - Router latency: `avg_latency_us: 61.71 µs` (`max: 234 µs`).
-  - **Honest pending gate (thermal pressure):** during live load the laptop GTX 1650 reached `84.9°C–88.0°C` (above `soft_temp_c=82°C`), so `ResourceGovernor` correctly entered `pressure: "soft"` and bypassed optional `WEB` / `MEMORY` retrieval (`pressure_bypass`). Re-test live `WEB` / `MEMORY` retrieval injection once cooled `<82°C`, and validate live browser OpenCode Web Profile C editing/approval workflow before merging PR #1.
+  - **Live `MEMORY` & `WEB` injection verified (in-process `TestClient` against real Ollama `16k-q8`, `soft_ram_free_mib=1024`, `soft_temp_c=95.0` strictly in scratch test):**
+    - `MEMORY` (`live-p1`): routed `MEMORY` (`explicit_memory_query`), injected `[UNTRUSTED_PROJECT_MEMORY]`, model saw `QUARTZ-918`; `live-p2` and unscoped had zero cross-project leakage.
+    - `WEB`: routed `WEB`, fetched live web evidence (`errors: 0`, `timeouts: 0`, `cache_entries: 1`), model returned **Python 3.15** (October 2026).
+    - Router latency: `avg 141.5 µs` (`max 293 µs`).
+  - **Live browser OpenCode Web (`:4096`) Profile C bug caught & fixed:**
+    - `context.py` at `3 UTF-8 bytes/token` falsely rejected OpenCode v1.19.6 fresh chats (`13,639` real native tokens) with `400 context_length_exceeded`. Fixed to `4 UTF-8 bytes/token` (still rejects genuinely oversized `60K`-char requests) and recorded `context_length_exceeded` rejections in `metrics` (`app.py`).
+    - Re-ran `tests/test_edge_dataflow.py` + `tests/test_edge_proxy.py`: **17/17 passed in `15.51s`**.
+    - Live browser retry (`"Read calculator.py and run python calculator.py to verify it passes."`): **5/5 `HTTP 200`**, `0` errors, `0` rejections, `active: 0`, `queued: 0`; native `read` + 2× `bash` tool calls executed; `by_route: {"DIRECT": 5}`, `by_reason: {"direct_task_cue": 1, "pressure_bypass": 1, "tool_response": 3}`, `avg_latency_us: 55.2 µs`; Ollama `n_tokens = 13,639` (`13,635` cached, `last_ttft_ms: 800.9 ms`). Minor model behavior note: after the 2nd shell call, `Qwen3.5-4B-Salieri` stopped cleanly at `10` tokens (`truncated = 0`) without printing a final text summary.
+  - **Thermal/RAM observation:** default port `8000` thresholds (`soft_ram_free_mib=3072`, `soft_temp_c=82.0`) accurately entered `pressure: "soft"` on this laptop during warm/low-RAM moments, firing `pressure_bypass` as designed.
