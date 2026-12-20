@@ -7,10 +7,12 @@ Ollama ``16k-q8`` (~830 MiB free VRAM on a 4 GiB GTX 1650).
 from __future__ import annotations
 
 import asyncio
+import atexit
 from collections import deque
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
+import threading
 import time
 from typing import Any, AsyncIterator, Callable
 
@@ -46,34 +48,79 @@ class AdmissionLease:
     snapshot: dict[str, Any]
 
 
-def _default_probe(path: Path) -> dict[str, Any]:
-    """Read host RAM/commit and GPU telemetry via existing ALIE hardware helpers."""
-    # The managed-runtime inventory is intentionally comprehensive. On the
-    # Edge hot path use NVML directly when available (no subprocess or CPU/disk
-    # inventory); fall back to the existing diagnostic probe otherwise.
-    try:
-        import pynvml
-        vm = psutil.virtual_memory()
-        pynvml.nvmlInit()
+_NVML_LOCK = threading.Lock()
+_NVML_MOD: Any = None
+_NVML_HANDLES: list[Any] = []
+_NVML_INITIALIZED = False
+
+
+def _shutdown_nvml() -> None:
+    global _NVML_MOD, _NVML_HANDLES, _NVML_INITIALIZED
+    with _NVML_LOCK:
+        mod = _NVML_MOD
+        _NVML_MOD = None
+        _NVML_HANDLES = []
+        if _NVML_INITIALIZED and mod is not None:
+            try:
+                mod.nvmlShutdown()
+            except Exception:
+                pass
+        _NVML_INITIALIZED = False
+
+
+atexit.register(_shutdown_nvml)
+
+
+def _probe_nvml() -> dict[str, Any]:
+    """Query GPU memory and temperature via a persistent NVML session (~0.1 ms warm vs ~17 ms init/shutdown)."""
+    global _NVML_MOD, _NVML_HANDLES, _NVML_INITIALIZED
+    import pynvml
+
+    for attempt in range(2):
+        with _NVML_LOCK:
+            if not _NVML_INITIALIZED:
+                pynvml.nvmlInit()
+                _NVML_MOD = pynvml
+                _NVML_INITIALIZED = True
+                _NVML_HANDLES = [
+                    pynvml.nvmlDeviceGetHandleByIndex(i)
+                    for i in range(pynvml.nvmlDeviceGetCount())
+                ]
+            handles = list(_NVML_HANDLES)
         try:
             gpus = []
-            for index in range(pynvml.nvmlDeviceGetCount()):
-                handle = pynvml.nvmlDeviceGetHandleByIndex(index)
+            for handle in handles:
                 memory = pynvml.nvmlDeviceGetMemoryInfo(handle)
                 try:
                     temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
                 except pynvml.NVMLError:
                     temp = None
-                gpus.append({"vram_total": memory.total, "vram_free": memory.free,
-                             "temperature_c": temp})
+                gpus.append({
+                    "vram_total": memory.total,
+                    "vram_free": memory.free,
+                    "temperature_c": temp,
+                })
+            vm = psutil.virtual_memory()
             return {
-                "ram_total": vm.total, "ram_available": vm.available,
-                "commit_available": windows_commit(), "gpus": gpus,
+                "ram_total": vm.total,
+                "ram_available": vm.available,
+                "commit_available": windows_commit(),
+                "gpus": gpus,
                 "backend": "cuda" if gpus else "cpu",
-                "probe_errors": [], "measured_unix": time.time(),
+                "probe_errors": [],
+                "measured_unix": time.time(),
             }
-        finally:
-            pynvml.nvmlShutdown()
+        except pynvml.NVMLError:
+            _shutdown_nvml()
+            if attempt == 1:
+                raise
+    raise RuntimeError("NVML probe retry exhausted")
+
+
+def _default_probe(path: Path) -> dict[str, Any]:
+    """Read host RAM/commit and GPU telemetry via persistent NVML with fallback."""
+    try:
+        return _probe_nvml()
     except Exception:
         try:
             return hardware_snapshot(path)

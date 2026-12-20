@@ -37,14 +37,22 @@ Post-review re-verification:
 - **Parallel default run (`-j 3`, earlier):** hit transient Windows `msvcrt.locking` contention (`ResourceBusy`) on `%LOCALAPPDATA%\ALIE\resource-v1.lock`. Additional modules that passed during that run included `native_build` (13p), `phase2_revalidation` (14p), `phase3_revalidation` (28p/2s), `phase4_revalidation` (22p), `phase5_qualification` (5p), and `protocol` (18p).
 - **Modules 25+:** not reached due to fail-fast stop on the host RAM reserve check (`-j 1`) and lock contention (`-j 3`).
 
-## 3. Live / Hardware Tests Still Pending
+## 3. Full Windows Regression & Live GTX 1650 Results (PR #1 `review/edge-dataflow-hardening`)
 
-| Test | Status | Requirement |
+| Test | Status | Evidence |
 |---|---|---|
-| Live non-destructive Edge smoke (`Start-ALIE-Edge.ps1`, RSS, `/health`, `/ready`, `/v1/models`, `/status`, `/metrics`, `/routing/stats`, `Stop-ALIE-Edge.ps1`) | In progress (`stack_auditor` #99) | Loopback only, no model load |
-| Full `python -m alie.test_runner -j 1` (target: 868+ prior baseline + 43 Edge tests) | **Pending** | Free host RAM `> 3 GiB` |
-| Live OpenCode Web (`:4096`) → ALIE Edge (`:8000`) → Ollama `16k-q8` (`:11434/v1`) Profile C/D E2E (chat, SSE, tool calling, reasoning, concurrent-request lease, rollback to Profile A) | **Pending** | Operator approval to switch `Test_ALIE\opencode.json` |
-| Direct-Ollama vs ALIE Edge decode / TTFT overhead benchmark | **Pending** | Active Ollama `16k-q8` session |
-| Sustained thermal / RAM headroom observation on GTX 1650 (66.3°C idle baseline) | **Pending** | Active Ollama `16k-q8` session |
+| Full `python -m alie.test_runner -j 1` (with `ALIE_TEST_VEC_EXTENSION=...\vec0.dll`) | **PASS** | **53/53 modules, 922 passed, 13 skipped, 0 failed** (`5m24s`; total `935`, matching Linux `926 + 9 = 935`) |
+| Edge pytest suite after persistent NVML optimization (`test_edge_*.py`) | **PASS** | **53 passed, 0 failed in `15.06s`** |
+| OpenCode V1 config validation (`opencode debug config` on Profile C) | **PASS** | `EXIT=0` (accepted `"mcp": {"search": {"enabled": false}}`, `permission`, `compaction`) |
+| Live non-destructive Edge smoke (`127.0.0.1:8000`) | **PASS** | `6/6 OK`; Edge idle RSS **`86.0 MB`** (`67.13 MB` private) |
+| Live `16k-q8` cold load & GPU placement | **PASS** | `100.0% GPU` (`3032.3/3032.3 MiB`), `ctx=16384`, `3099 MiB` used / `837 MiB` free VRAM (`84.9°C`) |
+| Paired warm streaming (`3× Direct` vs `3× Edge`) | **PASS** | Median decode **`37.74 t/s` Direct vs `37.66 t/s` Edge (`-0.21%`)**; `cached_tokens: 36/40` on both |
+| Persistent NVML probe optimization | **PASS** | `14.86–26.04 ms` warm (`141.51 ms` cold) → **`0.078 ms` median warm** (`>190×` faster) |
+| Native tool calling + SSE streaming (Edge) | **PASS** | `finish_reason: "tool_calls"`, `saw_done: true`, valid JSON args, `36.38 t/s`, `reasoning_len: 161` |
+| Context overflow guard | **PASS** | `400 context_length_exceeded` before hitting Ollama |
+| Streaming cancellation cleanup | **PASS** | `active: 0`, `queued: 0` immediately after canceling at 5 chunks |
+| Memory CRUD & isolation (`POST`/`DELETE`, unscoped `400`) | **PASS** | Unscoped `400`, scoped `201`, `DELETE 200`, zero leakage across projects |
+| Live `WEB` / `MEMORY` injection under `<82°C` normal pressure | **PENDING** | GPU ran `84.9–88.0°C`, so governor correctly fired `pressure_bypass` (`pressure: "soft"`) |
+| Live browser OpenCode Web (`:4096`) Profile C file-edit/approval E2E | **PENDING** | Operator approval to switch `Test_ALIE\opencode.json` |
 
 > Note: Existing `C:\ALIE-035-light`, `C:\ALIE-035-evidence`, and `C:\ALIE-042-light` installations were preserved untouched throughout testing.
