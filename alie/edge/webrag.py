@@ -35,8 +35,10 @@ _FALLBACK_SECRET_RE = re.compile(
     r'(-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|'
     r'\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bsk-[A-Za-z0-9_-]{24,}\b)',
 )
+_PRIVATE_PATH_RE = re.compile(r'(?:\b[A-Za-z]:[\\/]|(?:^|\s)/(?:home|Users|etc|mnt|workspace|root|var|tmp)/|\\\\[^\s]+|\b(?:localhost|127\.0\.0\.1)\b)', re.I)
 _SHARED_EXECUTOR: ThreadPoolExecutor | None = None
 _SHARED_EXECUTOR_LOCK = threading.Lock()
+_FETCH_SLOTS = threading.BoundedSemaphore(2)
 
 
 def _get_shared_executor() -> ThreadPoolExecutor:
@@ -186,12 +188,19 @@ class AdaptiveWebRAG:
     def _call_fetcher(self, query: str) -> list[dict[str, Any]]:
         if self._fetcher is not None:
             return list(self._fetcher(query) or [])
-        return fetch_web_rag_snippets(query, max_results=self.max_sources, timeout=min(self.fetch_deadline_s, 4.5))
+        return fetch_web_rag_snippets(query, max_results=self.max_sources, timeout=min(self.fetch_deadline_s, 4.5), shared_cache=False, local_search=False)
 
     def _fetch_with_deadline(self, query: str) -> list[dict[str, Any]]:
         if self.fetch_deadline_s <= 0:
             return []
-        fut = _get_shared_executor().submit(self._call_fetcher, query)
+        if not _FETCH_SLOTS.acquire(blocking=False):
+            return []
+        try:
+            fut = _get_shared_executor().submit(self._call_fetcher, query)
+        except BaseException:
+            _FETCH_SLOTS.release()
+            raise
+        fut.add_done_callback(lambda _f: _FETCH_SLOTS.release())
         try:
             return fut.result(timeout=self.fetch_deadline_s)
         except FutureTimeoutError:
@@ -202,7 +211,7 @@ class AdaptiveWebRAG:
             return []
 
     def _scope_cacheable(self, project_id: str | None, session_id: str | None) -> bool:
-        return bool((project_id and project_id.strip()) or (session_id and session_id.strip()))
+        return bool(project_id and project_id.strip() and session_id and session_id.strip())
 
     def retrieve(
         self,
@@ -221,7 +230,7 @@ class AdaptiveWebRAG:
             return []
 
         norm_q = _normalize_query(query)
-        if not norm_q:
+        if not norm_q or len(norm_q) > 500 or _PRIVATE_PATH_RE.search(norm_q) or any(c in norm_q for c in ('```', '{', '}', ';')):
             return []
 
         if _contains_secret(norm_q):
@@ -269,7 +278,7 @@ class AdaptiveWebRAG:
         records: list[EvidenceRecord] = []
         seen_urls: set[str] = set()
         seen_hashes: set[str] = set()
-        used_tokens = 0
+        used_tokens = _estimate_tokens(_UNTRUSTED_HEADER) + 1
 
         for idx, item in enumerate(raw_items):
             if len(records) >= self.max_sources or used_tokens >= self.hard_max_tokens:
@@ -299,13 +308,16 @@ class AdaptiveWebRAG:
             if chash in seen_hashes:
                 continue
 
-            toks = _estimate_tokens(text)
+            overhead = _estimate_tokens(f'{len(records)+1}. [{safe_url}] ') + 1
+            toks = _estimate_tokens(text) + overhead
             if records and (used_tokens + toks) > self.target_tokens and (used_tokens + toks) > self.hard_max_tokens:
                 break
-            if not records and toks > self.hard_max_tokens:
-                max_chars = self.hard_max_tokens * 4
+            if not records and used_tokens + toks > self.hard_max_tokens:
+                max_chars = (self.hard_max_tokens - used_tokens - overhead) * 4
+                if max_chars < 4:
+                    continue
                 text = text[: max_chars - 3].rstrip() + '...'
-                toks = _estimate_tokens(text)
+                toks = _estimate_tokens(text) + overhead
             elif records and (used_tokens + toks) > self.target_tokens:
                 break
 

@@ -1,6 +1,6 @@
 # ALIE Edge — Architecture
 
-> **Status:** Phase 0 (Discovery & Architecture — no source code modified yet).  
+> **Status:** Edge gateway implemented; see DATAFLOW_REVIEW.md for the latest software hardening and pending hardware qualification.
 > **Target host:** Windows 11 Home (Build 26320), i5-10300H (4C/8T), 15.84 GB RAM, GTX 1650 (4096 MiB VRAM, ~3935 MiB usable), `C:` 80.93 GB free.  
 > **Primary runtime:** OpenCode Web v1.19.6 (`127.0.0.1:4096`) -> ALIE Edge (`127.0.0.1:8000`) -> Ollama v0.40.24 (`127.0.0.1:11434/v1`, `qwen3.5-4b-salieri:q4_k_m`, `16k-q8` profile).
 
@@ -20,7 +20,7 @@
 | **Model runtime** | Ollama v0.40.24 (`qwen3.5-4b-salieri:q4_k_m`, `16k-q8`) | Ollama v0.40.24 (`qwen3.5-4b-salieri:q4_k_m`, `16k-q8`) | `llama-swap` + `llama.cpp` (`local-worker` 1.5B, 4K ctx) | Ollama v0.40.24 + Python stdio MCP |
 | **Extra VRAM** | 0 MiB | 0 MiB | Uses managed GPU slot | 0 MiB (FTS5 CPU) |
 | **Context / quality** | 16K Q8 KV (`~830 MiB` free VRAM) | 16K Q8 KV (`~830 MiB` free VRAM) | 4K ctx pinned 1.5B | 16K Q8 KV |
-| **Single-flight lease & admission** | Ollama queue only (`OLLAMA_NUM_PARALLEL=1`) | **Yes** — explicit gateway lease, RAM/commit checks, resident-model-aware VRAM guard | Yes (strict 1024 MiB reserve) | No HTTP request admission |
+| **Single-flight lease & admission** | Ollama queue only (`OLLAMA_NUM_PARALLEL=1`) | **Yes** — explicit gateway lease, RAM/VRAM/temperature pressure checks (commit observed), resident-model-aware advisory guard | Yes (strict 1024 MiB reserve) | No HTTP request admission |
 | **Smart routing / stale evidence cleanup** | None | **Yes** — reuses `zcode_compat.route_query`, `strip_stale_web_rag_evidence`, optional opt-in Web-RAG | Only inside `LabService` | Manual tool invocation only |
 | **Observability & JSONL telemetry** | Minimal | **Yes** — latency, TTFT, token/stream metrics, route decisions, redaction | Full lab ledger (heavy) | Per-tool logs only |
 | **Memory / FTS5 retrieval** | None | Optional in-process or via MCP (Phase 5+) | Separate `knowledge_mcp` | **Yes** — clean stdio MCP |
@@ -37,10 +37,10 @@ ALIE Edge Gateway (127.0.0.1:8000)  [alie/edge/]
   ├─ Loopback check, bounded body, redacted logging, optional Bearer auth
   ├─ Single-flight generation lease (max 1 active stream)
   ├─ Resident-model-aware resource governor (external-inference mode)
-  ├─ Session/project scope isolation (header -> workspace/model fallback)
-  ├─ Message hygiene: strip stale [UNTRUSTED_WEB_SEARCH_EVIDENCE] blocks
-  ├─ Lightweight routing (direct | web_rag | knowledge | verify)
-  ├─ Opt-in outbound Web-RAG (cache + circuit breaker + SSRF guard)
+  ├─ Explicit project/session scope (unscoped => no memory/cache reuse)
+  ├─ Message hygiene: request-local evidence copy; preserve original client messages
+  ├─ Lightweight routing (DIRECT | WEB | MEMORY; KNOWLEDGE deferred)
+  ├─ Opt-in outbound Web-RAG (bounded fetch + scoped cache + circuit breaker)
   ├─ Passive upstream probe (GET /api/tags, never `ollama list`)
   └─ Streaming SSE passthrough (keepalive comments, client-disconnect abort)
         │  http://127.0.0.1:11434/v1  (trust_env=False)
@@ -65,3 +65,6 @@ Optional sidecar (Option D):
 - **Outbound web access is opt-in:** disabled by default unless explicitly enabled in config; all outbound requests use `public_url` SSRF checks, `trust_env=False`, and `follow_redirects=False`.
 - **No daemon side effects:** health probes use `GET http://127.0.0.1:11434/api/tags` with a short timeout — never invoking `ollama list` (which auto-launches Ollama Desktop/daemon on Windows).
 - **No implicit model substitution:** requests pass through the requested model name; if upstream is down or missing the model, return an explicit error (`503` / `404`), never silently swap models.
+
+
+The current request ordering and known limitations are documented in [DATAFLOW_REVIEW.md](DATAFLOW_REVIEW.md). OpenCode owns compaction and exact tool approvals; Edge provides only estimated text context protection.

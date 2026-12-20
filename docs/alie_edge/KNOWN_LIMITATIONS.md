@@ -5,12 +5,12 @@
 ## Security & Network
 
 1. **No DNS-rebinding IP pinning in `AdaptiveWebRAG` (`alie/edge/webrag.py:23,267`)**: Outbound URLs are validated with `alie.knowledge_web.public_url`, which does not pin resolved IP addresses at connect time (unlike `alie.knowledge_web.PinnedHTTPS`). Web-RAG remains **disabled by default** (`enable_web_rag: false`).
-2. **Default scope sharing for unscoped OpenCode clients (`alie/edge/app.py:47-60`)**: Standard OpenAI-compatible clients do not send `x-alie-project-id` / `x-alie-session-id`. When absent, `app.py` falls back to `default_project_id="default"` and `default_session_id="default"`, so unscoped requests share the `("default", "default", qhash)` Web-RAG cache bucket and default memory scope. Acceptable for single-user OpenCode; multi-project isolation requires explicit headers.
+2. **Scope is explicit**: Unscoped requests receive no persistent project memory or scoped Edge cache reuse. Both project and session identifiers are required for reuse; caller-provided labels are not tenant authentication. Explicit private configuration may pin scope for a single project.
 3. **Optional Bearer auth on loopback**: `gateway_api_key` is optional when bound to `127.0.0.1` (`allow_non_loopback: false`). Setting `allow_non_loopback: true` without `gateway_api_key` fails closed with `ValueError` (`alie/edge/config.py`).
 
 ## Streaming & Proxy
 
-4. **Pre-first-chunk `: keepalive` disabled by `first_item` pre-fetch (`alie/edge/app.py:534-564`)**: `app.py` awaits the first upstream SSE chunk before returning `StreamingResponse` so non-200 upstream HTTP errors propagate with their exact status code and body (and never retry mid-stream). Tradeoff: `sse_with_keepalive` does not emit `: keepalive\n\n` during slow Ollama prompt eval / cold model load.
+4. **SSE keepalive boundary**: Edge validates upstream status/headers before emitting downstream headers. It can keep alive first-token prefill after those headers, but cannot do so while waiting for Ollama to return HTTP headers, during retrieval, or during the admission queue. Mid-stream failures are not replayed.
 5. **No semantic / vector memory in default venv**: Both `C:\ALIE-042-light\venv` and system Python 3.12.10 lack `sqlite_vec` and `fastembed`. Project memory (`alie/edge/memory.py`) uses SQLite + FTS5 only; vector retrieval (Level 3) is intentionally deferred.
 
 ## Host & Upstream Environment
@@ -23,5 +23,9 @@
 
 ## Packaging & Release Hygiene
 
-11. **`release.manifest.json` not rebuilt**: Local `alie/edge/`, `config/opencode_profiles/`, `scripts/edge/`, `tests/test_edge_*.py`, and `docs/alie_edge/` additions have not been sealed into `release.manifest.json`. Rebuild from `alie.m5_release.inventory` only during a deliberate release step.
+11. **Legacy release manifest is not resealed**: GitHub source checkout lacks the pinned upstream-core.zip required by the managed ALIE inventory. Do not bypass the inventory gate or claim managed-runtime package verification. Edge source installation does not require that archive.
 12. **Live qualification pending**: Physical OpenCode Web → ALIE Edge → Ollama `16k-q8` E2E, decode overhead benchmarking, and full `alie.test_runner -j 1` re-run with `>3 GiB` free RAM are not yet completed (see [TEST_REPORT.md](TEST_REPORT.md)).
+
+13. **Estimated context only**: no native tokenizer endpoint is used by Edge. Overestimation may reject valid prompts; underestimation may still overflow Ollama. Client compaction remains authoritative.
+14. **Knowledge adapter deferred**: KNOWLEDGE routing is not wired to a repository index in Edge; use native OpenCode grep/glob/read or an explicitly configured knowledge MCP.
+15. **GPU telemetry advisory**: NVML reports global GPU values, not per-process WDDM budgets or proof of GPU residency. Ollama manages model placement. Physical performance and cancellation need verification.

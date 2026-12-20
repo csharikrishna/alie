@@ -75,9 +75,9 @@ Profiles live in `config\opencode_profiles\` and match OpenCode V1 schema (`enab
 | Profile | File | Endpoint | Web MCP | Use Case |
 | --- | --- | --- | --- | --- |
 | `A` | `opencode.profile-a-direct-online.json` | `http://127.0.0.1:11434/v1` | `search` (`compact_search_mcp.py`) | Direct Ollama baseline / **instant rollback** |
-| `B` | `opencode.profile-b-direct-offline.json` | `http://127.0.0.1:11434/v1` | none (`{}`) | Direct Ollama offline |
-| `C` | `opencode.profile-c-edge-online.json` | `http://127.0.0.1:8000/v1` | none (`{}`) | ALIE Edge online (backend Web-RAG handles search) |
-| `D` | `opencode.profile-d-edge-offline.json` | `http://127.0.0.1:8000/v1` | none (`{}`) | ALIE Edge offline |
+| `B` | `opencode.profile-b-direct-offline.json` | `http://127.0.0.1:11434/v1` | named search disabled; inspect inherited MCP config | Direct Ollama offline |
+| `C` | `opencode.profile-c-edge-online.json` | `http://127.0.0.1:8000/v1` | named search disabled; inspect inherited MCP config | ALIE Edge online (backend Web-RAG handles search) |
+| `D` | `opencode.profile-d-edge-offline.json` | `http://127.0.0.1:8000/v1` | named search disabled; inspect inherited MCP config | ALIE Edge offline |
 
 Preview a switch without modifying `opencode.json`:
 
@@ -119,3 +119,12 @@ Stops **only** the PID recorded in `C:\ALIE-042-evidence\edge.pid` after verifyi
   - When enabling SQLite FTS5 memory, pass `--enable-memory --memory-db <path>` or set `enable_memory: true` and `memory_db_path: "<path>"` in your YAML config (e.g., under `C:\ALIE-042-evidence\edge_memory.sqlite`).
   - Memory is strictly project-scoped via `x-alie-project-id` (empty/missing project ID never retrieves across projects).
 - **Resource reserves**: ALIE Edge uses resident-model-aware thresholds (`soft_vram_free_mib: 512`, `critical_vram_free_mib: 256`, `soft_ram_free_mib: 3072`, `critical_ram_free_mib: 2048`) without modifying `alie/governor.py` or `C:\ALIE-035-light` / `C:\ALIE-042-light`.
+
+## Hardened Edge profiles (review branch)
+
+- Use D (Edge offline) first with the verified 16k-q8 Ollama profile; use B (direct offline) for rollback. C enables opt-in external retrieval.
+- The supplied templates disable the named `search` MCP, but OpenCode can merge global/project settings; inspect all effective providers, MCPs, plugins and permission rules. This is not an OS/network sandbox. Never run both inference engines concurrently.
+- The local Python API accepts an optional `ALIE_EDGE_API_KEY`. If set, configure the matching local credential in OpenCode's provider options; do not commit or log it.
+- Memory operations need an explicit `x-alie-project-id` header or an intentionally pinned default project ID in private gateway config. Web cache reuse also needs a reliable session ID. Ordinary OpenCode requests without those headers will not receive persistent memory or cross-session cached evidence.
+- The context guard uses an estimate, not the native Qwen tokenizer. Match `context_window` and OpenCode's context declaration to Ollama's actual profile, and compact before the limit. Avoid full-file/large terminal output.
+- Use Ctrl+C in the foreground launch console; the Stop script is intended for a tracked background Edge process. Validate the actual PowerShell workflow on Windows before promoting this branch.

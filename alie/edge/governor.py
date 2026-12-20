@@ -48,19 +48,46 @@ class AdmissionLease:
 
 def _default_probe(path: Path) -> dict[str, Any]:
     """Read host RAM/commit and GPU telemetry via existing ALIE hardware helpers."""
+    # The managed-runtime inventory is intentionally comprehensive. On the
+    # Edge hot path use NVML directly when available (no subprocess or CPU/disk
+    # inventory); fall back to the existing diagnostic probe otherwise.
     try:
-        return hardware_snapshot(path)
-    except Exception as exc:
+        import pynvml
         vm = psutil.virtual_memory()
-        return {
-            'ram_total': vm.total,
-            'ram_available': vm.available,
-            'commit_available': windows_commit(),
-            'gpus': [],
-            'backend': 'cpu',
-            'probe_errors': [f'{type(exc).__name__}: {exc}'],
-            'measured_unix': time.time(),
-        }
+        pynvml.nvmlInit()
+        try:
+            gpus = []
+            for index in range(pynvml.nvmlDeviceGetCount()):
+                handle = pynvml.nvmlDeviceGetHandleByIndex(index)
+                memory = pynvml.nvmlDeviceGetMemoryInfo(handle)
+                try:
+                    temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
+                except pynvml.NVMLError:
+                    temp = None
+                gpus.append({"vram_total": memory.total, "vram_free": memory.free,
+                             "temperature_c": temp})
+            return {
+                "ram_total": vm.total, "ram_available": vm.available,
+                "commit_available": windows_commit(), "gpus": gpus,
+                "backend": "cuda" if gpus else "cpu",
+                "probe_errors": [], "measured_unix": time.time(),
+            }
+        finally:
+            pynvml.nvmlShutdown()
+    except Exception:
+        try:
+            return hardware_snapshot(path)
+        except Exception as exc:
+            vm = psutil.virtual_memory()
+            return {
+                'ram_total': vm.total,
+                'ram_available': vm.available,
+                'commit_available': windows_commit(),
+                'gpus': [],
+                'backend': 'cpu',
+                'probe_errors': [f'{type(exc).__name__}: {exc}'],
+                'measured_unix': time.time(),
+            }
 
 
 def _to_mib(val: Any) -> float | None:
@@ -279,7 +306,7 @@ class ResourceGovernor:
         if self.is_circuit_open():
             raise self._reject('circuit_open', self._last_snapshot)
 
-        if self._active >= self.max_concurrent and self._queued >= self.max_queue:
+        if self._semaphore.locked() and self._queued >= self.max_queue:
             raise self._reject('queue_full', self._last_snapshot)
 
         # Reserve a queue slot synchronously before awaiting so contention cannot
@@ -287,13 +314,14 @@ class ResourceGovernor:
         entered_wait = time.monotonic()
         waiting = False
         acquired = False
-        if self._active >= self.max_concurrent:
+        if self._semaphore.locked():
             self._queued += 1
             waiting = True
 
         try:
             try:
-                await asyncio.wait_for(self._semaphore.acquire(), timeout=self.queue_timeout_s)
+                async with asyncio.timeout(self.queue_timeout_s):
+                    await self._semaphore.acquire()
                 acquired = True
             except asyncio.TimeoutError:
                 raise self._reject('queue_timeout', self._last_snapshot) from None
@@ -304,7 +332,7 @@ class ResourceGovernor:
         waited_ms = round((time.monotonic() - entered_wait) * 1000.0, 2)
         self._active += 1
         try:
-            snap = self.snapshot()
+            snap = await asyncio.to_thread(self.snapshot)
             self._check_admission_health(snap)
             self._accepted += 1
             self._wait_samples_ms.append(waited_ms)

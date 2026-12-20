@@ -4,6 +4,8 @@ Local-only, resource-aware agentic AI infrastructure for consumer GPUs.
 
 ## ALIE Edge (GTX 1650 / OpenCode Web + Ollama)
 
+**Recommended daily-driver path:** use the external Ollama gateway, not the legacy managed-runtime installer. This Git checkout does not include the pinned `upstream-core.zip`; managed runtime installation/release verification requires the complete historical package. Edge does not require it.
+
 **ALIE Edge** (`alie/edge/`) is a lightweight, zero-extra-VRAM OpenAI-compatible gateway designed to sit between **OpenCode Web** (`127.0.0.1:4096`) and **Ollama** (`127.0.0.1:11434/v1`, `qwen3.5-4b-salieri:q4_k_m`, `16k-q8` profile) on Windows 11 GTX 1650 (4 GB VRAM).
 
 - **Start here:** [Architecture](docs/alie_edge/ARCHITECTURE.md) | [Deployment & Rollback](docs/alie_edge/DEPLOYMENT.md) | [ADRs](docs/alie_edge/ARCHITECTURE_DECISIONS.md) | [Reuse Map](docs/alie_edge/REUSE_MAP.md) | [Test Report](docs/alie_edge/TEST_REPORT.md) | [Known Limitations](docs/alie_edge/KNOWN_LIMITATIONS.md)
@@ -11,14 +13,18 @@ Local-only, resource-aware agentic AI infrastructure for consumer GPUs.
   - `alie/edge/` — external-Ollama gateway (`config.py`, `proxy.py`, `app.py`, `governor.py`, `router.py`, `webrag.py`, `memory.py`, `__main__.py`).
   - `config/alie_edge.example.yaml` & `config/opencode_profiles/` — OpenCode V1 Profiles A/B/C/D (direct online/offline, Edge online/offline).
   - `scripts/edge/` — native Windows scripts (`Start-ALIE-Edge.ps1`, `Stop-ALIE-Edge.ps1`, `Test-ALIE-EdgeHealth.ps1`, `Switch-OpenCodeProfile.ps1`).
-  - `tests/test_edge_*.py` — 43 mocked unit & integration tests (passing).
+  - `tests/test_edge_*.py` — mocked unit & integration tests, including new request-dataflow regression witnesses. See the [current review](docs/alie_edge/DATAFLOW_REVIEW.md).
 - **Quick commands (PowerShell):**
   ```powershell
+  # If using a fresh checkout, prepare a dedicated Python environment first
+  python -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -c config\python-constraints.txt -e ".[test,windows]"
+
   # 1. Start Ollama with the verified 16k-q8 profile
   .\qwen35-salieri-bench\start-ollama-salieri.ps1 -Profile 16k-q8
 
   # 2. Start ALIE Edge (offline or online)
-  .\scripts\edge\Start-ALIE-Edge.ps1 -Profile offline -Port 8000
+  .\scripts\edge\Start-ALIE-Edge.ps1 -Profile offline -Port 8000 -PythonExe ".\.venv\Scripts\python.exe"
 
   # 3. Verify health & stop cleanly
   .\scripts\edge\Test-ALIE-EdgeHealth.ps1

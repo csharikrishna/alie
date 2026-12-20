@@ -15,11 +15,14 @@ import time
 from typing import Any
 import uuid
 
+import anyio
+
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from ..zcode_compat import redact_headers_for_log
+from ..zcode_compat import _extract_clean_user_query
 from .config import EdgeConfig
+from .context import estimate_prompt_tokens, remaining_context
 from .governor import AdmissionRejected, ResourceGovernor
 from .memory import ProjectMemoryStore
 from .proxy import InferenceProvider, OllamaProvider, UpstreamError, sse_with_keepalive
@@ -39,7 +42,7 @@ def _extract_bearer_token(request: Request) -> str | None:
     return None
 
 
-def _resolve_scope(request: Request, config: EdgeConfig) -> tuple[str, str]:
+def _resolve_scope(request: Request, config: EdgeConfig) -> tuple[str | None, str | None]:
     """Extract validated ``(project_id, session_id)`` from headers or fall back safely."""
     raw_project = request.headers.get("x-alie-project-id")
     raw_session = request.headers.get("x-alie-session-id")
@@ -61,10 +64,45 @@ def _resolve_scope(request: Request, config: EdgeConfig) -> tuple[str, str]:
     return project_id, session_id
 
 
+def _require_project_scope(project_id: str | None) -> str:
+    if not project_id:
+        raise HTTPException(status_code=400, detail="Explicit project scope required for memory operations.")
+    return project_id
+
+
+@asynccontextmanager
+async def _watch_disconnect(request: Request) -> AsyncIterator[None]:
+    owner = asyncio.current_task()
+
+    async def monitor() -> None:
+        while True:
+            message = await request.receive()
+            if message["type"] == "http.disconnect":
+                if owner is not None:
+                    owner.cancel()
+                return
+
+    task = asyncio.create_task(monitor())
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+
 async def _maybe_await(value: Any) -> Any:
     if inspect.isawaitable(value):
         return await value
     return value
+
+
+async def _call_async(fn: Any, *args: Any, **kwargs: Any) -> Any:
+    if inspect.iscoroutinefunction(fn):
+        return await fn(*args, **kwargs)
+    return await asyncio.to_thread(fn, *args, **kwargs)
 
 
 def _extract_last_user_text(messages: Any) -> str:
@@ -268,7 +306,8 @@ def create_edge_app(
         webrag
         if webrag is not None
         else AdaptiveWebRAG(
-            hard_max_tokens=config.web_evidence_max_tokens,
+            hard_max_tokens=max(1, config.web_evidence_max_tokens),
+            target_tokens=max(1, min(700, config.web_evidence_max_tokens)),
             offline_mode=config.offline_mode,
         )
     )
@@ -400,7 +439,7 @@ def create_edge_app(
 
         snap_fn = getattr(edge_governor, "snapshot", None)
         if callable(snap_fn):
-            snap = await _maybe_await(snap_fn())
+            snap = await asyncio.to_thread(snap_fn) if not inspect.iscoroutinefunction(snap_fn) else await snap_fn()
             if isinstance(snap, dict):
                 pressure = snap.get("pressure")
                 gov_info["pressure"] = pressure
@@ -430,15 +469,15 @@ def create_edge_app(
 
     @app.post("/v1/chat/completions", dependencies=[Depends(require_auth)])
     async def chat_completions(request: Request) -> Response:
-        request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+        incoming_id = request.headers.get("x-request-id", "")
+        request_id = incoming_id if _SCOPE_RE.fullmatch(incoming_id) else uuid.uuid4().hex
         started = time.perf_counter()
         project_id, session_id = _resolve_scope(request, config)
-        safe_headers = redact_headers_for_log(dict(request.headers))
         raw_body = await read_bounded_body(request)
 
         try:
             payload = json.loads(raw_body.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
             return _error_response(400, "Request body must be valid UTF-8 JSON.", error_type="invalid_request_error")
 
         if not isinstance(payload, dict):
@@ -449,72 +488,96 @@ def create_edge_app(
         messages = payload.get("messages")
         route_name: str | None = None
 
-        allow_opt_fn = getattr(edge_governor, "allow_optional_retrieval", None)
-        allow_optional_retrieval = bool(allow_opt_fn()) if callable(allow_opt_fn) else True
+        def context_left(candidate: dict[str, Any]) -> int:
+            return remaining_context(candidate, window=config.context_window,
+                                     default_output=config.default_output_tokens,
+                                     safety=config.context_safety_tokens)
 
-        # StateGateRouter (deterministic, zero LLM calls, inspects last user message only).
-        if isinstance(messages, list):
-            decide_fn = getattr(edge_router, "decide", None)
-            if callable(decide_fn):
-                decision = await _maybe_await(
-                    decide_fn(
-                        messages,
-                        project_id=project_id,
-                        allow_optional_retrieval=allow_optional_retrieval,
+        try:
+            initial_remaining = context_left(payload)
+        except (UnicodeEncodeError, RecursionError):
+            return _error_response(400, "Invalid message encoding or nesting.", "invalid_request_error")
+        if initial_remaining < 0:
+            return _error_response(400, "Estimated context limit exceeded. Compact the session or reduce tool/file context.", "context_length_exceeded")
+
+        async def prepare_payload(lease: Any) -> None:
+            nonlocal messages, payload, route_name
+            pressure = getattr(lease, "pressure", None)
+            allow_optional_retrieval = pressure == "normal" if pressure is not None else True
+            # Skip routing and all retrieval if no enrichment can fit.
+            allow_optional_retrieval = allow_optional_retrieval and initial_remaining > 0
+            original_payload = payload
+
+            # StateGateRouter (deterministic, zero LLM calls, inspects last user message only).
+            if isinstance(messages, list):
+                decide_fn = getattr(edge_router, "decide", None)
+                if callable(decide_fn):
+                    decision = await _maybe_await(
+                        decide_fn(
+                            messages,
+                            project_id=project_id,
+                            allow_optional_retrieval=allow_optional_retrieval,
+                        )
                     )
-                )
-                route_name = getattr(decision, "route", None) or (
-                    decision.get("route") if isinstance(decision, dict) else None
-                )
-
-            # AdaptiveWebRAG: strictly opt-in, disabled in offline_mode, non-destructive copy.
-            if (
-                route_name == "WEB"
-                and config.enable_web_rag
-                and not config.offline_mode
-                and edge_webrag is not None
-                and callable(getattr(edge_webrag, "retrieve", None))
-                and callable(getattr(edge_webrag, "inject_evidence", None))
-            ):
-                user_query = _extract_last_user_text(messages)
-                if user_query:
-                    records = await asyncio.to_thread(
-                        edge_webrag.retrieve,
-                        user_query,
-                        project_id=project_id,
-                        session_id=session_id,
+                    route_name = getattr(decision, "route", None) or (
+                        decision.get("route") if isinstance(decision, dict) else None
                     )
-                    if records:
-                        messages = edge_webrag.inject_evidence(messages, records)
-                        payload = dict(payload)
-                        payload["messages"] = messages
 
-            # ProjectMemoryStore: strictly opt-in & scoped by project_id, non-destructive copy.
-            # Run synchronous SQLite FTS5 retrieve off the event loop via asyncio.to_thread.
-            if (
-                route_name == "MEMORY"
-                and config.enable_memory
-                and project_id
-                and edge_memory is not None
-                and callable(getattr(edge_memory, "retrieve", None))
-            ):
-                user_query = _extract_last_user_text(messages)
-                if user_query:
-                    retrieve_fn = edge_memory.retrieve
-                    if inspect.iscoroutinefunction(retrieve_fn):
-                        mem_records = await retrieve_fn(project_id, user_query)
-                    else:
-                        mem_records = await asyncio.to_thread(retrieve_fn, project_id, user_query)
-                    if mem_records:
-                        fmt_fn = getattr(edge_memory, "format_for_context", None)
-                        if callable(fmt_fn):
-                            rendered = fmt_fn(mem_records, max_tokens=config.memory_max_tokens)
-                        else:
-                            rendered = "\n".join(str(r) for r in mem_records)
-                        if rendered and rendered.strip():
-                            messages = _inject_user_context(messages, rendered)
+                # AdaptiveWebRAG: strictly opt-in, disabled in offline_mode, non-destructive copy.
+                if (
+                    route_name == "WEB"
+                    and config.enable_web_rag
+                    and config.web_evidence_max_tokens > 0
+                    and not config.offline_mode
+                    and edge_webrag is not None
+                    and callable(getattr(edge_webrag, "retrieve", None))
+                    and callable(getattr(edge_webrag, "inject_evidence", None))
+                ):
+                    user_query = _extract_clean_user_query(_extract_last_user_text(messages))
+                    if user_query:
+                        records = await asyncio.to_thread(
+                            edge_webrag.retrieve,
+                            user_query,
+                            project_id=project_id,
+                            session_id=session_id,
+                        )
+                        if records:
+                            messages = edge_webrag.inject_evidence(messages, records)
                             payload = dict(payload)
                             payload["messages"] = messages
+
+                # ProjectMemoryStore: strictly opt-in & scoped by project_id, non-destructive copy.
+                # Run synchronous SQLite FTS5 retrieve off the event loop via asyncio.to_thread.
+                if (
+                    route_name == "MEMORY"
+                    and config.enable_memory
+                    and config.memory_max_tokens > 0
+                    and project_id
+                    and edge_memory is not None
+                    and callable(getattr(edge_memory, "retrieve", None))
+                ):
+                    user_query = _extract_clean_user_query(_extract_last_user_text(messages))
+                    if user_query:
+                        retrieve_fn = edge_memory.retrieve
+                        if inspect.iscoroutinefunction(retrieve_fn):
+                            mem_records = await retrieve_fn(project_id, user_query)
+                        else:
+                            mem_records = await asyncio.to_thread(retrieve_fn, project_id, user_query)
+                        if mem_records:
+                            fmt_fn = getattr(edge_memory, "format_for_context", None)
+                            if callable(fmt_fn):
+                                rendered = fmt_fn(mem_records, max_tokens=config.memory_max_tokens)
+                            else:
+                                rendered = "\n".join(str(r) for r in mem_records)
+                            if rendered and rendered.strip():
+                                messages = _inject_user_context(messages, rendered)
+                                payload = dict(payload)
+                                payload["messages"] = messages
+
+            if payload is not original_payload and context_left(payload) < 0:
+                # Optional evidence must never crowd out the original request.
+                payload = original_payload
+                messages = payload.get("messages")
 
         base_event = {
             "request_id": request_id,
@@ -523,13 +586,15 @@ def create_edge_app(
             "model": model,
             "stream": is_stream,
             "route": route_name,
-            "user_agent": safe_headers.get("user-agent"),
             "body_bytes": len(raw_body),
         }
 
         if not is_stream:
             try:
-                async with acquire_slot(request_id):
+                async with _watch_disconnect(request), acquire_slot(request_id) as lease:
+                    await prepare_payload(lease)
+                    base_event["route"] = route_name
+                    base_event["estimated_prompt_tokens"] = estimate_prompt_tokens(payload)
                     resp = await edge_provider.chat_completion(payload)
             except AdmissionRejected as exc:
                 metrics.requests_rejected += 1
@@ -556,73 +621,74 @@ def create_edge_app(
                 out_headers["x-upstream-request-id"] = resp.headers["x-request-id"]
             return Response(content=resp.body, status_code=resp.status_code, media_type=media_type, headers=out_headers)
 
-        # Streaming SSE path: acquire admission and pre-fetch the first chunk BEFORE
-        # returning StreamingResponse headers so upstream non-200 errors propagate
-        # with their exact HTTP status code and body without retrying mid-stream.
-        # (Tradeoff: pre-first-chunk keepalives apply only inside sse_with_keepalive
-        # once the generator starts.)
+        # Validate upstream status at headers, then send downstream SSE headers
+        # immediately. Keepalive can cover slow first-token prefill after headers.
         slot_cm = acquire_slot(request_id)
+        upstream_cm = None
+        upstream_iter = None
+        acquired = False
+        cleaned_up = False
+
+        async def _cleanup_stream() -> None:
+            nonlocal cleaned_up
+            if cleaned_up:
+                return
+            cleaned_up = True
+            try:
+                if upstream_iter is not None:
+                    aclose = getattr(upstream_iter, "aclose", None)
+                    if callable(aclose):
+                        await aclose()
+            finally:
+                try:
+                    if upstream_cm is not None:
+                        await upstream_cm.__aexit__(None, None, None)
+                finally:
+                    if acquired:
+                        await slot_cm.__aexit__(None, None, None)
+
         try:
-            await slot_cm.__aenter__()
+            async with _watch_disconnect(request):
+                lease = await slot_cm.__aenter__()
+                acquired = True
+                await prepare_payload(lease)
+                base_event["route"] = route_name
+                base_event["estimated_prompt_tokens"] = estimate_prompt_tokens(payload)
+                open_stream = getattr(edge_provider, "open_chat_stream", None)
+                if callable(open_stream):
+                    cm = open_stream(payload)
+                    stream = await cm.__aenter__()
+                    upstream_cm = cm
+                    upstream_iter = stream.__aiter__()
+                else:
+                    # Compatibility with legacy injected providers.
+                    upstream_iter = edge_provider.stream_chat_completion(payload).__aiter__()
         except AdmissionRejected as exc:
             metrics.requests_rejected += 1
             resp_obj = _admission_rejected_response(exc)
             metrics.record({**base_event, "status_code": resp_obj.status_code, "reason": exc.reason, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             return resp_obj
-
-        async def _cleanup_stream(stream_iter: Any, release_slot: bool = True) -> None:
-            aclose = getattr(stream_iter, "aclose", None)
-            if callable(aclose):
-                try:
-                    await asyncio.shield(aclose())
-                except (asyncio.CancelledError, Exception):
-                    pass
-            if release_slot:
-                try:
-                    await asyncio.shield(slot_cm.__aexit__(None, None, None))
-                except (asyncio.CancelledError, Exception):
-                    pass
-
-        upstream_stream = edge_provider.stream_chat_completion(payload)
-        upstream_iter = upstream_stream.__aiter__()
-        try:
-            first_item = await upstream_iter.__anext__()
-        except StopAsyncIteration:
-            _record_gov_success()
-            await _cleanup_stream(upstream_iter)
-            metrics.record({**base_event, "status_code": 200, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
-            return StreamingResponse(
-                iter(()),
-                media_type="text/event-stream",
-                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "x-request-id": request_id},
-            )
         except UpstreamError as exc:
             if exc.status_code >= 500:
                 _record_gov_failure()
-            await _cleanup_stream(upstream_iter)
+            await _cleanup_stream()
             metrics.record({**base_event, "status_code": exc.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             return _upstream_error_response(exc)
         except asyncio.CancelledError:
-            await _cleanup_stream(upstream_iter)
+            await _cleanup_stream()
             metrics.record({**base_event, "status_code": 499, "cancelled": True, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             raise
-        except Exception:
+        except BaseException:
             _record_gov_failure()
-            await _cleanup_stream(upstream_iter)
-            metrics.record({**base_event, "status_code": 502, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            await _cleanup_stream()
             raise
-
-        async def _tail_stream() -> AsyncIterator[bytes]:
-            yield first_item
-            async for chunk in upstream_iter:
-                yield chunk
 
         async def _sse_generator() -> AsyncIterator[bytes]:
             ttft_ms: float | None = None
             cancelled = False
             status_code = 200
             try:
-                async for chunk in sse_with_keepalive(_tail_stream(), config.sse_keepalive_s):
+                async for chunk in sse_with_keepalive(upstream_iter, config.sse_keepalive_s):
                     if ttft_ms is None and not chunk.startswith(b":"):
                         ttft_ms = round((time.perf_counter() - started) * 1000, 2)
                     yield chunk
@@ -631,8 +697,13 @@ def create_edge_app(
                 cancelled = True
                 status_code = 499
                 raise
+            except Exception:
+                status_code = 502
+                _record_gov_failure()
+                raise
             finally:
-                await _cleanup_stream(upstream_iter)
+                with anyio.CancelScope(shield=True):
+                    await _cleanup_stream()
                 metrics.record(
                     {
                         **base_event,
@@ -698,10 +769,11 @@ def create_edge_app(
         if edge_memory is None or not config.enable_memory or not callable(getattr(edge_memory, "add", None)):
             return _error_response(501, "Memory hook is not enabled.", error_type="not_implemented")
         project_id, _session_id = _resolve_scope(request, config)
+        project_id = _require_project_scope(project_id)
         body = await read_bounded_body(request)
         try:
             payload = json.loads(body.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
             return _error_response(400, "Invalid JSON body.", error_type="invalid_request_error")
         if not isinstance(payload, dict):
             return _error_response(400, "Request body must be a JSON object.", error_type="invalid_request_error")
@@ -718,16 +790,14 @@ def create_edge_app(
         expires_at = payload.get("expires_at")
         memory_id = payload.get("memory_id") if isinstance(payload.get("memory_id"), str) else None
         try:
-            item = await _maybe_await(
-                edge_memory.add(
-                    project_id,
-                    category,
-                    content,
-                    provenance=provenance,
-                    verification_status=verification_status,
-                    expires_at=expires_at,
-                    memory_id=memory_id,
-                )
+            item = await _call_async(
+                edge_memory.add, project_id,
+                category,
+                content,
+                provenance=provenance,
+                verification_status=verification_status,
+                expires_at=expires_at,
+                memory_id=memory_id,
             )
         except ValueError as exc:
             return _error_response(400, str(exc), error_type="invalid_request_error")
@@ -745,15 +815,14 @@ def create_edge_app(
         if edge_memory is None or not config.enable_memory or not callable(list_fn):
             return _error_response(501, "Memory hook is not enabled.", error_type="not_implemented")
         project_id, _session_id = _resolve_scope(request, config)
+        project_id = _require_project_scope(project_id)
         bounded_limit = max(1, min(limit, 500))
-        items = await _maybe_await(
-            list_fn(
-                project_id,
-                category=category,
-                include_unverified=include_unverified,
-                include_expired=include_expired,
-                limit=bounded_limit,
-            )
+        items = await _call_async(
+            list_fn, project_id,
+            category=category,
+            include_unverified=include_unverified,
+            include_expired=include_expired,
+            limit=bounded_limit,
         )
         return JSONResponse(status_code=200, content={"items": [_serialize_item(i) for i in items]})
 
@@ -762,7 +831,8 @@ def create_edge_app(
         if edge_memory is None or not config.enable_memory or not callable(getattr(edge_memory, "delete", None)):
             return _error_response(501, "Memory hook is not enabled.", error_type="not_implemented")
         project_id, _session_id = _resolve_scope(request, config)
-        deleted = await _maybe_await(edge_memory.delete(project_id, item_id))
+        project_id = _require_project_scope(project_id)
+        deleted = await _call_async(edge_memory.delete, project_id, item_id)
         if deleted is False:
             return _error_response(404, f"Memory item {item_id!r} not found.", error_type="not_found")
         return JSONResponse(status_code=200, content={"deleted": True, "id": item_id})
