@@ -44,7 +44,7 @@ def validate_laptop_profile(config: EdgeConfig, profile: dict, *, allow_wildcard
         model = profile["model"].removeprefix("alie/")
         if not model or profile["model"] != f"alie/{model}" or set(provider["models"]) != {model}:
             raise ValueError("Laptop profile must select exactly one ALIE model")
-        if config.upstream_kind == "llamacpp" and model != config.runtime_model:
+        if config.runtime_model is not None and model != config.runtime_model:
             raise ValueError("Laptop model must match pinned runtime_model")
         limits = provider["models"][model]["limit"]
         if limits != {"context": config.context_window, "output": config.default_output_tokens}:

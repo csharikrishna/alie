@@ -1,5 +1,7 @@
 # Private RTX host + thin OpenCode laptop
 
+**First qualify this dataflow on one machine:** follow [SAME_MACHINE_REHEARSAL.md](SAME_MACHINE_REHEARSAL.md) on the GTX 1650 before exposing even a private-network listener. Both modes share the same strict workstation settings and pin the exact model/output budget.
+
 Run inference and retrieval on a Windows desktop with an NVIDIA GPU; keep the editor, files, Git, approvals and shell tools on the laptop. No Python, Ollama, ALIE, Docker or GPU model is needed on the laptop.
 
 ```text

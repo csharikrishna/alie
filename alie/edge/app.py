@@ -409,7 +409,7 @@ def create_edge_app(
 
     app = FastAPI(title="ALIE Edge Gateway", version="0.1.0", lifespan=lifespan,
                   **({"docs_url": None, "redoc_url": None, "openapi_url": None}
-                     if config.remote_bind else {}))
+                     if config.remote_bind or config.protect_diagnostics else {}))
     app.state.config = config
     app.state.provider = edge_provider
     app.state.governor = edge_governor
@@ -494,7 +494,7 @@ def create_edge_app(
             if callable(rel):
                 await _maybe_await(rel(lease))
 
-    remote_auth = [Depends(require_auth)] if config.remote_bind else []
+    remote_auth = [Depends(require_auth)] if config.remote_bind or config.protect_diagnostics else []
 
     @app.get("/health", dependencies=remote_auth)
     async def health() -> JSONResponse:
@@ -507,7 +507,7 @@ def create_edge_app(
 
     @app.get("/ready", dependencies=remote_auth)
     async def ready(request: Request) -> JSONResponse:
-        if config.remote_bind:
+        if config.remote_bind or config.protect_diagnostics:
             _resolve_scope(request, config)
         upstream = await edge_provider.health()
         gov_ok = True
@@ -526,6 +526,9 @@ def create_edge_app(
             if isinstance(snap, dict):
                 pressure = snap.get("pressure")
                 gov_info["pressure"] = pressure
+                for key in ("pressure_reasons", "ram_free_mib", "vram_free_mib", "gpu_temp_c", "backend"):
+                    if key in snap:
+                        gov_info[key] = snap[key]
                 if pressure == "critical":
                     gov_ok = False
         elif callable(getattr(edge_governor, "status", None)):
@@ -541,10 +544,12 @@ def create_edge_app(
             body["governor"] = gov_info
         loaded_fn = getattr(edge_provider, "loaded_models", None)
         if callable(loaded_fn):
-            loaded = await loaded_fn()
+            loaded = (await loaded_fn(force=True) if config.runtime_model is not None and config.upstream_kind == "ollama"
+                      else await loaded_fn())
             if loaded:
                 body["loaded_models"] = loaded
-                mismatches = {name: ctx for name, ctx in loaded.items() if ctx < config.context_window}
+                mismatches = {name: ctx for name, ctx in loaded.items() if ctx < config.context_window
+                              and config.matches_runtime_model(name)}
                 if mismatches:
                     body["context_mismatch"] = True
                     body["context_mismatches"] = mismatches
@@ -558,6 +563,16 @@ def create_edge_app(
             resp = await edge_provider.list_models()
         except UpstreamError as exc:
             return _upstream_error_response(exc)
+        if config.runtime_model is not None and resp.status_code == 200:
+            try:
+                data = json.loads(resp.body)
+                models = data["data"]
+                matches = [item for item in models if isinstance(item, dict) and config.matches_runtime_model(item.get("id"))]
+                if len(matches) != 1:
+                    raise ValueError("Pinned model unavailable")
+            except (ValueError, TypeError, KeyError):
+                return _error_response(503, "Configured model not advertised by upstream.", "upstream_model_mismatch")
+            return JSONResponse({"object": "list", "data": [{**matches[0], "id": config.runtime_model}]})
         media_type = resp.headers.get("content-type", "application/json").split(";", 1)[0].strip()
         return Response(content=resp.body, status_code=resp.status_code, media_type=media_type)
 
@@ -579,8 +594,20 @@ def create_edge_app(
 
         is_stream = bool(payload.get("stream", False))
         model = payload.get("model") if isinstance(payload.get("model"), str) else None
-        if config.upstream_kind == "llamacpp" and model != config.runtime_model:
-            return _error_response(400, "Model must match the configured runtime_model.", "invalid_request_error")
+        if config.runtime_model is not None:
+            if model != config.runtime_model:
+                return _error_response(400, "Model must match the configured runtime_model.", "invalid_request_error")
+            # Do not reserve an estimated output budget and then forward an
+            # unbounded or conflicting cap. Single pinned workstation only.
+            caps = {key: payload[key] for key in ("max_tokens", "max_completion_tokens")
+                    if payload.get(key) is not None}
+            if (any(type(value) is not int or not 1 <= value <= config.default_output_tokens
+                    for value in caps.values()) or len(set(caps.values())) > 1):
+                return _error_response(400, "Output cap must be consistent and within the workstation budget.", "invalid_request_error")
+            cap = next(iter(caps.values()), config.default_output_tokens)
+            # Normalize to one OpenAI cap for both supported runtimes.
+            payload.pop("max_completion_tokens", None)
+            payload["max_tokens"] = cap
         if config.reasoning_profile == "qwen4" and "reasoning_effort" in payload:
             try:
                 payload["reasoning_effort"] = config.normalize_reasoning(payload["reasoning_effort"])
@@ -600,7 +627,8 @@ def create_edge_app(
             compacted_count = 0
             pruned_research = 0
             removed_tools = 0
-            original_tool_costs = prompt_breakdown(payload)["tool_costs"]
+            original_breakdown = prompt_breakdown(payload)
+            original_tool_costs = original_breakdown["tool_costs"]
             if config.strict_core_tools:
                 try:
                     payload, removed_tools = restrict_core_tools(payload, visible_search=(
@@ -621,7 +649,7 @@ def create_edge_app(
                 output = config.default_output_tokens
             initial_remaining = config.context_window - config.context_safety_tokens - output - forwarded_estimate
             saved = max(0, original_estimate - forwarded_estimate)
-            breakdown = prompt_breakdown(payload)
+            breakdown = prompt_breakdown(payload) if compacted_count or pruned_research or removed_tools else original_breakdown
             breakdown.update({"before_tokens_est": original_estimate,
                               "saved_tokens_est": saved,
                               "compacted_tools": compacted_count,

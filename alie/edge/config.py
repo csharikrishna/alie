@@ -66,6 +66,7 @@ class EdgeConfig:
     host: str = "127.0.0.1"
     port: int = 8000
     allow_non_loopback: bool = False
+    protect_diagnostics: bool = False  # local rehearsal can exercise remote auth parity
     upstream_base_url: str = "http://127.0.0.1:11434/v1"
     upstream_kind: str = "ollama"  # ollama or a pinned single-slot llama.cpp server
     runtime_model: str | None = None
@@ -159,14 +160,18 @@ class EdgeConfig:
             )
         if type(self.allow_non_loopback) is not bool:
             raise ValueError("allow_non_loopback must be a boolean")
-        if self.allow_non_loopback and not valid_remote_key(self.gateway_api_key):
+        if type(self.protect_diagnostics) is not bool:
+            raise ValueError("protect_diagnostics must be a boolean")
+        if (self.allow_non_loopback or self.protect_diagnostics) and not valid_remote_key(self.gateway_api_key):
             raise ValueError(
-                "allow_non_loopback=True requires a nonblank printable ASCII gateway_api_key (fail-closed)."
+                "Protected workstation requires a nonblank printable ASCII gateway_api_key (fail-closed)."
             )
         if self.upstream_kind not in ("ollama", "llamacpp"):
             raise ValueError("upstream_kind must be ollama or llamacpp")
+        if self.runtime_model is not None and (not isinstance(self.runtime_model, str) or not self.runtime_model.strip()):
+            raise ValueError("runtime_model must be a nonblank exact model ID")
         if self.upstream_kind == "llamacpp":
-            if not isinstance(self.runtime_model, str) or not self.runtime_model.strip():
+            if not self.runtime_model:
                 raise ValueError("llamacpp requires an exact runtime_model")
             if self.max_concurrent != 1 or self.auto_heal_context:
                 raise ValueError("llamacpp requires single-flight and no Ollama auto-heal")
@@ -253,6 +258,18 @@ class EdgeConfig:
         if self.metrics_backup_count < 0:
             raise ValueError(f"metrics_backup_count must be >= 0, got {self.metrics_backup_count}")
 
+    def matches_runtime_model(self, value: Any) -> bool:
+        if self.runtime_model is None:
+            return True
+        if not isinstance(value, str):
+            return False
+        if self.upstream_kind == "ollama":
+            # Ollama's native list uses :latest even if requested without tag.
+            def canonical(name: str) -> str:
+                return name if ":" in name else name + ":latest"
+            return canonical(value) == canonical(self.runtime_model)
+        return value == self.runtime_model
+
     def normalize_reasoning(self, value: Any) -> str:
         if self.reasoning_profile == "qwen4":
             if value == "none":
@@ -294,6 +311,7 @@ class EdgeConfig:
             "host": self.host,
             "port": self.port,
             "allow_non_loopback": self.allow_non_loopback,
+            "protect_diagnostics": self.protect_diagnostics,
             "upstream_base_url": self.upstream_v1_url,
             "upstream_kind": self.upstream_kind,
             "runtime_model": self.runtime_model,
@@ -344,6 +362,19 @@ class EdgeConfig:
             "context_safety_tokens": self.context_safety_tokens,
             "memory_db_path_set": bool(self.memory_db_path),
         }
+
+
+def split_workstation_settings(project_id: str, memory_db_path: str, *, fast_research: bool) -> dict[str, Any]:
+    """Shared strict host settings for private remote and loopback rehearsals."""
+    return {
+        "protect_diagnostics": True, "default_project_id": project_id,
+        "default_session_id": None, "lock_project_scope": True, "trust_opencode_session_header": True,
+        "max_concurrent": 1, "auto_heal_context": False,
+        "web_research_mode": "auto", "enable_memory": True, "memory_db_path": memory_db_path,
+        "strict_core_tools": True, "compact_tool_descriptions": True,
+        "recover_reasoning_only_final": True, "web_reasoning_effort": "none",
+        "research_early_exit": fast_research, "research_cache_under_pressure": fast_research,
+    }
 
 
 _VALID_FIELD_NAMES = frozenset(f.name for f in fields(EdgeConfig))

@@ -8,13 +8,16 @@ Local-only, resource-aware agentic AI infrastructure for consumer GPUs.
 
 **Live research:** [fast parallel Web-RAG and OpenCode Web activity panel](docs/alie_edge/LIVE_RESEARCH.md).
 
-**New workstation quickstart:** [adaptive workstation setup, benchmarks and evaluation](docs/alie_edge/WORKSTATION.md). The setup CLI supports any configured local OpenAI-compatible chat model and generates an isolated profile without overwriting your existing workspace. Use `python -m alie.edge.setup --help`, `python -m alie.edge.benchmark --help` and the read-only `/dashboard`.
+**First local acceptance:** [same-machine split-workstation rehearsal](docs/alie_edge/SAME_MACHINE_REHEARSAL.md) runs a separate, authenticated Edge + OpenCode Web lab on the existing GPU without overwriting your daily profile.
+
+**New workstation quickstart:** [adaptive workstation setup, benchmarks and evaluation](docs/alie_edge/WORKSTATION.md). The setup CLI supports configured Ollama and verified single-slot llama.cpp runtimes and generates an isolated profile without overwriting your existing workspace. Use `python -m alie.edge.setup --help`, `python -m alie.edge.benchmark --help` and the read-only `/dashboard`.
 
 **ALIE Edge** (`alie/edge/`) is a lightweight, zero-extra-VRAM OpenAI-compatible gateway designed to sit between **OpenCode Web** (`127.0.0.1:4096`) and **Ollama** (`127.0.0.1:11434/v1`, `qwen3.5-4b-salieri:q4_k_m`, `16k-q8` profile) on Windows 11 GTX 1650 (4 GB VRAM).
 
 - **Start here:** [Architecture](docs/alie_edge/ARCHITECTURE.md) | [Deployment & Rollback](docs/alie_edge/DEPLOYMENT.md) | [Private RTX Host + Thin Laptop](docs/alie_edge/REMOTE_WORKSTATION.md) | [ADRs](docs/alie_edge/ARCHITECTURE_DECISIONS.md) | [Reuse Map](docs/alie_edge/REUSE_MAP.md) | [Test Report](docs/alie_edge/TEST_REPORT.md) | [Known Limitations](docs/alie_edge/KNOWN_LIMITATIONS.md)
 - **Key components:**
-  - `alie/edge/` — external-Ollama gateway (`config.py`, `proxy.py`, `app.py`, `governor.py`, `router.py`, `webrag.py`, `memory.py`, `__main__.py`).
+  - `alie/edge/` — external inference gateway (`config.py`, `proxy.py`, `app.py`, `governor.py`, `router.py`, `webrag.py`, `memory.py`, `__main__.py`).
+  - `alie/edge/rehearsal.py` + `rehearsal_checks.py` — isolated local client/server acceptance and native metrics.
   - `config/alie_edge.example.yaml` & `config/opencode_profiles/` — OpenCode V1 Profiles A/B/C/D (direct online/offline, Edge online/offline).
   - `scripts/edge/` — native Windows scripts (`Start-ALIE-Edge.ps1`, `Stop-ALIE-Edge.ps1`, `Test-ALIE-EdgeHealth.ps1`, `Switch-OpenCodeProfile.ps1`).
   - `tests/test_edge_*.py` — mocked unit & integration tests, including new request-dataflow regression witnesses. See the [current review](docs/alie_edge/DATAFLOW_REVIEW.md).

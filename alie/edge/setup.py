@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 import yaml
 
-from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY, private_remote_ipv4, valid_remote_key
+from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY, private_remote_ipv4, valid_remote_key, split_workstation_settings
 from .opencode_research import render_research_tool
 from .browser_panel import write_browser_panel
 from .ollama_context import check_model_context
@@ -186,6 +186,10 @@ def main() -> int:
         "recover_reasoning_only_final": remote,
         "emit_research_in_reasoning": not args.no_research_thinking_trace,
     }
+    if remote:
+        cfg.update(split_workstation_settings(project, str(state / "memory.sqlite"), fast_research=args.fast_research))
+        if args.web_reasoning_effort is not None:
+            cfg["web_reasoning_effort"] = args.web_reasoning_effort
     try:
         config = EdgeConfig(**cfg, gateway_api_key=key if args.auth else None)
         model = args.model or discover_model(config)
@@ -208,6 +212,9 @@ def main() -> int:
             model = selected
         except (ValueError, httpx.HTTPError) as exc:
             parser.error(str(exc))
+    if remote:
+        cfg["runtime_model"] = model
+        config = EdgeConfig(**cfg, gateway_api_key=key if args.auth else None)
     # Exclusive creation; never overwrite an existing config or project file.
     with config_path.open("x", encoding="utf-8") as handle:
         yaml.safe_dump(cfg, handle, sort_keys=False)

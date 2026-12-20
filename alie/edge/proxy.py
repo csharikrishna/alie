@@ -265,7 +265,13 @@ class OllamaProvider:
         if not model:
             return None
         models = await self.loaded_models()
-        return models.get(model)
+        found = models.get(model)
+        if found is None and self._config.upstream_kind == "ollama":
+            canonical = model if ":" in model else model + ":latest"
+            found = models.get(canonical)
+            if found is None and canonical.endswith(":latest"):
+                found = models.get(canonical[:-7])
+        return found
 
     async def ensure_context_length(self, model: str, target_ctx: int) -> int | None:
         """Ask Ollama to reload ``model`` at ``target_ctx`` (no token generation).

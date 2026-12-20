@@ -1,5 +1,7 @@
 # Performance runtime and cache profile (experimental hardware acceptance)
 
+Prefer the [same-machine split rehearsal](SAME_MACHINE_REHEARSAL.md) before physical migration. It exercises real SSE, strict model/output caps, native context, scoped cache, cancellation and a real read-only OpenCode session on isolated ports.
+
 ## Architecture
 OpenCode on the laptop retains file tools, approval gates and repository authority. The
 desktop Edge owns one admitted inference request, scoped FTS memory, deterministic
