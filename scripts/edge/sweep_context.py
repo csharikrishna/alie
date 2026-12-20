@@ -88,22 +88,21 @@ def _probe_ram_free_mib() -> float:
     return 0.0
 
 
-def _build_prompt(target_in: int, target_out: int) -> str:
+def _build_prompt(target_in: int, target_out: int, *, tokens_per_line: float = 28.0, overhead_tokens: int = 65) -> str:
     """Build a deterministic prompt close to target_in tokens."""
-    # Code-like repetitive prose tokenizes at ~1 token per 4 chars on Qwen BPE.
+    # Calibrated from the checked-in Qwen3.5 GTX 1650 native prompt counts.
     filler_unit = (
         "def record_metric(name, value, unit='ms'): "
         "return {'name': name, 'value': value, 'unit': unit}\n"
     )
-    est_unit_tokens = 19
     header = (
         f"You are benchmarking throughput. Write a detailed, numbered technical checklist "
         f"covering Python backend architecture, memory safety, caching, observability, and testing. "
         f"Keep writing distinct numbered items until you have generated roughly {target_out} tokens. "
         f"Reference code context follows:\n\n"
     )
-    target_filler_tokens = max(0, target_in - 65)
-    repeats = max(0, target_filler_tokens // est_unit_tokens)
+    target_filler_tokens = max(0, target_in - overhead_tokens)
+    repeats = max(0, int(target_filler_tokens // tokens_per_line))
     return header + (filler_unit * repeats)
 
 
@@ -126,7 +125,7 @@ def _wait_cooldown(
     soft_pause_c: float, critical_stop_c: float, max_wait_s: int = 60
 ) -> tuple[bool, float]:
     _, _, temp = _probe_gpu()
-    if temp >= critical_stop_c:
+    if not 0 < temp < critical_stop_c:
         return False, temp
     waited = 0
     while temp >= soft_pause_c and waited < max_wait_s:
@@ -134,9 +133,9 @@ def _wait_cooldown(
         time.sleep(5)
         waited += 5
         _, _, temp = _probe_gpu()
-        if temp >= critical_stop_c:
+        if not 0 < temp < critical_stop_c:
             return False, temp
-    return True, temp
+    return 0 < temp < soft_pause_c, temp
 
 
 def _write_reports(rows: list[SweepRow], out_dir: Path, model: str) -> None:
@@ -184,7 +183,11 @@ def parse_matrix(spec: str) -> list[tuple[int, int, int]]:
         parts = [int(p.strip()) for p in item.split(":")]
         if len(parts) != 3:
             raise ValueError(f"Invalid combo '{item}', expected ctx:in:out")
+        if any(part <= 0 for part in parts):
+            raise ValueError("Matrix values must be positive")
         combos.append((parts[0], parts[1], parts[2]))
+    if not combos:
+        raise ValueError("Matrix must not be empty")
     return combos
 
 
@@ -201,6 +204,8 @@ def main() -> int:
         ),
         help="Comma-separated ctx:in:out combinations",
     )
+    parser.add_argument("--tokens-per-line", type=float, default=28.0, help="Calibrated filler tokens per repeated line (Qwen3.5 baseline: 28)")
+    parser.add_argument("--prompt-overhead-tokens", type=int, default=65, help="Estimated header plus chat-template tokens")
     parser.add_argument("--think", action="store_true", help="Enable model thinking mode")
     parser.add_argument("--soft-pause-c", type=float, default=84.0)
     parser.add_argument("--critical-stop-c", type=float, default=90.0)
@@ -209,8 +214,14 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=Path("benchmarks/sweep_latest"))
     args = parser.parse_args()
 
+    if not 1 <= args.tokens_per_line <= 256 or not 0 <= args.prompt_overhead_tokens <= 4096:
+        parser.error("invalid prompt calibration")
+    if not 0 < args.soft_pause_c < args.critical_stop_c <= 90:
+        parser.error("thermal limits must satisfy 0 < soft < critical <= 90 C")
     combos = parse_matrix(args.matrix)
     root = args.ollama_url.rstrip("/")
+    if root != "http://127.0.0.1:11434" and root != "http://localhost:11434":
+        parser.error("run the sweep on the local Ollama host (loopback port 11434)")
     rows: list[SweepRow] = []
 
     print(f"Starting sweep on {args.model} ({len(combos)} combos, think={args.think})", flush=True)
@@ -223,11 +234,11 @@ def main() -> int:
 
             ok, temp = _wait_cooldown(args.soft_pause_c, args.critical_stop_c)
             if not ok:
-                rows.append(SweepRow(ctx, target_in, target_out, args.think, "thermal_stop", gpu_temp_c=temp, error=f"GPU {temp:.1f}C >= {args.critical_stop_c:.1f}C"))
+                rows.append(SweepRow(ctx, target_in, target_out, args.think, "thermal_stop", gpu_temp_c=temp, error=f"GPU {temp:.1f}C unavailable or not below thermal limits"))
                 print(f"[{idx}/{len(combos)}] THERMAL STOP at {temp:.1f}C", flush=True)
                 break
 
-            prompt = _build_prompt(target_in, target_out)
+            prompt = _build_prompt(target_in, target_out, tokens_per_line=args.tokens_per_line, overhead_tokens=args.prompt_overhead_tokens)
             payload: dict[str, Any] = {
                 "model": args.model,
                 "messages": [{"role": "user", "content": prompt}],
@@ -263,12 +274,15 @@ def main() -> int:
                 loaded_ctx, offload = _loaded_model_info(client, root, args.model)
                 v_used, v_free, g_temp = _probe_gpu()
                 ram_free = _probe_ram_free_mib()
+                comparable = (abs(p_tok - target_in) <= max(64, target_in * 0.05)
+                              and loaded_ctx == ctx and p_tok + target_out <= ctx)
                 row = SweepRow(
                     ctx=ctx,
                     target_in=target_in,
                     target_out=target_out,
                     think=args.think,
-                    status="ok",
+                    status="ok" if comparable else "target_mismatch",
+                    error="" if comparable else "Measured prompt/context does not match target; recalibrate or check upstream context",
                     load_ms=load_ms,
                     prompt_tokens=p_tok,
                     prefill_ms=p_ms,
@@ -286,7 +300,7 @@ def main() -> int:
                 )
                 rows.append(row)
                 print(
-                    f" OK | p={p_tok} ({p_tps:.0f} t/s) | c={c_tok} ({d_tps:.1f} t/s) | "
+                    f" {row.status.upper()} | p={p_tok} ({p_tps:.0f} t/s) | c={c_tok} ({d_tps:.1f} t/s) | "
                     f"tot={total_ms/1000:.1f}s | load={load_ms/1000:.1f}s | ctx={loaded_ctx} | "
                     f"gpu={offload:.0f}% | vram={v_used:.0f}/{v_free:.0f} MiB | {g_temp:.1f}C",
                     flush=True,
@@ -296,13 +310,16 @@ def main() -> int:
                 rows.append(SweepRow(ctx, target_in, target_out, args.think, "error", vram_used_mib=v_used, vram_free_mib=v_free, ram_free_mib=_probe_ram_free_mib(), gpu_temp_c=g_temp, error=str(exc)[:240]))
                 print(f" ERROR: {exc}", flush=True)
 
-        if args.restore_ctx > 0:
+        if args.restore_ctx > 0 and rows and rows[-1].status != "thermal_stop" and _wait_cooldown(args.soft_pause_c, args.critical_stop_c)[0]:
             try:
-                client.post(
+                response = client.post(
                     f"{root}/api/generate",
                     json={"model": args.model, "prompt": "", "keep_alive": "15m", "options": {"num_ctx": args.restore_ctx}},
                     timeout=60,
                 )
+                response.raise_for_status()
+                if _loaded_model_info(client, root, args.model)[0] != args.restore_ctx:
+                    raise RuntimeError("Upstream did not report the requested restored context")
                 print(f"Restored {args.model} to num_ctx={args.restore_ctx}", flush=True)
             except Exception as exc:
                 print(f"Warning: could not restore num_ctx={args.restore_ctx}: {exc}", flush=True)

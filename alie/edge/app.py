@@ -402,7 +402,9 @@ def create_edge_app(
                 if callable(close_mem):
                     close_mem()
 
-    app = FastAPI(title="ALIE Edge Gateway", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="ALIE Edge Gateway", version="0.1.0", lifespan=lifespan,
+                  **({"docs_url": None, "redoc_url": None, "openapi_url": None}
+                     if config.remote_bind else {}))
     app.state.config = config
     app.state.provider = edge_provider
     app.state.governor = edge_governor
@@ -417,7 +419,8 @@ def create_edge_app(
             return
         token = _extract_bearer_token(request)
         if not config.verify_gateway_api_key(token):
-            raise HTTPException(status_code=401, detail="Invalid or missing Bearer token.")
+            raise HTTPException(status_code=401, detail="Invalid or missing Bearer token.",
+                                headers={"WWW-Authenticate": "Bearer"})
 
     async def read_bounded_body(request: Request) -> bytes:
         content_length = request.headers.get("content-length")
@@ -486,7 +489,9 @@ def create_edge_app(
             if callable(rel):
                 await _maybe_await(rel(lease))
 
-    @app.get("/health")
+    remote_auth = [Depends(require_auth)] if config.remote_bind else []
+
+    @app.get("/health", dependencies=remote_auth)
     async def health() -> JSONResponse:
         upstream = await edge_provider.health()
         status_code = 200 if upstream.get("ok") else 503
@@ -495,8 +500,10 @@ def create_edge_app(
             content={"status": "ok" if upstream.get("ok") else "degraded", "upstream": upstream},
         )
 
-    @app.get("/ready")
-    async def ready() -> JSONResponse:
+    @app.get("/ready", dependencies=remote_auth)
+    async def ready(request: Request) -> JSONResponse:
+        if config.remote_bind:
+            _resolve_scope(request, config)
         upstream = await edge_provider.health()
         gov_ok = True
         gov_info: dict[str, Any] = {}
@@ -1204,7 +1211,7 @@ def create_edge_app(
             return _error_response(400, "Explicit project and session scope required.", "research_scope_required")
         return JSONResponse({"events": activity.events(project, session)}, headers={"Cache-Control": "no-store"})
 
-    @app.get("/dashboard", include_in_schema=False)
+    @app.get("/dashboard", include_in_schema=False, dependencies=remote_auth)
     async def dashboard() -> Response:
         return dashboard_response()
 

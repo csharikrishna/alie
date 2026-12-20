@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 import yaml
 
-from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY
+from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY, private_remote_ipv4, valid_remote_key
 from .opencode_research import render_research_tool
 from .browser_panel import write_browser_panel
 from .ollama_context import check_model_context
@@ -44,8 +44,17 @@ LEAN_AGENT_PROMPT = (
 )
 
 
-def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_agent: bool = False) -> dict[str, Any]:
+def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_agent: bool = False, remote_host: str | None = None) -> dict[str, Any]:
     options: dict[str, Any] = {"baseURL": f"http://127.0.0.1:{config.port}/v1"}
+    if remote_host is not None:
+        if not config.remote_bind or not auth or not config.auth_enabled or not config.lock_project_scope:
+            raise ValueError("Remote profile requires authenticated remote Edge and locked project scope")
+        remote_host = private_remote_ipv4(remote_host)
+        if config.host not in ("0.0.0.0", remote_host):
+            raise ValueError("Advertised address must match the specific bind host")
+        if config.web_research_mode != "auto":
+            raise ValueError("Thin laptop uses backend automatic Web-RAG, not a Python MCP tool")
+        options["baseURL"] = f"http://{remote_host}:{config.port}/v1"
     if config.default_project_id:
         options["headers"] = {"x-alie-project-id": config.default_project_id}
     if auth:
@@ -65,7 +74,7 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
         "enabled_providers": ["alie"],
         "model": f"alie/{model}",
         "provider": {"alie": {
-            "name": "ALIE Local", "npm": "@ai-sdk/openai-compatible",
+            "name": "ALIE Remote" if remote_host else "ALIE Local", "npm": "@ai-sdk/openai-compatible",
             "options": options,
             "models": {model: {"name": model, "tool_call": True, "reasoning": True,
                                 "variants": {
@@ -83,7 +92,7 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
         **({"tools": {**dict.fromkeys(_CORE_TOOLS, True), **dict.fromkeys(_DISABLED, False),
                       **({"alie_web_search": True} if visible_search else {})}} if not config.strict_core_tools else {}),
         "permission": permissions,
-        "mcp": {"search": {"type": "local", "command": ["python", "-c", "raise SystemExit('ALIE search MCP disabled')"], "enabled": False}},
+        "mcp": {"search": {"type": "local", "command": (["cmd.exe", "/d", "/c", "exit", "1"] if remote_host else ["python", "-c", "raise SystemExit('ALIE search MCP disabled')"]), "enabled": False}},
         "compaction": {"auto": True, "prune": True, "reserved": min(2048, config.context_window // 4)},
         "share": "disabled", "autoupdate": False,
     }
@@ -96,9 +105,11 @@ def main() -> int:
     parser.add_argument("--context", type=int, default=16384, help="Match the upstream runtime's configured context.")
     parser.add_argument("--output", type=int, default=1024)
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--bind-host", default="127.0.0.1", help="Private LAN/Tailscale IPv4 address. Wildcard requires --advertise-host.")
+    parser.add_argument("--advertise-host", help="Private laptop endpoint; required for wildcard bind.")
     parser.add_argument("--upstream", default="http://127.0.0.1:11434/v1")
     parser.add_argument("--online", action="store_true")
-    parser.add_argument("--web-mode", choices=("auto", "visible"), default="visible",
+    parser.add_argument("--web-mode", choices=("auto", "visible"), default=None,
                         help="Visible native OpenCode research tool (default online), or automatic hidden evidence injection.")
     parser.add_argument("--parallel-search", action="store_true", help="Opt in to anonymous hosted Parallel MCP web_search (free lower rate limits; no keys).")
     parser.add_argument("--searxng-url", help="Optional self-hosted SearXNG JSON API on a literal loopback IP and port.")
@@ -125,39 +136,66 @@ def main() -> int:
         parser.error("invalid OpenCode port")
     if not workspace.is_dir():
         parser.error("workspace must be an existing directory")
-    if args.auth and not os.environ.get(ENV_GATEWAY_API_KEY):
+    key = os.environ.get(ENV_GATEWAY_API_KEY)
+    if args.auth and not key:
         parser.error("set ALIE_EDGE_API_KEY before generating an authenticated profile")
+    remote = args.bind_host not in ("127.0.0.1", "localhost", "::1")
+    advertised = None
+    if remote:
+        if not args.auth or not valid_remote_key(key):
+            parser.error("remote bind requires --auth and a nonblank ALIE_EDGE_API_KEY")
+        try:
+            if args.bind_host != "0.0.0.0":
+                private_remote_ipv4(args.bind_host)
+            advertised = private_remote_ipv4(args.advertise_host or args.bind_host)
+            if args.bind_host not in ("0.0.0.0", advertised):
+                raise ValueError("advertised address must match the bind address")
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.upstream.rstrip("/") not in ("http://127.0.0.1:11434", "http://127.0.0.1:11434/v1"):
+            parser.error("remote workstation requires Ollama at http://127.0.0.1:11434/v1")
+        if args.web_mode == "visible" or args.force_research_tool:
+            parser.error("remote workstation uses backend auto Web-RAG; visible Python tool is not supported")
+        if args.session_id:
+            parser.error("remote workstation requires native per-chat session IDs")
+        if not args.online:
+            parser.error("remote research workstation requires explicit --online opt-in")
+    elif args.advertise_host:
+        parser.error("--advertise-host is only for a non-loopback bind")
+    web_mode = args.web_mode or ("auto" if remote else "visible")
     project = "ws-" + hashlib.sha256(os.path.normcase(str(workspace)).encode()).hexdigest()[:24]
     state = args.state_dir.resolve() / project
     cfg = {
+        "host": args.bind_host, "allow_non_loopback": remote,
         "port": args.port, "upstream_base_url": args.upstream, "default_project_id": project,
         "lock_project_scope": True, "default_session_id": args.session_id,
         "trust_opencode_session_header": args.session_id is None,
         "context_window": args.context, "default_output_tokens": args.output,
         "offline_mode": not args.online, "enable_web_rag": args.online,
-        "web_research_mode": args.web_mode if args.online else "auto",
+        "web_research_mode": web_mode if args.online else "auto",
         "searxng_url": args.searxng_url, "parallel_search": args.parallel_search, "research_deadline_s": args.research_deadline,
         "research_page_fetch": not args.snippets_only, "research_force_tool_choice": args.force_research_tool,
-        "enable_memory": args.memory, "memory_db_path": str(state / "memory.sqlite") if args.memory else None,
-        "compact_tool_descriptions": args.compact_tools, "default_reasoning_effort": args.reasoning_effort,
-        "strict_core_tools": args.strict_core_tools, "web_reasoning_effort": args.web_reasoning_effort,
+        "enable_memory": args.memory or remote, "memory_db_path": str(state / "memory.sqlite") if args.memory or remote else None,
+        "compact_tool_descriptions": args.compact_tools or remote, "default_reasoning_effort": args.reasoning_effort,
+        "strict_core_tools": args.strict_core_tools or remote, "web_reasoning_effort": args.web_reasoning_effort or ("none" if remote else None),
+        "recover_reasoning_only_final": remote,
         "emit_research_in_reasoning": not args.no_research_thinking_trace,
     }
     try:
-        config = EdgeConfig(**cfg)
+        config = EdgeConfig(**cfg, gateway_api_key=key if args.auth else None)
         model = args.model or discover_model(config)
     except (ValueError, httpx.HTTPError) as exc:
         parser.error(str(exc))
-    profile_path = state / "opencode.alie.json"
+    profile_path = state / ("opencode.laptop-remote.json" if remote else "opencode.alie.json")
     config_path = state / "edge.yaml"
     state.mkdir(parents=True, exist_ok=True)
     visible_search = config.enable_web_rag and config.web_research_mode == "visible"
     tool_path = state / "tools" / "alie_web_search.js"
     panel_path = state / "browser-panel"
-    create_panel = config.enable_web_rag and not args.no_browser_panel
+    create_panel = config.enable_web_rag and not args.no_browser_panel and not remote
     if profile_path.exists() or config_path.exists() or (visible_search and tool_path.exists()) or (create_panel and panel_path.exists()):
         parser.error(f"existing profile in {state}; choose a different --state-dir or back up the files first")
-    if args.check_ollama_ctx or args.fix_ollama_ctx:
+    if args.check_ollama_ctx or args.fix_ollama_ctx or remote:
         try:
             selected = check_model_context(config, model, fix=args.fix_ollama_ctx)
             if selected != model:
@@ -170,7 +208,7 @@ def main() -> int:
         yaml.safe_dump(cfg, handle, sort_keys=False)
     try:
         with profile_path.open("x", encoding="utf-8") as handle:
-            json.dump(build_profile(config, model, auth=args.auth, lean_agent=args.lean_agent), handle, indent=2)
+            json.dump(build_profile(config, model, auth=args.auth, lean_agent=args.lean_agent or remote, remote_host=advertised), handle, indent=2)
             handle.write("\n")
         if visible_search:
             tool_path.parent.mkdir(parents=True, exist_ok=True)
@@ -182,6 +220,12 @@ def main() -> int:
         config_path.unlink()
         raise
     print(f"Edge config: {config_path}\nOpenCode config: {profile_path}\nWorkspace: {workspace}")
+    if remote:
+        print(f"Host: run Start-ALIE-Host.ps1 -Config '{config_path}'")
+        print(f"Laptop: copy {profile_path.name} and Start-OpenCode-Laptop.ps1; run -Profile '<copied-profile>'")
+        print(f"Authenticated readiness: http://{advertised}:{config.port}/ready (use Bearer key)")
+        print("No browser extension or laptop Python is required. Configure private firewall scope before launch.")
+        return 0
     print(f'1. python -m alie.edge --config "{config_path}"')
     print(f'2. PowerShell: $env:OPENCODE_CONFIG_CONTENT = Get-Content -Raw -LiteralPath \'{str(profile_path).replace(chr(39), chr(39)*2)}\'')
     if visible_search:
