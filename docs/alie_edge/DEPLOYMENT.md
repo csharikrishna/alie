@@ -1,5 +1,7 @@
 # ALIE Edge Deployment & Operations Guide
 
+> For the new model-independent setup CLI, lean build profile, dashboard and paired benchmarking, start with [adaptive workstation setup](WORKSTATION.md).
+
 Concise operator runbook for running OpenCode Web v1.19.6 -> ALIE Edge (`127.0.0.1:8000`) -> Ollama v0.40.24 (`127.0.0.1:11434/v1`) on Windows 11 with a 4 GB GTX 1650 (`qwen3.5-4b-salieri:q4_k_m`, `16k-q8` profile).
 
 ## 1. Prerequisites & Runtime Avoidance Notes

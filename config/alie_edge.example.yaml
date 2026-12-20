@@ -20,6 +20,8 @@ upstream_base_url: "http://127.0.0.1:11434/v1"
 # Fallback scope when x-alie-project-id / x-alie-session-id headers are absent
 default_project_id: null
 default_session_id: null
+lock_project_scope: false
+trust_opencode_session_header: false
 
 # Privacy-first feature flags (Profile C enables enable_web_rag: true)
 offline_mode: false
@@ -46,6 +48,12 @@ soft_vram_free_mib: 512
 critical_vram_free_mib: 256
 soft_ram_free_mib: 3072
 critical_ram_free_mib: 2048
+soft_temp_c: 82.0
+critical_temp_c: 90.0
+
+# Opt-in workstation optimization; leave off for unknown tool harnesses.
+compact_tool_descriptions: false
+default_reasoning_effort: null  # only set for an upstream that supports it
 
 # Context / evidence token budgets
 web_evidence_max_tokens: 1000

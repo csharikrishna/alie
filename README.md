@@ -6,6 +6,8 @@ Local-only, resource-aware agentic AI infrastructure for consumer GPUs.
 
 **Recommended daily-driver path:** use the external Ollama gateway, not the legacy managed-runtime installer. This Git checkout does not include the pinned `upstream-core.zip`; managed runtime installation/release verification requires the complete historical package. Edge does not require it.
 
+**New workstation quickstart:** [adaptive workstation setup, benchmarks and evaluation](docs/alie_edge/WORKSTATION.md). The setup CLI supports any configured local OpenAI-compatible chat model and generates an isolated profile without overwriting your existing workspace. Use `python -m alie.edge.setup --help`, `python -m alie.edge.benchmark --help` and the read-only `/dashboard`.
+
 **ALIE Edge** (`alie/edge/`) is a lightweight, zero-extra-VRAM OpenAI-compatible gateway designed to sit between **OpenCode Web** (`127.0.0.1:4096`) and **Ollama** (`127.0.0.1:11434/v1`, `qwen3.5-4b-salieri:q4_k_m`, `16k-q8` profile) on Windows 11 GTX 1650 (4 GB VRAM).
 
 - **Start here:** [Architecture](docs/alie_edge/ARCHITECTURE.md) | [Deployment & Rollback](docs/alie_edge/DEPLOYMENT.md) | [ADRs](docs/alie_edge/ARCHITECTURE_DECISIONS.md) | [Reuse Map](docs/alie_edge/REUSE_MAP.md) | [Test Report](docs/alie_edge/TEST_REPORT.md) | [Known Limitations](docs/alie_edge/KNOWN_LIMITATIONS.md)
