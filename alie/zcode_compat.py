@@ -1220,7 +1220,7 @@ def _normalize_web_url(url: str) -> str:
         return url.strip()
 
 
-def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float = 4.5, shared_cache: bool = True, local_search: bool = True) -> list[dict[str, str]]:
+def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float = 4.5, shared_cache: bool = True, local_search: bool = True, pinned_https: bool = False) -> list[dict[str, str]]:
     """Opt-in, SSRF-guarded, cached & circuit-broken web snippet retrieval."""
     import html as _html
     import time as _time
@@ -1262,7 +1262,36 @@ def fetch_web_rag_snippets(query: str, *, max_results: int = 4, timeout: float =
             'snippet': clean_snip,
         })
 
+    pinned_deadline = _time.monotonic() + timeout
+
     def _get(client, url, **kwargs):
+        if pinned_https and url.startswith("https://"):
+            from .knowledge_web import PinnedHTTPS, public_addresses, read_response
+            # Construct the query before validating the exact wire URL. No
+            # redirects, proxy environment, or second DNS lookup.
+            req = httpx.Request("GET", url, **kwargs)
+            _, host, target = public_url(str(req.url))
+            deadline = pinned_deadline
+            if _time.monotonic() >= deadline:
+                raise TimeoutError("web provider deadline exceeded")
+            addresses = public_addresses(host)
+            remaining = deadline - _time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("web provider deadline exceeded")
+            conn = PinnedHTTPS(host, addresses, remaining)
+            try:
+                conn.request("GET", target, headers={
+                    "User-Agent": "ALIE-WebRAG/0.4",
+                    "Accept-Encoding": "identity",
+                    "Connection": "close",
+                })
+                response = conn.getresponse()
+                content = read_response(response, deadline, maximum=512 * 1024) if response.status == 200 else b""
+                return httpx.Response(response.status, content=content,
+                                      headers={"content-type": response.headers.get("Content-Type", "")},
+                                      request=req)
+            finally:
+                conn.close()
         if shared_cache:
             return client.get(url, **kwargs)
         # Edge uses bounded reads from fixed public endpoints. Enforce the

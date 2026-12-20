@@ -12,6 +12,10 @@ param(
 
     [string]$PythonExe = 'C:\ALIE-042-light\venv\Scripts\python.exe',
 
+    [switch]$EnableMemory,
+
+    [string]$MemoryDb = '',
+
     [switch]$Foreground
 )
 
@@ -80,6 +84,13 @@ if ($Profile -eq 'offline') {
     $EdgeArgs += '--offline'
 } else {
     $EdgeArgs += '--enable-web-rag'
+}
+
+if ($EnableMemory) {
+    if (-not $MemoryDb) { $MemoryDb = Join-Path $StateDir 'edge-memory.sqlite' }
+    $EdgeArgs += @('--enable-memory', '--memory-db', $MemoryDb)
+} elseif ($MemoryDb) {
+    throw '-MemoryDb requires -EnableMemory'
 }
 
 Write-Host "Starting ALIE Edge (profile=$Profile, port=$Port, upstream=$Upstream) ..."

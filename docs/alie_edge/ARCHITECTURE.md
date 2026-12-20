@@ -1,5 +1,7 @@
 # ALIE Edge — Architecture
 
+> Workstation enhancements (opt-in prompt reduction, pinned public retrieval, scoped native session identity and diagnostics): [adaptive workstation setup](WORKSTATION.md).
+
 > **Status:** Edge gateway implemented; see DATAFLOW_REVIEW.md for the latest software hardening and pending hardware qualification.
 > **Target host:** Windows 11 Home (Build 26320), i5-10300H (4C/8T), 15.84 GB RAM, GTX 1650 (4096 MiB VRAM, ~3935 MiB usable), `C:` 80.93 GB free.  
 > **Primary runtime:** OpenCode Web v1.19.6 (`127.0.0.1:4096`) -> ALIE Edge (`127.0.0.1:8000`) -> Ollama v0.40.24 (`127.0.0.1:11434/v1`, `qwen3.5-4b-salieri:q4_k_m`, `16k-q8` profile).

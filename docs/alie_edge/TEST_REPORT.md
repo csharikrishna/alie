@@ -1,5 +1,7 @@
 # ALIE Edge — Test Report
 
+> For the latest workstation branch test and benchmark evidence (Linux CPU only), see [workstation results](WORKSTATION.md#measured-development-results). Historical results below are preserved.
+
 > **Date:** 2026-12-20  
 > **Python:** `C:\ALIE-042-light\venv\Scripts\python.exe` (Python 3.12.10)  
 > **Vector extension env:** `ALIE_TEST_VEC_EXTENSION=C:\ALIE-035-light\knowledge-lab\venv\Lib\site-packages\sqlite_vec\vec0.dll`

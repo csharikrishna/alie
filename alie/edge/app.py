@@ -22,12 +22,14 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from ..zcode_compat import _extract_clean_user_query
 from .config import EdgeConfig
+from .dashboard import dashboard_response
 from .context import estimate_prompt_tokens, remaining_context
 from .governor import AdmissionRejected, ResourceGovernor
 from .memory import ProjectMemoryStore
 from .proxy import InferenceProvider, OllamaProvider, UpstreamError, sse_with_keepalive
 from .router import StateGateRouter
 from .webrag import AdaptiveWebRAG
+from .workstation import CompletionObserver, compact_tools, prompt_breakdown
 
 _SCOPE_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
@@ -46,12 +48,18 @@ def _resolve_scope(request: Request, config: EdgeConfig) -> tuple[str | None, st
     """Extract validated ``(project_id, session_id)`` from headers or fall back safely."""
     raw_project = request.headers.get("x-alie-project-id")
     raw_session = request.headers.get("x-alie-session-id")
+    if raw_session is None and config.trust_opencode_session_header:
+        # OpenCode v1.19.6 emits this natively for every provider. Only
+        # accept it in an explicitly locked, single-project gateway.
+        raw_session = request.headers.get("x-opencode-session-id")
 
     project_id = config.default_project_id
     if raw_project is not None:
         candidate = raw_project.strip()
         if not _SCOPE_RE.match(candidate):
             raise HTTPException(status_code=400, detail="Invalid x-alie-project-id header.")
+        if config.lock_project_scope and candidate != config.default_project_id:
+            raise HTTPException(status_code=403, detail="Project scope does not match this gateway.")
         project_id = candidate
 
     session_id = config.default_session_id
@@ -175,6 +183,10 @@ class _MetricsCollector:
         self.latency_count = 0
         self.last_ttft_ms: float | None = None
         self.by_status: dict[str, int] = {}
+        self.saved_prompt_tokens = 0
+        self.pressure_bypasses = 0
+        self.reasoning_only_finals = 0
+        self.last_context: dict[str, Any] = {}
         self._logger: logging.Logger | None = None
 
         if config.metrics_log_path:
@@ -199,6 +211,11 @@ class _MetricsCollector:
         ttft_ms = event.get("ttft_ms")
         with self._lock:
             self.requests_total += 1
+            self.saved_prompt_tokens += event.get("saved_prompt_tokens_est", 0)
+            self.pressure_bypasses += int(event.get("pressure_bypass", False))
+            self.reasoning_only_finals += int(event.get("reasoning_only_final", False))
+            if "context" in event:
+                self.last_context = {**event["context"], "native_usage": event.get("native_usage", {})}
             if event.get("stream"):
                 self.requests_stream += 1
             if isinstance(status, int):
@@ -233,6 +250,10 @@ class _MetricsCollector:
                 "avg_latency_ms": round(avg_ms, 2) if avg_ms is not None else None,
                 "last_ttft_ms": round(self.last_ttft_ms, 2) if self.last_ttft_ms is not None else None,
                 "by_status": dict(self.by_status),
+                "saved_prompt_tokens_est_total": self.saved_prompt_tokens,
+                "pressure_bypasses": self.pressure_bypasses,
+                "reasoning_only_finals": self.reasoning_only_finals,
+                "last_context": dict(self.last_context),
             }
 
 
@@ -290,6 +311,8 @@ def create_edge_app(
             critical_vram_free_mib=config.critical_vram_free_mib,
             soft_ram_free_mib=config.soft_ram_free_mib,
             critical_ram_free_mib=config.critical_ram_free_mib,
+            soft_temp_c=config.soft_temp_c,
+            critical_temp_c=config.critical_temp_c,
         )
     )
     edge_router: Any = (
@@ -494,7 +517,23 @@ def create_edge_app(
                                      safety=config.context_safety_tokens)
 
         try:
-            initial_remaining = context_left(payload)
+            original_estimate = estimate_prompt_tokens(payload)
+            compacted_count = 0
+            if config.compact_tool_descriptions:
+                payload, compacted_count = compact_tools(payload)
+            if config.default_reasoning_effort is not None:
+                payload.setdefault("reasoning_effort", config.default_reasoning_effort)
+            forwarded_estimate = estimate_prompt_tokens(payload) if compacted_count else original_estimate
+            output = payload.get("max_completion_tokens", payload.get("max_tokens", config.default_output_tokens))
+            if type(output) is not int or output < 1:
+                output = config.default_output_tokens
+            initial_remaining = config.context_window - config.context_safety_tokens - output - forwarded_estimate
+            saved = max(0, original_estimate - forwarded_estimate)
+            breakdown = prompt_breakdown(payload)
+            breakdown.update({"before_tokens_est": original_estimate,
+                              "saved_tokens_est": saved,
+                              "compacted_tools": compacted_count,
+                              "remaining_tokens_est": initial_remaining})
         except (UnicodeEncodeError, RecursionError):
             return _error_response(400, "Invalid message encoding or nesting.", "invalid_request_error")
         if initial_remaining < 0:
@@ -506,6 +545,8 @@ def create_edge_app(
                 "status_code": 400,
                 "rejected": True,
                 "reason": "context_length_exceeded",
+                "context": breakdown,
+                "saved_prompt_tokens_est": saved,
                 "total_ms": round((time.perf_counter() - started) * 1000, 2),
             })
             return _error_response(400, "Estimated context limit exceeded. Compact the session or reduce tool/file context.", "context_length_exceeded")
@@ -513,9 +554,12 @@ def create_edge_app(
         async def prepare_payload(lease: Any) -> None:
             nonlocal messages, payload, route_name
             pressure = getattr(lease, "pressure", None)
+            base_event["pressure_bypass"] = pressure == "soft" and (
+                config.enable_web_rag or config.enable_memory)
+            base_event["pressure"] = pressure or "unknown"
             allow_optional_retrieval = pressure == "normal" if pressure is not None else True
             # Skip routing and all retrieval if no enrichment can fit.
-            allow_optional_retrieval = allow_optional_retrieval and initial_remaining > 0
+            allow_optional_retrieval = allow_optional_retrieval and initial_remaining >= 96
             original_payload = payload
 
             # StateGateRouter (deterministic, zero LLM calls, inspects last user message only).
@@ -552,9 +596,15 @@ def create_edge_app(
                             session_id=session_id,
                         )
                         if records:
-                            messages = edge_webrag.inject_evidence(messages, records)
-                            payload = dict(payload)
-                            payload["messages"] = messages
+                            # Preserve complete citations; drop lowest-ranked records
+                            # rather than dropping all evidence on a near-full context.
+                            for count in range(len(records), 0, -1):
+                                candidate = {**payload, "messages": edge_webrag.inject_evidence(messages, records[:count])}
+                                if context_left(candidate) >= 0:
+                                    payload = candidate
+                                    messages = payload["messages"]
+                                    base_event["evidence_records"] = count
+                                    break
 
                 # ProjectMemoryStore: strictly opt-in & scoped by project_id, non-destructive copy.
                 # Run synchronous SQLite FTS5 retrieve off the event loop via asyncio.to_thread.
@@ -576,7 +626,7 @@ def create_edge_app(
                         if mem_records:
                             fmt_fn = getattr(edge_memory, "format_for_context", None)
                             if callable(fmt_fn):
-                                rendered = fmt_fn(mem_records, max_tokens=config.memory_max_tokens)
+                                rendered = fmt_fn(mem_records, max_tokens=min(config.memory_max_tokens, max(0, initial_remaining - 64)))
                             else:
                                 rendered = "\n".join(str(r) for r in mem_records)
                             if rendered and rendered.strip():
@@ -588,6 +638,22 @@ def create_edge_app(
                 # Optional evidence must never crowd out the original request.
                 payload = original_payload
                 messages = payload.get("messages")
+                base_event["evidence_budget_bypass"] = True
+            if payload is original_payload:
+                breakdown["remaining_tokens_est"] = initial_remaining
+                breakdown["forwarded_tokens_est"] = forwarded_estimate
+            else:
+                breakdown["forwarded_tokens_est"] = estimate_prompt_tokens(payload)
+                breakdown["remaining_tokens_est"] = config.context_window - config.context_safety_tokens - output - breakdown["forwarded_tokens_est"]
+
+        def diagnostic_headers() -> dict[str, str]:
+            return {
+                "x-request-id": request_id,
+                "x-alie-route": route_name or "DIRECT",
+                "x-alie-pressure-bypass": str(base_event.get("pressure_bypass", False)).lower(),
+                "x-alie-context-remaining-est": str(breakdown["remaining_tokens_est"]),
+                "x-alie-prompt-saved-est": str(saved),
+            }
 
         base_event = {
             "request_id": request_id,
@@ -597,6 +663,8 @@ def create_edge_app(
             "stream": is_stream,
             "route": route_name,
             "body_bytes": len(raw_body),
+            "context": breakdown,
+            "saved_prompt_tokens_est": saved,
         }
 
         if not is_stream:
@@ -604,7 +672,7 @@ def create_edge_app(
                 async with _watch_disconnect(request), acquire_slot(request_id) as lease:
                     await prepare_payload(lease)
                     base_event["route"] = route_name
-                    base_event["estimated_prompt_tokens"] = estimate_prompt_tokens(payload)
+                    base_event["estimated_prompt_tokens"] = breakdown["forwarded_tokens_est"]
                     resp = await edge_provider.chat_completion(payload)
             except AdmissionRejected as exc:
                 metrics.requests_rejected += 1
@@ -624,9 +692,15 @@ def create_edge_app(
                 _record_gov_failure()
             else:
                 _record_gov_success()
-            metrics.record({**base_event, "status_code": resp.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            observer = CompletionObserver()
+            if resp.status_code == 200:
+                observer.nonstream(resp.body)
+            report = observer.report()
+            metrics.record({**base_event, **report, "status_code": resp.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             media_type = resp.headers.get("content-type", "application/json").split(";", 1)[0].strip()
-            out_headers = {"x-request-id": request_id}
+            out_headers = diagnostic_headers()
+            if report["reasoning_only_final"]:
+                out_headers["x-alie-reasoning-only-final"] = "true"
             if "x-request-id" in resp.headers:
                 out_headers["x-upstream-request-id"] = resp.headers["x-request-id"]
             return Response(content=resp.body, status_code=resp.status_code, media_type=media_type, headers=out_headers)
@@ -663,7 +737,7 @@ def create_edge_app(
                 acquired = True
                 await prepare_payload(lease)
                 base_event["route"] = route_name
-                base_event["estimated_prompt_tokens"] = estimate_prompt_tokens(payload)
+                base_event["estimated_prompt_tokens"] = breakdown["forwarded_tokens_est"]
                 open_stream = getattr(edge_provider, "open_chat_stream", None)
                 if callable(open_stream):
                     cm = open_stream(payload)
@@ -697,10 +771,12 @@ def create_edge_app(
             ttft_ms: float | None = None
             cancelled = False
             status_code = 200
+            observer = CompletionObserver()
             try:
                 async for chunk in sse_with_keepalive(upstream_iter, config.sse_keepalive_s):
                     if ttft_ms is None and not chunk.startswith(b":"):
                         ttft_ms = round((time.perf_counter() - started) * 1000, 2)
+                    observer.feed(chunk)
                     yield chunk
                 _record_gov_success()
             except asyncio.CancelledError:
@@ -717,6 +793,7 @@ def create_edge_app(
                 metrics.record(
                     {
                         **base_event,
+                        **(observer.report() if status_code == 200 else {}),
                         "status_code": status_code,
                         "ttft_ms": ttft_ms,
                         "cancelled": cancelled,
@@ -731,9 +808,13 @@ def create_edge_app(
                 "Cache-Control": "no-cache",
                 "Connection": "keep-alive",
                 "X-Accel-Buffering": "no",
-                "x-request-id": request_id,
+                **diagnostic_headers(),
             },
         )
+
+    @app.get("/dashboard", include_in_schema=False)
+    async def dashboard() -> Response:
+        return dashboard_response()
 
     @app.get("/status", dependencies=[Depends(require_auth)])
     async def status() -> dict[str, Any]:

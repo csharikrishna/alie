@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 import hmac
+import math
+import re
 import os
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,8 @@ def _extract_url_host(url: str) -> str:
     parsed = urlparse(url)
     if parsed.scheme not in {"http", "https"}:
         raise ValueError(f"upstream_base_url must use http or https scheme, got: {parsed.scheme!r}")
+    if parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment:
+        raise ValueError("upstream URL must not contain credentials, query or fragment")
     host = parsed.hostname
     if not host:
         raise ValueError(f"upstream_base_url is missing a hostname: {url!r}")
@@ -49,6 +53,8 @@ class EdgeConfig:
     # Scope defaults (used when x-alie-project-id / x-alie-session-id are absent)
     default_project_id: str | None = None
     default_session_id: str | None = None
+    lock_project_scope: bool = False
+    trust_opencode_session_header: bool = False
 
     # Feature flags (privacy-first / opt-in)
     offline_mode: bool = False
@@ -74,6 +80,13 @@ class EdgeConfig:
     critical_vram_free_mib: int = 256
     soft_ram_free_mib: int = 3072
     critical_ram_free_mib: int = 2048
+
+    soft_temp_c: float = 82.0
+    critical_temp_c: float = 90.0
+
+    # Explicit, workstation-only prompt optimization.
+    compact_tool_descriptions: bool = False
+    default_reasoning_effort: str | None = None
 
     # Context / evidence budgets
     web_evidence_max_tokens: int = 1000
@@ -132,6 +145,18 @@ class EdgeConfig:
             raise ValueError("critical_vram_free_mib must be <= soft_vram_free_mib")
         if self.critical_ram_free_mib > self.soft_ram_free_mib:
             raise ValueError("critical_ram_free_mib must be <= soft_ram_free_mib")
+        if not (math.isfinite(self.soft_temp_c) and math.isfinite(self.critical_temp_c)
+                and 0 < self.soft_temp_c <= self.critical_temp_c <= 100):
+            raise ValueError("temperature thresholds must satisfy 0 < soft <= critical <= 100")
+        if self.default_reasoning_effort not in (None, "none", "low", "medium", "high"):
+            raise ValueError("invalid default_reasoning_effort")
+        if self.trust_opencode_session_header and not self.lock_project_scope:
+            raise ValueError("OpenCode session header requires a locked project scope")
+        if self.lock_project_scope and not self.default_project_id:
+            raise ValueError("lock_project_scope requires default_project_id")
+        for scope in (self.default_project_id, self.default_session_id):
+            if scope is not None and not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", scope):
+                raise ValueError("invalid default scope")
         if self.web_evidence_max_tokens < 0:
             raise ValueError("web_evidence_max_tokens must be >= 0")
         if self.memory_max_tokens < 0:
@@ -188,6 +213,13 @@ class EdgeConfig:
             "critical_vram_free_mib": self.critical_vram_free_mib,
             "soft_ram_free_mib": self.soft_ram_free_mib,
             "critical_ram_free_mib": self.critical_ram_free_mib,
+            "soft_temp_c": self.soft_temp_c,
+            "critical_temp_c": self.critical_temp_c,
+            "compact_tool_descriptions": self.compact_tool_descriptions,
+            "default_reasoning_effort": self.default_reasoning_effort,
+            "project_scope_configured": bool(self.default_project_id),
+            "lock_project_scope": self.lock_project_scope,
+            "trust_opencode_session_header": self.trust_opencode_session_header,
             "web_evidence_max_tokens": self.web_evidence_max_tokens,
             "memory_max_tokens": self.memory_max_tokens,
             "context_window": self.context_window,

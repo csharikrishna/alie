@@ -6,9 +6,8 @@ filtering, scoped caching (never reused across scopes or when unscoped), token
 budgeting, URL + content-hash dedup, circuit breaking, and non-destructive
 temporary injection.
 
-Note: URL validation reuses ``alie.knowledge_web.public_url``, which blocks
-private/loopback/non-HTTPS literals and internal suffixes but does not perform
-DNS-rebinding IP pinning (unlike ``alie.knowledge_web.PinnedHTTPS``).
+Public provider connections use ``alie.knowledge_web.PinnedHTTPS`` with
+validated DNS responses, original-host TLS verification and no redirects.
 """
 from __future__ import annotations
 
@@ -188,7 +187,7 @@ class AdaptiveWebRAG:
     def _call_fetcher(self, query: str) -> list[dict[str, Any]]:
         if self._fetcher is not None:
             return list(self._fetcher(query) or [])
-        return fetch_web_rag_snippets(query, max_results=self.max_sources, timeout=min(self.fetch_deadline_s, 4.5), shared_cache=False, local_search=False)
+        return fetch_web_rag_snippets(query, max_results=self.max_sources, timeout=min(self.fetch_deadline_s, 4.5), shared_cache=False, local_search=False, pinned_https=True)
 
     def _fetch_with_deadline(self, query: str) -> list[dict[str, Any]]:
         if self.fetch_deadline_s <= 0:

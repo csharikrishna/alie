@@ -4,7 +4,7 @@
 
 ## Security & Network
 
-1. **No DNS-rebinding IP pinning in `AdaptiveWebRAG` (`alie/edge/webrag.py:23,267`)**: Outbound URLs are validated with `alie.knowledge_web.public_url`, which does not pin resolved IP addresses at connect time (unlike `alie.knowledge_web.PinnedHTTPS`). Web-RAG remains **disabled by default** (`enable_web_rag: false`).
+1. **Pinned public providers**: Edge validates all DNS answers, pins the selected public address and verifies TLS against the original host. Redirects are rejected; the OS resolver itself can still outlast the bounded retrieval wait. Returned citation URLs are format-validated, not fetched or certified. Web-RAG remains disabled by default.
 2. **Scope is explicit**: Unscoped requests receive no persistent project memory or scoped Edge cache reuse. Both project and session identifiers are required for reuse; caller-provided labels are not tenant authentication. Explicit private configuration may pin scope for a single project.
 3. **Optional Bearer auth on loopback**: `gateway_api_key` is optional when bound to `127.0.0.1` (`allow_non_loopback: false`). Setting `allow_non_loopback: true` without `gateway_api_key` fails closed with `ValueError` (`alie/edge/config.py`).
 
@@ -24,8 +24,8 @@
 ## Packaging & Release Hygiene
 
 11. **Legacy release manifest is not resealed**: GitHub source checkout lacks the pinned upstream-core.zip required by the managed ALIE inventory. Do not bypass the inventory gate or claim managed-runtime package verification. Edge source installation does not require that archive.
-12. **Live qualification pending**: Physical OpenCode Web → ALIE Edge → Ollama `16k-q8` E2E, decode overhead benchmarking, and full `alie.test_runner -j 1` re-run with `>3 GiB` free RAM are not yet completed (see [TEST_REPORT.md](TEST_REPORT.md)).
+12. **New workstation changes need physical requalification**: the previous main has owner-reported live GTX 1650 results; this branch has CPU/mock regression evidence only. Run the paired benchmark and fresh OpenCode smoke test on Windows before promoting this branch.
 
-13. **Estimated context only**: no native tokenizer endpoint is used by Edge. Overestimation may reject valid prompts; underestimation may still overflow Ollama. Client compaction remains authoritative.
+13. **Estimated context only**: the dashboard also displays native usage if emitted by the upstream, but estimates are not exact. no native tokenizer endpoint is used by Edge. Overestimation may reject valid prompts; underestimation may still overflow Ollama. Client compaction remains authoritative. Optional tool description shortening is for recognized OpenCode tool shapes only; it can affect model behavior and must be tested. Existing OpenCode global/project configuration can merge with generated profiles. Generated locked-project profiles accept the native OpenCode v1.19.6 session header; other versions or clients need an explicit session header, and the physical integration remains to be verified.
 14. **Knowledge adapter deferred**: KNOWLEDGE routing is not wired to a repository index in Edge; use native OpenCode grep/glob/read or an explicitly configured knowledge MCP.
 15. **GPU telemetry advisory**: NVML reports global GPU values, not per-process WDDM budgets or proof of GPU residency. Ollama manages model placement. Physical performance and cancellation need verification.
