@@ -567,6 +567,7 @@ def create_edge_app(
         model = payload.get("model") if isinstance(payload.get("model"), str) else None
         messages = payload.get("messages")
         route_name: str | None = None
+        research_trace: str | None = None
 
         def context_left(candidate: dict[str, Any]) -> int:
             return remaining_context(candidate, window=config.context_window,
@@ -651,7 +652,7 @@ def create_edge_app(
                     )
 
         async def prepare_payload(lease: Any) -> None:
-            nonlocal messages, payload, route_name
+            nonlocal messages, payload, route_name, research_trace
             pressure = getattr(lease, "pressure", None)
             base_event["pressure_bypass"] = pressure == "soft" and (
                 config.enable_web_rag or config.enable_memory)
@@ -725,9 +726,10 @@ def create_edge_app(
                         if isinstance(edge_webrag, AdaptiveWebRAG):
                             kwargs["progress"] = lambda event: activity.record(project_id, session_id, request_id, event)
                         records = await asyncio.to_thread(edge_webrag.retrieve, user_query, **kwargs)
+                        research_ms = round((time.perf_counter() - research_started) * 1000, 1)
                         activity.record(project_id, session_id, request_id, {
                             "phase": "finished", "status": "ok" if records else "no_evidence",
-                            "count": len(records), "elapsed_ms": round((time.perf_counter()-research_started)*1000, 1),
+                            "count": len(records), "elapsed_ms": research_ms,
                             "sources": [{"url": rec.source_url, "kind": rec.evidence_kind, "provider": rec.provider} for rec in records],
                         })
                         if records:
@@ -739,6 +741,12 @@ def create_edge_app(
                                     payload = candidate
                                     messages = payload["messages"]
                                     base_event["evidence_records"] = count
+                                    lines = [f"[ALIE Web Research • {research_ms:.0f} ms • {count} sources]"]
+                                    for rec in records[:count]:
+                                        prov = getattr(rec, "provider", "web")
+                                        kind = getattr(rec, "evidence_kind", "snippet")
+                                        lines.append(f"• {prov} ({kind}): {rec.source_url}")
+                                    research_trace = "\n".join(lines) + "\n\n"
                                     break
                     if not base_event.get("evidence_records"):
                         candidate = {**payload, "messages": _inject_user_context(
@@ -925,6 +933,18 @@ def create_edge_app(
             status_code = 200
             observer = CompletionObserver()
             try:
+                if research_trace:
+                    trace_event = {
+                        "id": f"alie-research-{request_id}",
+                        "object": "chat.completion.chunk",
+                        "model": model or "",
+                        "choices": [{
+                            "index": 0,
+                            "delta": {"role": "assistant", "reasoning_content": research_trace},
+                            "finish_reason": None,
+                        }],
+                    }
+                    yield f"data: {json.dumps(trace_event, ensure_ascii=False, separators=(',', ':'))}\n\n".encode("utf-8")
                 async for chunk in sse_with_keepalive(upstream_iter, config.sse_keepalive_s):
                     if ttft_ms is None and not chunk.startswith(b":"):
                         ttft_ms = round((time.perf_counter() - started) * 1000, 2)

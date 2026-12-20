@@ -377,3 +377,45 @@ def test_auto_no_evidence_warns_model_and_reports_actual_status():
         assert response.status_code==200
         assert "no usable live web evidence" in captured[-1]["messages"][-1]["content"]
         assert client.get("/v1/research/activity",headers=headers).json()["events"][-1]["status"]=="no_evidence"
+
+
+def test_auto_web_research_emits_sources_in_sse_reasoning_content():
+    from dataclasses import replace
+    from alie.edge.proxy import OllamaProvider
+    from alie.edge.app import create_edge_app
+    from alie.edge.governor import ResourceGovernor
+
+    class _SSE(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b'data: {"id":"u1","choices":[{"index":0,"delta":{"content":"3.15"},"finish_reason":"stop"}]}\n\n'
+            yield b'data: [DONE]\n\n'
+
+    cfg = replace(config(), web_research_mode="auto")
+    prov = OllamaProvider(cfg)
+    prov._client = httpx.AsyncClient(transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, json={"models": []}) if r.url.path == "/api/ps"
+        else httpx.Response(200, stream=_SSE(), headers={"content-type": "text/event-stream"})
+    ))
+    gov = ResourceGovernor(probe_fn=lambda: {"ram_free_mib": 6000, "vram_free_mib": 900, "gpu_temp_c": 60})
+    rag = AdaptiveWebRAG(fetcher=lambda q: [row("parallel", 1)])
+    with TestClient(create_edge_app(cfg, prov, gov, webrag=rag)) as client:
+        headers = {"x-alie-session-id": "ses_trace"}
+        resp = client.post("/v1/chat/completions", json={
+            "model": "x", "stream": True,
+            "messages": [{"role": "user", "content": "latest Python version"}],
+        }, headers=headers)
+        assert resp.status_code == 200
+        lines = [ln[5:].strip() for ln in resp.text.splitlines() if ln.startswith("data:") and ln[5:].strip() != "[DONE]"]
+        first = json.loads(lines[0])
+        rc = first["choices"][0]["delta"]["reasoning_content"]
+        assert "[ALIE Web Research" in rc
+        assert "https://example.com/parallel/1" in rc
+        assert "parallel" in rc
+
+        # DIRECT coding turn emits zero synthetic research trace
+        direct = client.post("/v1/chat/completions", json={
+            "model": "x", "stream": True,
+            "messages": [{"role": "user", "content": "explain recursion in python"}],
+        }, headers=headers)
+        assert direct.status_code == 200
+        assert "ALIE Web Research" not in direct.text
