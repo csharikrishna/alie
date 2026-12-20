@@ -276,12 +276,14 @@ class ParallelResearch:
 
     def __init__(self, *, searxng_url: str | None = None, deadline_s: float = 4.0,
                  max_sources: int = 5, page_fetch: bool = True, parallel_search: bool = False,
+                 early_exit: bool = False,
                  collect: Callable = _collect, enrich: Callable = _enrich) -> None:
         self.searxng_url = validate_searxng_url(searxng_url) if searxng_url else None
         self.deadline_s = deadline_s
         self.max_sources = max_sources
         self.page_fetch = page_fetch
         self.parallel_search = parallel_search
+        self.early_exit = early_exit
         self._collect = collect
         self._enrich = enrich
         self._lock = threading.Lock()
@@ -305,7 +307,7 @@ class ParallelResearch:
         with self._lock:
             return time.monotonic() >= self._open_until.get(name, 0)
 
-    def _gather(self, tasks: dict[Future, str], deadline: float, *, stop_after: int | None = None, emit: Callable | None = None) -> list:
+    def _gather(self, tasks: dict[Future, str], deadline: float, *, stop_after: int | None = None, sufficient: Callable | None = None, emit: Callable | None = None) -> list:
         result = []
         pending = set(tasks)
         settle_until: float | None = None
@@ -336,7 +338,8 @@ class ParallelResearch:
                     self._record(name, "error")
                     if emit:
                         emit({"phase": "provider", "provider": name, "status": "error"})
-            if stop_after and len(result) >= stop_after and settle_until is None:
+            if settle_until is None and ((stop_after and len(result) >= stop_after) or
+                    (sufficient and sufficient(result, {tasks[f] for f in pending}))):
                 settle_until = time.monotonic() + 0.12
         for future in pending:
             future.cancel()
@@ -375,8 +378,24 @@ class ParallelResearch:
         # Wait for the explicitly configured broad search within the same
         # shared deadline, instead of cutting it off on early news results.
         cutoff = None if self.parallel_search or self.searxng_url else self.max_sources
-        rows = self._gather(tasks, discovery_deadline, stop_after=cutoff, emit=emit)
         terms = _terms(query)
+        def sufficient(rows: list, pending: set[str]) -> bool:
+            if pending & {"parallel", "searxng"}:
+                return False
+            # Count distinct text as well as URLs: syndicated duplicates must
+            # not trigger early cutoff before the final evidence deduplicator.
+            relevant, snippets = set(), set()
+            for row in rows:
+                snippet = " ".join(row.get("snippet", "").split()).casefold()
+                url = row.get("url")
+                if (url and snippet and snippet not in snippets and
+                        terms & _terms(row.get("title", "") + " " + snippet)):
+                    snippets.add(snippet)
+                    relevant.add(url)
+            hosts = {urlsplit(url).hostname for url in relevant}
+            return len(relevant) >= self.max_sources and len(hosts - {None}) >= 2
+        rows = self._gather(tasks, discovery_deadline, stop_after=None if self.early_exit else cutoff,
+                            sufficient=sufficient if self.early_exit else None, emit=emit)
         def rank(row: dict) -> float:
             # Favor actual query overlap and general search, not arrival order.
             title_terms = _terms(row.get("title", ""))

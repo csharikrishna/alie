@@ -12,6 +12,7 @@ import yaml
 
 from .config import EdgeConfig, ENV_GATEWAY_API_KEY, load_config, private_remote_ipv4, valid_remote_key
 from .ollama_context import check_model_context
+from .proxy import check_runtime_context
 
 
 def validate_laptop_profile(config: EdgeConfig, profile: dict, *, allow_wildcard: bool = False) -> tuple[str, str]:
@@ -20,7 +21,7 @@ def validate_laptop_profile(config: EdgeConfig, profile: dict, *, allow_wildcard
         raise ValueError("Remote host requires a private bind, Bearer auth and locked project")
     if config.host == "0.0.0.0" and not allow_wildcard:
         raise ValueError("Wildcard bind requires explicit firewall review and --allow-wildcard")
-    if config.upstream_root_url != "http://127.0.0.1:11434":
+    if config.upstream_kind == "ollama" and config.upstream_root_url != "http://127.0.0.1:11434":
         raise ValueError("Remote workstation requires local Ollama at 127.0.0.1:11434")
     if (not config.trust_opencode_session_header or config.default_session_id
             or config.web_research_mode != "auto" or not config.strict_core_tools
@@ -43,6 +44,8 @@ def validate_laptop_profile(config: EdgeConfig, profile: dict, *, allow_wildcard
         model = profile["model"].removeprefix("alie/")
         if not model or profile["model"] != f"alie/{model}" or set(provider["models"]) != {model}:
             raise ValueError("Laptop profile must select exactly one ALIE model")
+        if config.upstream_kind == "llamacpp" and model != config.runtime_model:
+            raise ValueError("Laptop model must match pinned runtime_model")
         limits = provider["models"][model]["limit"]
         if limits != {"context": config.context_window, "output": config.default_output_tokens}:
             raise ValueError("Laptop context/output limits must match the host")
@@ -72,15 +75,21 @@ def main() -> int:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--profile", type=Path, required=True)
     parser.add_argument("--allow-wildcard", action="store_true")
+    parser.add_argument("--expected-upstream-port", type=int, default=11434)
     args = parser.parse_args()
     try:
         cfg, endpoint, model = load_remote_pair(args.config, args.profile, allow_wildcard=args.allow_wildcard)
-        check_model_context(cfg, model)  # local, passive; no repair or load
+        if urlsplit(cfg.upstream_root_url).port != args.expected_upstream_port:
+            raise ValueError("Upstream port must match the launcher loopback listener check")
+        if cfg.upstream_kind == "ollama":
+            check_model_context(cfg, model)
+        else:
+            check_runtime_context(cfg, model)
     except (ValueError, OSError, httpx.HTTPError) as exc:
         parser.error(str(exc))
-    print(f"ALIE Edge bind: {cfg.host}:{cfg.port}; Ollama: loopback only", flush=True)
+    print(f"ALIE Edge bind: {cfg.host}:{cfg.port}; {cfg.upstream_kind}: loopback only", flush=True)
     print(f"Laptop endpoint: {endpoint}; authenticated readiness: {endpoint[:-3]}/ready", flush=True)
-    print(f"Verified explicit {cfg.context_window}-token Modelfile context for {model}. Ctrl+C stops Edge.", flush=True)
+    print(f"Verified explicit {cfg.context_window}-token runtime context for {model}. Ctrl+C stops Edge.", flush=True)
     from .__main__ import run_edge
     run_edge(cfg)
     return 0

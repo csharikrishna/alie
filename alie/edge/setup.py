@@ -15,6 +15,7 @@ from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY, priva
 from .opencode_research import render_research_tool
 from .browser_panel import write_browser_panel
 from .ollama_context import check_model_context
+from .proxy import check_runtime_context
 
 _CORE_TOOLS = ("read", "glob", "grep", "edit", "write", "bash")
 _DISABLED = ("webfetch", "websearch", "todowrite", "todoread", "task", "skill", "patch", "apply_patch", "question", "lsp")
@@ -77,12 +78,8 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
             "name": "ALIE Remote" if remote_host else "ALIE Local", "npm": "@ai-sdk/openai-compatible",
             "options": options,
             "models": {model: {"name": model, "tool_call": True, "reasoning": True,
-                                "variants": {
-                                    "none": {"reasoningEffort": "none"},
-                                    "low": {"reasoningEffort": "low"},
-                                    "medium": {"reasoningEffort": "medium"},
-                                    "high": {"reasoningEffort": "high"},
-                                },
+                                "variants": {effort: {"reasoningEffort": effort} for effort in (
+                                    ("off", "low", "high", "xhigh") if config.reasoning_profile == "qwen4" else ("none", "low", "medium", "high"))},
                                 "limit": {"context": config.context_window, "output": config.default_output_tokens}}},
         }},
         "agent": {"title": {"disable": True}, "summary": {"disable": True},
@@ -107,6 +104,9 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--bind-host", default="127.0.0.1", help="Private LAN/Tailscale IPv4 address. Wildcard requires --advertise-host.")
     parser.add_argument("--advertise-host", help="Private laptop endpoint; required for wildcard bind.")
+    parser.add_argument("--backend", choices=("ollama", "llamacpp"), default="ollama")
+    parser.add_argument("--reasoning-profile", choices=("legacy", "qwen4"), default="legacy")
+    parser.add_argument("--fast-research", action="store_true", help="Early cutoff after relevant diverse evidence; allow scoped fresh cache hits under soft pressure.")
     parser.add_argument("--upstream", default="http://127.0.0.1:11434/v1")
     parser.add_argument("--online", action="store_true")
     parser.add_argument("--web-mode", choices=("auto", "visible"), default=None,
@@ -124,10 +124,10 @@ def main() -> int:
     parser.add_argument("--strict-core-tools", action="store_true", help="Opt in to six core tool schemas and deny other model tool offers.")
     parser.add_argument("--check-ollama-ctx", action="store_true", help="Verify explicit Modelfile num_ctx before setup.")
     parser.add_argument("--fix-ollama-ctx", action="store_true", help="Create a separate local context alias if needed; never overwrite original.")
-    parser.add_argument("--web-reasoning-effort", choices=("none", "low", "medium", "high"))
+    parser.add_argument("--web-reasoning-effort", choices=("none", "off", "low", "medium", "high", "xhigh"))
     parser.add_argument("--no-research-thinking-trace", action="store_true")
     parser.add_argument("--lean-agent", action="store_true", help="OpenCode v1: replace provider base prompt with concise local coding instructions.")
-    parser.add_argument("--reasoning-effort", choices=("none", "low", "medium", "high"))
+    parser.add_argument("--reasoning-effort", choices=("none", "off", "low", "medium", "high", "xhigh"))
     parser.add_argument("--auth", action="store_true", help="Read gateway key from ALIE_EDGE_API_KEY (never write key).")
     parser.add_argument("--state-dir", type=Path, default=Path.home() / ".alie" / "workstations")
     args = parser.parse_args()
@@ -139,6 +139,8 @@ def main() -> int:
     key = os.environ.get(ENV_GATEWAY_API_KEY)
     if args.auth and not key:
         parser.error("set ALIE_EDGE_API_KEY before generating an authenticated profile")
+    if args.backend == "llamacpp" and (not args.model or args.check_ollama_ctx or args.fix_ollama_ctx):
+        parser.error("llamacpp requires --model and does not support Ollama context flags")
     remote = args.bind_host not in ("127.0.0.1", "localhost", "::1")
     advertised = None
     if remote:
@@ -152,7 +154,7 @@ def main() -> int:
                 raise ValueError("advertised address must match the bind address")
         except ValueError as exc:
             parser.error(str(exc))
-        if args.upstream.rstrip("/") not in ("http://127.0.0.1:11434", "http://127.0.0.1:11434/v1"):
+        if args.backend == "ollama" and args.upstream.rstrip("/") not in ("http://127.0.0.1:11434", "http://127.0.0.1:11434/v1"):
             parser.error("remote workstation requires Ollama at http://127.0.0.1:11434/v1")
         if args.web_mode == "visible" or args.force_research_tool:
             parser.error("remote workstation uses backend auto Web-RAG; visible Python tool is not supported")
@@ -167,6 +169,9 @@ def main() -> int:
     state = args.state_dir.resolve() / project
     cfg = {
         "host": args.bind_host, "allow_non_loopback": remote,
+        "upstream_kind": args.backend, "runtime_model": args.model if args.backend == "llamacpp" else None,
+        "reasoning_profile": args.reasoning_profile,
+        "research_early_exit": args.fast_research, "research_cache_under_pressure": args.fast_research,
         "port": args.port, "upstream_base_url": args.upstream, "default_project_id": project,
         "lock_project_scope": True, "default_session_id": args.session_id,
         "trust_opencode_session_header": args.session_id is None,
@@ -195,9 +200,9 @@ def main() -> int:
     create_panel = config.enable_web_rag and not args.no_browser_panel and not remote
     if profile_path.exists() or config_path.exists() or (visible_search and tool_path.exists()) or (create_panel and panel_path.exists()):
         parser.error(f"existing profile in {state}; choose a different --state-dir or back up the files first")
-    if args.check_ollama_ctx or args.fix_ollama_ctx or remote:
+    if args.check_ollama_ctx or args.fix_ollama_ctx or remote or args.backend == "llamacpp":
         try:
-            selected = check_model_context(config, model, fix=args.fix_ollama_ctx)
+            selected = (check_model_context(config, model, fix=args.fix_ollama_ctx) if args.backend == "ollama" else check_runtime_context(config, model))
             if selected != model:
                 print(f"Using explicitly requested context alias: {selected} (original {model} unchanged)")
             model = selected
@@ -221,7 +226,8 @@ def main() -> int:
         raise
     print(f"Edge config: {config_path}\nOpenCode config: {profile_path}\nWorkspace: {workspace}")
     if remote:
-        print(f"Host: run Start-ALIE-Host.ps1 -Config '{config_path}'")
+        from urllib.parse import urlsplit
+        print(f"Host: run Start-ALIE-Host.ps1 -Config '{config_path}' -UpstreamPort {urlsplit(config.upstream_root_url).port}")
         print(f"Laptop: copy {profile_path.name} and Start-OpenCode-Laptop.ps1; run -Profile '<copied-profile>'")
         print(f"Authenticated readiness: http://{advertised}:{config.port}/ready (use Bearer key)")
         print("No browser extension or laptop Python is required. Configure private firewall scope before launch.")

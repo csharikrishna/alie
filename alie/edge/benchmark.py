@@ -153,7 +153,8 @@ def measure(client: httpx.Client, base: str, payload: dict, key: str | None) -> 
     first = None
     first_research_trace = None
     chunks = []
-    usage = {}
+    from .workstation import CompletionObserver
+    observer = CompletionObserver()
     finished = False
     tool_called = False
     with client.stream("POST", base + "/chat/completions", json=payload,
@@ -171,8 +172,7 @@ def measure(client: httpx.Client, base: str, payload: dict, key: str | None) -> 
                 if first_research_trace is None:
                     first_research_trace = time.perf_counter()
                 continue
-            if obj.get("usage"):
-                usage = {k: v for k, v in obj["usage"].items() if k in ("prompt_tokens", "completion_tokens", "total_tokens")}
+            observer.observe(obj)
             for choice in obj.get("choices", []):
                 delta = choice.get("delta", {})
                 tool_called |= bool(delta.get("tool_calls"))
@@ -185,7 +185,7 @@ def measure(client: httpx.Client, base: str, payload: dict, key: str | None) -> 
     return {"ttft_ms": round((first - start) * 1000, 2) if first else None,
             "research_trace_ms": round((first_research_trace-start)*1000, 2) if first_research_trace else None,
             "total_ms": round((time.perf_counter() - start) * 1000, 2),
-            "usage": usage, "done": finished,
+            "usage": observer.usage, "native_timings": observer.timings, "done": finished,
             "expected_answer": "".join(chunks).strip() == "READY" and not tool_called,
             "unexpected_tool_call": tool_called, "saved_tokens_est": int(saved) if saved else None}
 

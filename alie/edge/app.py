@@ -26,7 +26,7 @@ from .dashboard import dashboard_response
 from .context import estimate_prompt_tokens, remaining_context
 from .governor import AdmissionRejected, ResourceGovernor
 from .memory import ProjectMemoryStore
-from .proxy import InferenceProvider, OllamaProvider, UpstreamError, sse_with_keepalive
+from .proxy import InferenceProvider, create_provider, UpstreamError, sse_with_keepalive
 from .router import StateGateRouter, factual_web_turn
 from .webrag import AdaptiveWebRAG, public_research_query
 from .research import ParallelResearch, prune_previous_research
@@ -256,7 +256,9 @@ class _MetricsCollector:
             self.reasoning_only_finals += int(event.get("reasoning_only_final", False))
             self.reasoning_only_recovered += int(event.get("reasoning_only_recovered", False))
             if "context" in event:
-                self.last_context = {**event["context"], "native_usage": event.get("native_usage", {})}
+                self.last_context = {**event["context"], "native_usage": event.get("native_usage", {}),
+                                     **({"native_timings": event["native_timings"]} if "native_timings" in event else {}),
+                                     **({"research_ms": event["research_ms"], "research_cache_only": event["research_cache_only"]} if "research_ms" in event else {})}
             if event.get("stream"):
                 self.requests_stream += 1
             if isinstance(status, int):
@@ -341,7 +343,7 @@ def create_edge_app(
     memory: Any | None = None,
 ) -> FastAPI:
     """Create the FastAPI gateway app wired to governor, router, webrag, and memory."""
-    edge_provider: InferenceProvider = provider if provider is not None else OllamaProvider(config)
+    edge_provider: InferenceProvider = provider if provider is not None else create_provider(config)
     edge_governor: Any = (
         governor
         if governor is not None
@@ -374,10 +376,13 @@ def create_edge_app(
             hard_max_tokens=max(1, config.web_evidence_max_tokens),
             target_tokens=max(1, min(700, config.web_evidence_max_tokens)),
             offline_mode=config.offline_mode,
+            ttl_s=config.research_cache_ttl_s, fresh_ttl_s=config.research_fresh_ttl_s,
+            max_cache_entries=config.research_cache_entries,
             fetch_deadline_s=config.research_deadline_s + 0.15,
             fetcher=ParallelResearch(searxng_url=config.searxng_url,
                                      deadline_s=config.research_deadline_s,
-                                     page_fetch=config.research_page_fetch, parallel_search=config.parallel_search),
+                                     page_fetch=config.research_page_fetch, parallel_search=config.parallel_search,
+                                     early_exit=config.research_early_exit),
         )
     )
     owns_memory = False
@@ -574,6 +579,13 @@ def create_edge_app(
 
         is_stream = bool(payload.get("stream", False))
         model = payload.get("model") if isinstance(payload.get("model"), str) else None
+        if config.upstream_kind == "llamacpp" and model != config.runtime_model:
+            return _error_response(400, "Model must match the configured runtime_model.", "invalid_request_error")
+        if config.reasoning_profile == "qwen4" and "reasoning_effort" in payload:
+            try:
+                payload["reasoning_effort"] = config.normalize_reasoning(payload["reasoning_effort"])
+            except ValueError as exc:
+                return _error_response(400, str(exc), "invalid_request_error")
         messages = payload.get("messages")
         route_name: str | None = None
         research_trace: str | None = None
@@ -602,7 +614,7 @@ def create_edge_app(
                 payload, compacted_count = compact_tools(payload)
             explicit_reasoning = "reasoning_effort" in payload
             if config.default_reasoning_effort is not None:
-                payload.setdefault("reasoning_effort", config.default_reasoning_effort)
+                payload.setdefault("reasoning_effort", config.normalize_reasoning(config.default_reasoning_effort))
             forwarded_estimate = estimate_prompt_tokens(payload) if compacted_count or pruned_research or removed_tools else original_estimate
             output = payload.get("max_completion_tokens", payload.get("max_tokens", config.default_output_tokens))
             if type(output) is not int or output < 1:
@@ -638,7 +650,11 @@ def create_edge_app(
             nonlocal messages, payload, route_name, research_trace
             # Passive verification and optional reload happen only after admission.
             ctx_fn = getattr(edge_provider, "loaded_context_length", None)
-            if callable(ctx_fn) and model:
+            if config.upstream_kind == "llamacpp":
+                loaded_ctx = await ctx_fn(model) if callable(ctx_fn) else None
+                if type(loaded_ctx) is not int or loaded_ctx < config.context_window:
+                    return _error_response(503, "llama.cpp native context/model verification failed; check /props and single-slot server.", "upstream_context_mismatch")
+            elif callable(ctx_fn) and model:
                 loaded_ctx = await ctx_fn(model)
                 if isinstance(loaded_ctx, int) and 0 < loaded_ctx < config.context_window:
                     heal_fn = getattr(edge_provider, "ensure_context_length", None)
@@ -671,7 +687,9 @@ def create_edge_app(
             base_event["pressure_bypass"] = pressure == "soft" and (
                 config.enable_web_rag or config.enable_memory)
             base_event["pressure"] = pressure or "unknown"
-            allow_optional_retrieval = pressure == "normal" if pressure is not None else True
+            cache_only = bool(pressure == "soft" and config.research_cache_under_pressure
+                              and config.web_research_mode == "auto" and isinstance(edge_webrag, AdaptiveWebRAG))
+            allow_optional_retrieval = pressure in (None, "normal") or cache_only
             # Skip routing and all retrieval if no enrichment can fit.
             allow_optional_retrieval = allow_optional_retrieval and initial_remaining >= 96
             original_payload = payload
@@ -691,6 +709,9 @@ def create_edge_app(
                     route_name = getattr(decision, "route", None) or (
                         decision.get("route") if isinstance(decision, dict) else None
                     )
+
+                if cache_only and route_name != "WEB":
+                    route_name = "DIRECT"
 
                 # In visible mode the native tool event belongs to OpenCode,
                 # not the gateway. Steer the model only; NEVER prefetch the same
@@ -740,9 +761,12 @@ def create_edge_app(
                         activity.record(project_id, session_id, request_id, {"phase": "admission"})
                         kwargs = {"project_id": project_id, "session_id": session_id}
                         if isinstance(edge_webrag, AdaptiveWebRAG):
+                            kwargs["cache_only"] = cache_only
                             kwargs["progress"] = lambda event: activity.record(project_id, session_id, request_id, event)
                         records = await asyncio.to_thread(edge_webrag.retrieve, user_query, **kwargs)
                         research_ms = round((time.perf_counter() - research_started) * 1000, 1)
+                        base_event["research_ms"] = research_ms
+                        base_event["research_cache_only"] = cache_only
                         activity.record(project_id, session_id, request_id, {
                             "phase": "finished", "status": "ok" if records else "no_evidence",
                             "count": len(records), "elapsed_ms": research_ms,
@@ -753,11 +777,15 @@ def create_edge_app(
                             # rather than dropping all evidence on a near-full context.
                             for count in range(len(records), 0, -1):
                                 candidate = {**payload, "messages": edge_webrag.inject_evidence(messages, records[:count])}
+                                if cache_only:
+                                    candidate["messages"] = _inject_user_context(candidate["messages"],
+                                        "[ALIE: cached public evidence within its TTL; no new network lookup. Cite it accordingly.]")
                                 if context_left(candidate) >= 0:
                                     payload = candidate
                                     messages = payload["messages"]
                                     base_event["evidence_records"] = count
-                                    lines = [f"[ALIE Web Research • {research_ms:.0f} ms • {count} sources]"]
+                                    label = "ALIE Web Cache (soft pressure)" if cache_only else "ALIE Web Research"
+                                    lines = [f"[{label} • {research_ms:.0f} ms • {count} sources]"]
                                     for rec in records[:count]:
                                         prov = getattr(rec, "provider", "web")
                                         kind = getattr(rec, "evidence_kind", "snippet")
@@ -803,7 +831,7 @@ def create_edge_app(
                     config.web_reasoning_effort is not None and not explicit_reasoning):
                 # Only factual auto-retrieval turns with evidence; coding/tool turns
                 # and explicit client choices are preserved.
-                payload = {**payload, "reasoning_effort": config.web_reasoning_effort}
+                payload = {**payload, "reasoning_effort": config.normalize_reasoning(config.web_reasoning_effort)}
             if payload is not original_payload and context_left(payload) < 0:
                 # Optional evidence must never crowd out the original request.
                 payload = original_payload
@@ -841,7 +869,7 @@ def create_edge_app(
 
         async def _recover_reasoning_only(reasoning_text: str) -> str | None:
             """One bounded follow-up with reasoning_effort='none' when upstream stops in reasoning."""
-            if not reasoning_text or not isinstance(messages, list):
+            if not reasoning_text or not isinstance(messages, list) or base_event.get("pressure") in ("soft", "critical"):
                 return None
             recovery_messages = [
                 *messages,
@@ -850,12 +878,14 @@ def create_edge_app(
             ]
             recovery_payload = {
                 k: v for k, v in payload.items()
-                if k not in ("tools", "tool_choice", "functions", "function_call", "stream", "stream_options")
+                if k not in ("tools", "tool_choice", "functions", "function_call", "stream", "stream_options", "max_tokens", "max_completion_tokens")
             }
             recovery_payload["messages"] = recovery_messages
             recovery_payload["stream"] = False
-            recovery_payload["reasoning_effort"] = "none"
+            recovery_payload["reasoning_effort"] = config.normalize_reasoning("none")
             recovery_payload["max_tokens"] = min(output, 512)
+            if context_left(recovery_payload) < 0:
+                return None
             try:
                 rec_resp = await edge_provider.chat_completion(recovery_payload)
                 if rec_resp.status_code != 200:
@@ -1030,9 +1060,9 @@ def create_edge_app(
                     }
                     yield f"data: {json.dumps(trace_event, ensure_ascii=False, separators=(',', ':'))}\n\n".encode("utf-8")
                 async for chunk in sse_with_keepalive(upstream_iter, config.sse_keepalive_s):
-                    if ttft_ms is None and not chunk.startswith(b":"):
-                        ttft_ms = round((time.perf_counter() - started) * 1000, 2)
                     observer.feed(chunk)
+                    if ttft_ms is None and observer.first_token_seen:
+                        ttft_ms = round((time.perf_counter() - started) * 1000, 2)
                     if config.recover_reasoning_only_final and (
                         held_stop_chunks
                         or b'"finish_reason":"stop"' in chunk

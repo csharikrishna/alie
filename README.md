@@ -161,3 +161,5 @@ See [Knowledge lab guide](docs/KNOWLEDGE.md). Local lexical retrieval, source hi
 ## v0.14 operational guides
 
 [Architecture](docs/ARCHITECTURE.md) · [Memory](docs/MEMORY.md) · [Configuration](docs/CONFIGURATION.md) · [Research](docs/RESEARCH.md) · [Security](docs/SECURITY.md) · [Recovery](docs/RECOVERY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Hardware](docs/HARDWARE_SUPPORT.md) · [Contribution](docs/CONTRIBUTING.md) · [Changelog](docs/CHANGELOG.md).
+
+For cache/fit planning, the opt-in single-slot llama.cpp runtime and RTX hardware acceptance, see [Performance runtime and cache profile](docs/alie_edge/PERFORMANCE_RUNTIME.md).

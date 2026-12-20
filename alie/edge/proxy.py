@@ -389,3 +389,77 @@ class OllamaProvider:
 
     async def aclose(self) -> None:
         await self._client.aclose()
+
+
+class LlamaCppProvider(OllamaProvider):
+    """Pinned single-model llama-server; no Ollama probing or model reloads.
+
+    Read-only native metadata is the context contract. Reject ambiguous/missing
+    metadata, including multi-slot servers, rather than assume a context size.
+    """
+
+    def capabilities(self) -> dict[str, Any]:
+        return {**super().capabilities(), "provider": "llamacpp", "context_probe": "/props"}
+
+    async def _inspect(self) -> dict[str, Any]:
+        timeout = self._config.health_timeout_s
+        try:
+            async def get(url: str) -> Any:
+                response = await self._client.get(url, headers=self._build_headers(), timeout=timeout)
+                response.raise_for_status()
+                return response.json()
+
+            health = await get(f"{self._root_url}/health")
+            models = await get(f"{self._v1_url}/models")
+            props = await get(f"{self._root_url}/props")
+            model = self._config.runtime_model
+            data = models["data"]
+            if [item["id"] for item in data] != [model] or health.get("status") != "ok":
+                raise ValueError("unexpected model or health")
+            ctx = props["default_generation_settings"]["n_ctx"]
+            if type(ctx) is not int or ctx < 1 or type(props.get("total_slots")) is not int or props["total_slots"] != 1:
+                raise ValueError("single-slot context not verified")
+            return {"ok": ctx >= self._config.context_window, "probe": "/props",
+                    "model": model, "context_length": ctx, "context_source": "native"}
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+            return {"ok": False, "probe": "/props", "error": "native model/single-slot context verification failed"}
+
+    async def health(self) -> dict[str, Any]:
+        # Fresh readiness; update the short-lived admission metadata simultaneously.
+        result = await self._inspect()
+        self._ps_cache_models = ({self._config.runtime_model: result["context_length"]} if result["ok"] else {})
+        self._ps_cache_at = time.monotonic()
+        return result
+
+    async def loaded_models(self, *, force: bool = False) -> dict[str, int]:
+        if force or not self._ps_cache_at or time.monotonic() - self._ps_cache_at >= self._ps_cache_ttl_s:
+            await self.health()
+        return dict(self._ps_cache_models)
+
+    async def ensure_context_length(self, model: str, target_ctx: int) -> int | None:
+        return None  # never mutate the server
+
+
+def create_provider(config: EdgeConfig) -> OllamaProvider:
+    return LlamaCppProvider(config) if config.upstream_kind == "llamacpp" else OllamaProvider(config)
+
+
+def check_runtime_context(config: EdgeConfig, model: str, *, fix: bool = False) -> str:
+    """Shared passive setup/startup check; only Ollama permits explicit alias repair."""
+    if config.upstream_kind == "ollama":
+        from .ollama_context import check_model_context
+        return check_model_context(config, model, fix=fix)
+    if fix or model != config.runtime_model:
+        raise ValueError("llamacpp model must match runtime_model; alias repair is unsupported")
+
+    async def verify() -> dict[str, Any]:
+        provider = create_provider(config)
+        try:
+            return await provider.health()
+        finally:
+            await provider.aclose()
+
+    result = asyncio.run(verify())
+    if not result["ok"]:
+        raise ValueError("llama.cpp must expose the exact model and sufficient single-slot context via /health, /v1/models and /props")
+    return model

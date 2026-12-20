@@ -127,6 +127,8 @@ class CompletionObserver:
         self.disabled = False
         self.choices: dict[int, set[str]] = {}
         self.usage: dict[str, int] = {}
+        self.timings: dict[str, int | float] = {}
+        self.first_token_seen = False
         self._reasoning = bytearray()
 
     def observe(self, obj: Any) -> None:
@@ -138,6 +140,17 @@ class CompletionObserver:
                 count = usage.get(key)
                 if type(count) is int and count >= 0:
                     self.usage[key] = count
+            details = usage.get("prompt_tokens_details")
+            if isinstance(details, dict) and type(details.get("cached_tokens")) is int and details["cached_tokens"] >= 0:
+                self.usage["cached_tokens"] = details["cached_tokens"]
+        timings = obj.get("timings")
+        if isinstance(timings, dict):
+            import math
+            for key in ("cache_n", "prompt_n", "prompt_ms", "prompt_per_second",
+                        "predicted_n", "predicted_ms", "predicted_per_second"):
+                value = timings.get(key)
+                if type(value) in (int, float) and 0 <= value <= 1e12 and math.isfinite(value):
+                    self.timings[key] = value
         if not isinstance(obj.get("choices"), list):
             return
         for choice in obj["choices"]:
@@ -159,6 +172,8 @@ class CompletionObserver:
                     flags.add("content")
                 if msg.get("tool_calls") or msg.get("function_call"):
                     flags.add("tool")
+            if flags & {"reasoning", "content", "tool"}:
+                self.first_token_seen = True
             if choice.get("finish_reason") == "stop":
                 flags.add("stop")
 
@@ -194,6 +209,7 @@ class CompletionObserver:
     def report(self) -> dict[str, Any]:
         return {
             "native_usage": self.usage.copy(),
+            **({"native_timings": self.timings.copy()} if self.timings else {}),
             "reasoning_only_final": not self.disabled and any(
                 {"reasoning", "stop"} <= flags and not flags & {"content", "tool"}
                 for flags in self.choices.values()

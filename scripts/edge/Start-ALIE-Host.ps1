@@ -5,6 +5,7 @@ param(
     [string]$Profile = '',
     [string]$PythonExe = '',
     [string]$KeyFile = '',
+    [ValidateRange(1,65535)] [int]$UpstreamPort = 11434,
     [switch]$AllowWildcard
 )
 $ErrorActionPreference = 'Stop'
@@ -17,13 +18,13 @@ if (-not $PythonExe) {
     if (-not (Test-Path -LiteralPath $PythonExe)) { $PythonExe = (Get-Command python -ErrorAction Stop).Source }
 }
 $pythonCommand = (Get-Command $PythonExe -ErrorAction Stop).Source
-# Never start or reconfigure Ollama implicitly. Refuse externally listening Ollama.
-$listeners = @(Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction SilentlyContinue)
+# Never start or reconfigure inference implicitly. Refuse externally listening upstream.
+$listeners = @(Get-NetTCPConnection -LocalPort $UpstreamPort -State Listen -ErrorAction SilentlyContinue)
 if (-not ($listeners | Where-Object LocalAddress -eq '127.0.0.1')) {
-    throw 'Start Ollama with OLLAMA_HOST=127.0.0.1:11434 before launching the host.'
+    throw "Start the inference runtime on 127.0.0.1:${UpstreamPort} before launching the host."
 }
 if ($listeners | Where-Object { $_.LocalAddress -notin @('127.0.0.1','::1') }) {
-    throw 'Ollama port 11434 is listening beyond loopback. Stop and reconfigure Ollama; no Edge server started.'
+    throw "Upstream port $UpstreamPort is listening beyond loopback. Stop and reconfigure it; no Edge server started."
 }
 $previousKey = $env:ALIE_EDGE_API_KEY
 try {
@@ -36,7 +37,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($env:ALIE_EDGE_API_KEY) -or $env:ALIE_EDGE_API_KEY -notmatch '^[!-~]+$') {
         throw 'Set ALIE_EDGE_API_KEY in this process or supply the local DPAPI-encrypted -KeyFile.'
     }
-    $edgeArgs = @('-m','alie.edge.remote','--config',$configPath,'--profile',$profilePath)
+    $edgeArgs = @('-m','alie.edge.remote','--config',$configPath,'--profile',$profilePath,'--expected-upstream-port',"$UpstreamPort")
     if ($AllowWildcard) { $edgeArgs += '--allow-wildcard' }
     Push-Location $repo
     try {

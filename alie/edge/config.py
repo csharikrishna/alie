@@ -67,6 +67,9 @@ class EdgeConfig:
     port: int = 8000
     allow_non_loopback: bool = False
     upstream_base_url: str = "http://127.0.0.1:11434/v1"
+    upstream_kind: str = "ollama"  # ollama or a pinned single-slot llama.cpp server
+    runtime_model: str | None = None
+    reasoning_profile: str = "legacy"  # legacy or qwen4
     upstream_api_key: str | None = None
     gateway_api_key: str | None = None
 
@@ -81,6 +84,11 @@ class EdgeConfig:
     enable_web_rag: bool = False
     web_research_mode: str = "auto"  # auto injection or visible native OpenCode tool
     research_deadline_s: float = 4.0
+    research_early_exit: bool = False
+    research_cache_ttl_s: float = 300.0
+    research_fresh_ttl_s: float = 60.0
+    research_cache_entries: int = 64
+    research_cache_under_pressure: bool = False
     research_page_fetch: bool = True
     research_prune_history: bool = True
     searxng_url: str | None = None
@@ -155,6 +163,25 @@ class EdgeConfig:
             raise ValueError(
                 "allow_non_loopback=True requires a nonblank printable ASCII gateway_api_key (fail-closed)."
             )
+        if self.upstream_kind not in ("ollama", "llamacpp"):
+            raise ValueError("upstream_kind must be ollama or llamacpp")
+        if self.upstream_kind == "llamacpp":
+            if not isinstance(self.runtime_model, str) or not self.runtime_model.strip():
+                raise ValueError("llamacpp requires an exact runtime_model")
+            if self.max_concurrent != 1 or self.auto_heal_context:
+                raise ValueError("llamacpp requires single-flight and no Ollama auto-heal")
+            parsed = urlparse(self.upstream_root_url)
+            if parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port or parsed.path:
+                raise ValueError("llamacpp requires http://127.0.0.1:<port>/v1")
+        if self.reasoning_profile not in ("legacy", "qwen4"):
+            raise ValueError("invalid reasoning_profile")
+        for flag in ("research_early_exit", "research_cache_under_pressure"):
+            if type(getattr(self, flag)) is not bool:
+                raise ValueError(f"{flag} must be a boolean")
+        if not (0 < self.research_fresh_ttl_s <= self.research_cache_ttl_s <= 3600):
+            raise ValueError("research TTLs must satisfy 0 < fresh <= cache <= 3600")
+        if type(self.research_cache_entries) is not int or not 1 <= self.research_cache_entries <= 256:
+            raise ValueError("research_cache_entries must be in 1..256")
         if self.remote_bind:
             if self.host != "0.0.0.0":
                 private_remote_ipv4(self.host)
@@ -194,10 +221,9 @@ class EdgeConfig:
                 raise ValueError(f"{flag} must be a boolean")
         if self.auto_heal_context and self.max_concurrent != 1:
             raise ValueError("auto_heal_context requires max_concurrent=1")
-        if self.web_reasoning_effort not in (None, "none", "low", "medium", "high"):
-            raise ValueError("invalid web_reasoning_effort")
-        if self.default_reasoning_effort not in (None, "none", "low", "medium", "high"):
-            raise ValueError("invalid default_reasoning_effort")
+        for effort in (self.web_reasoning_effort, self.default_reasoning_effort):
+            if effort is not None:
+                self.normalize_reasoning(effort)
         if self.trust_opencode_session_header and not self.lock_project_scope:
             raise ValueError("OpenCode session header requires a locked project scope")
         if self.lock_project_scope and not self.default_project_id:
@@ -226,6 +252,16 @@ class EdgeConfig:
             raise ValueError(f"metrics_max_bytes must be >= 1024, got {self.metrics_max_bytes}")
         if self.metrics_backup_count < 0:
             raise ValueError(f"metrics_backup_count must be >= 0, got {self.metrics_backup_count}")
+
+    def normalize_reasoning(self, value: Any) -> str:
+        if self.reasoning_profile == "qwen4":
+            if value == "none":
+                return "off"
+            if value in ("off", "low", "high", "xhigh"):
+                return value
+        elif value in ("none", "low", "medium", "high"):
+            return value
+        raise ValueError("Unsupported reasoning_effort for configured reasoning_profile")
 
     @property
     def remote_bind(self) -> bool:
@@ -259,12 +295,20 @@ class EdgeConfig:
             "port": self.port,
             "allow_non_loopback": self.allow_non_loopback,
             "upstream_base_url": self.upstream_v1_url,
+            "upstream_kind": self.upstream_kind,
+            "runtime_model": self.runtime_model,
+            "reasoning_profile": self.reasoning_profile,
             "auth_enabled": self.auth_enabled,
             "upstream_api_key_set": bool(self.upstream_api_key),
             "offline_mode": self.offline_mode,
             "enable_web_rag": self.enable_web_rag,
             "web_research_mode": self.web_research_mode,
             "research_deadline_s": self.research_deadline_s,
+            "research_early_exit": self.research_early_exit,
+            "research_cache_ttl_s": self.research_cache_ttl_s,
+            "research_fresh_ttl_s": self.research_fresh_ttl_s,
+            "research_cache_entries": self.research_cache_entries,
+            "research_cache_under_pressure": self.research_cache_under_pressure,
             "research_page_fetch": self.research_page_fetch,
             "research_prune_history": self.research_prune_history,
             "searxng_configured": bool(self.searxng_url),
