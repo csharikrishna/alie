@@ -12,6 +12,8 @@ import httpx
 import yaml
 
 from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY
+from .opencode_research import render_research_tool
+from .browser_panel import write_browser_panel
 
 _CORE_TOOLS = ("read", "glob", "grep", "edit", "write", "bash")
 _DISABLED = ("webfetch", "websearch", "todowrite", "todoread", "task", "skill", "patch", "apply_patch", "question", "lsp")
@@ -47,6 +49,11 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
         options["headers"] = {"x-alie-project-id": config.default_project_id}
     if auth:
         options["apiKey"] = "{env:ALIE_EDGE_API_KEY}"
+    visible_search = config.enable_web_rag and not config.offline_mode and config.web_research_mode == "visible"
+    agent_prompt = LEAN_AGENT_PROMPT
+    if visible_search:
+        agent_prompt += (" For requests requiring current or online information, call alie_web_search once "
+                         "with a short public query, wait for evidence, cite source URLs and admit if unavailable.")
     return {
         "$schema": "https://opencode.ai/config.json",
         "enabled_providers": ["alie"],
@@ -58,10 +65,12 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
                                 "limit": {"context": config.context_window, "output": config.default_output_tokens}}},
         }},
         "agent": {"title": {"disable": True}, "summary": {"disable": True},
-                  **({"build": {"prompt": LEAN_AGENT_PROMPT}} if lean_agent else {})},
-        "tools": {**dict.fromkeys(_CORE_TOOLS, True), **dict.fromkeys(_DISABLED, False)},
+                  **({"build": {"prompt": agent_prompt}} if lean_agent else {})},
+        "tools": {**dict.fromkeys(_CORE_TOOLS, True), **dict.fromkeys(_DISABLED, False),
+                  **({"alie_web_search": True} if visible_search else {})},
         "permission": {"*": "ask", **dict.fromkeys(("read", "glob", "grep"), "allow"),
-                       **dict.fromkeys(_DISABLED, "deny"), "external_directory": "deny"},
+                       **dict.fromkeys(_DISABLED, "deny"), "external_directory": "deny",
+                       **({"alie_web_search": "ask"} if visible_search else {})},
         "mcp": {"search": {"enabled": False}},
         "compaction": {"auto": True, "prune": True, "reserved": min(2048, config.context_window // 4)},
         "share": "disabled", "autoupdate": False,
@@ -77,6 +86,15 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--upstream", default="http://127.0.0.1:11434/v1")
     parser.add_argument("--online", action="store_true")
+    parser.add_argument("--web-mode", choices=("auto", "visible"), default="visible",
+                        help="Visible native OpenCode research tool (default online), or automatic hidden evidence injection.")
+    parser.add_argument("--parallel-search", action="store_true", help="Opt in to anonymous hosted Parallel MCP web_search (free lower rate limits; no keys).")
+    parser.add_argument("--searxng-url", help="Optional self-hosted SearXNG JSON API on a literal loopback IP and port.")
+    parser.add_argument("--research-deadline", type=float, default=4.0)
+    parser.add_argument("--opencode-port", type=int, default=4096, help="OpenCode Web port for the optional browser activity panel.")
+    parser.add_argument("--no-browser-panel", action="store_true", help="Do not generate the optional Chromium research activity panel.")
+    parser.add_argument("--snippets-only", action="store_true", help="Skip page extraction; fastest discovery-only mode.")
+    parser.add_argument("--force-research-tool", action="store_true", help="Force named tool_choice on routed WEB turns; enable only after verifying backend support.")
     parser.add_argument("--memory", action="store_true")
     parser.add_argument("--session-id", help="Only set for a dedicated single-conversation gateway; otherwise leave unset.")
     parser.add_argument("--compact-tools", action="store_true")
@@ -86,6 +104,8 @@ def main() -> int:
     parser.add_argument("--state-dir", type=Path, default=Path.home() / ".alie" / "workstations")
     args = parser.parse_args()
     workspace = args.workspace.resolve()
+    if not 1 <= args.opencode_port <= 65535:
+        parser.error("invalid OpenCode port")
     if not workspace.is_dir():
         parser.error("workspace must be an existing directory")
     if args.auth and not os.environ.get(ENV_GATEWAY_API_KEY):
@@ -98,6 +118,9 @@ def main() -> int:
         "trust_opencode_session_header": args.session_id is None,
         "context_window": args.context, "default_output_tokens": args.output,
         "offline_mode": not args.online, "enable_web_rag": args.online,
+        "web_research_mode": args.web_mode if args.online else "auto",
+        "searxng_url": args.searxng_url, "parallel_search": args.parallel_search, "research_deadline_s": args.research_deadline,
+        "research_page_fetch": not args.snippets_only, "research_force_tool_choice": args.force_research_tool,
         "enable_memory": args.memory, "memory_db_path": str(state / "memory.sqlite") if args.memory else None,
         "compact_tool_descriptions": args.compact_tools, "default_reasoning_effort": args.reasoning_effort,
     }
@@ -109,7 +132,11 @@ def main() -> int:
     profile_path = state / "opencode.alie.json"
     config_path = state / "edge.yaml"
     state.mkdir(parents=True, exist_ok=True)
-    if profile_path.exists() or config_path.exists():
+    visible_search = config.enable_web_rag and config.web_research_mode == "visible"
+    tool_path = state / "tools" / "alie_web_search.js"
+    panel_path = state / "browser-panel"
+    create_panel = config.enable_web_rag and not args.no_browser_panel
+    if profile_path.exists() or config_path.exists() or (visible_search and tool_path.exists()) or (create_panel and panel_path.exists()):
         parser.error(f"existing profile in {state}; choose a different --state-dir or back up the files first")
     # Exclusive creation; never overwrite an existing config or project file.
     with config_path.open("x", encoding="utf-8") as handle:
@@ -118,14 +145,25 @@ def main() -> int:
         with profile_path.open("x", encoding="utf-8") as handle:
             json.dump(build_profile(config, model, auth=args.auth, lean_agent=args.lean_agent), handle, indent=2)
             handle.write("\n")
+        if visible_search:
+            tool_path.parent.mkdir(parents=True, exist_ok=True)
+            with tool_path.open("x", encoding="utf-8") as handle:
+                handle.write(render_research_tool(config.port, project))
+        if create_panel:
+            write_browser_panel(panel_path, gateway_port=config.port, web_port=args.opencode_port, project=project)
     except OSError:
         config_path.unlink()
         raise
     print(f"Edge config: {config_path}\nOpenCode config: {profile_path}\nWorkspace: {workspace}")
     print(f'1. python -m alie.edge --config "{config_path}"')
     print(f'2. PowerShell: $env:OPENCODE_CONFIG_CONTENT = Get-Content -Raw -LiteralPath \'{str(profile_path).replace(chr(39), chr(39)*2)}\'')
-    print(f'   Set-Location -LiteralPath \'{str(workspace).replace(chr(39), chr(39)*2)}\'; opencode web')
+    if visible_search:
+        print(f'   $env:OPENCODE_CONFIG_DIR = \'{str(state).replace(chr(39), chr(39)*2)}\'')
+        print("   Native alie_web_search tool is installed in the generated configuration directory.")
+    print(f'   Set-Location -LiteralPath \'{str(workspace).replace(chr(39), chr(39)*2)}\'; opencode web --port {args.opencode_port}')
     print(f"3. Status: http://127.0.0.1:{config.port}/dashboard")
+    if create_panel:
+        print(f"4. Optional live panel: Chrome/Edge Extensions > Developer mode > Load unpacked: {panel_path}")
     print("Existing OpenCode settings/plugins may merge; check the effective tool list. Start a fresh chat.")
     return 0
 

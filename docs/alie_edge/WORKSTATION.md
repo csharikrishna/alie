@@ -1,5 +1,7 @@
 # ALIE Edge — adaptive local workstation
 
+> [Live research and OpenCode Web activity panel](LIVE_RESEARCH.md): the next branch adds parallel discovery, optional anonymous Parallel MCP and SearXNG, retrieved source excerpts, and visible research.
+
 ## Why use the gateway?
 
 ALIE does not change GPU kernels, accelerate decode, or allocate another model.
