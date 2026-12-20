@@ -158,3 +158,43 @@ def test_auto_heal_never_reloads_during_soft_pressure():
         assert res.status_code==503 and res.json()["error"]["type"]=="upstream_context_mismatch"
         assert c.get("/metrics").json()["requests_rejected"]==1
         assert gov.stats()["active"]==0 and gov.stats()["pressure_reason"]=="ram"
+
+
+def test_setup_profile_includes_reasoning_effort_variants():
+    from alie.edge.setup import build_profile
+    profile = build_profile(EdgeConfig(strict_core_tools=True), "salieri")
+    variants = profile["provider"]["alie"]["models"]["salieri"]["variants"]
+    assert list(variants) == ["none", "low", "medium", "high"]
+    assert variants["none"] == {"reasoningEffort": "none"}
+    assert variants["high"] == {"reasoningEffort": "high"}
+
+
+def test_reasoning_only_final_recovery_stream_and_nonstream():
+    class ReasoningOnlySSE(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b'data: {"choices":[{"index":0,"delta":{"reasoning_content":"Functions are add, clamp."},"finish_reason":null}]}\n\n'
+            yield b'data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}\n\n'
+            yield b'data: [DONE]\n\n'
+    calls = []
+    def handler(r):
+        if r.url.path == "/api/ps":
+            return httpx.Response(404)
+        body = json.loads(r.content)
+        calls.append(body)
+        if body.get("stream"):
+            return httpx.Response(200, stream=ReasoningOnlySSE(), headers={"content-type": "text/event-stream"})
+        if body.get("reasoning_effort") == "none":
+            assert "tools" not in body
+            return httpx.Response(200, json={"choices": [{"index": 0, "message": {"role": "assistant", "content": "add, clamp"}, "finish_reason": "stop"}]})
+        return httpx.Response(200, json={"choices": [{"index": 0, "message": {"role": "assistant", "reasoning_content": "Functions are add, clamp.", "content": ""}, "finish_reason": "stop"}]})
+    cfg = EdgeConfig(recover_reasoning_only_final=True)
+    with TestClient(create_edge_app(cfg, provider(cfg, handler), governor())) as c:
+        sres = c.post("/v1/chat/completions", json=ask("list functions", stream=True))
+        assert sres.status_code == 200
+        assert sres.text.index('"content":"add, clamp"') < sres.text.index('"finish_reason":"stop"') < sres.text.index("[DONE]")
+        assert c.get("/metrics").json()["reasoning_only_recovered"] == 1
+        nres = c.post("/v1/chat/completions", json=ask("list functions", stream=False))
+        assert nres.status_code == 200
+        assert nres.json()["choices"][0]["message"]["content"] == "add, clamp"
+        assert nres.headers.get("x-alie-reasoning-only-recovered") == "true"
+        assert c.get("/metrics").json()["reasoning_only_recovered"] == 2

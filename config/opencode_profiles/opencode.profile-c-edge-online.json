@@ -39,6 +39,20 @@
           "name": "Qwen3.5-4B-Salieri (16k-q8, ALIE Edge Online)",
           "tool_call": true,
           "reasoning": true,
+          "variants": {
+            "none": {
+              "reasoningEffort": "none"
+            },
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            }
+          },
           "temperature": true,
           "limit": {
             "context": 16384,

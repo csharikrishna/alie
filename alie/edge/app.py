@@ -225,6 +225,7 @@ class _MetricsCollector:
         self.saved_prompt_tokens = 0
         self.pressure_bypasses = 0
         self.reasoning_only_finals = 0
+        self.reasoning_only_recovered = 0
         self.last_context: dict[str, Any] = {}
         self._logger: logging.Logger | None = None
 
@@ -253,6 +254,7 @@ class _MetricsCollector:
             self.saved_prompt_tokens += event.get("saved_prompt_tokens_est", 0)
             self.pressure_bypasses += int(event.get("pressure_bypass", False))
             self.reasoning_only_finals += int(event.get("reasoning_only_final", False))
+            self.reasoning_only_recovered += int(event.get("reasoning_only_recovered", False))
             if "context" in event:
                 self.last_context = {**event["context"], "native_usage": event.get("native_usage", {})}
             if event.get("stream"):
@@ -292,6 +294,7 @@ class _MetricsCollector:
                 "saved_prompt_tokens_est_total": self.saved_prompt_tokens,
                 "pressure_bypasses": self.pressure_bypasses,
                 "reasoning_only_finals": self.reasoning_only_finals,
+                "reasoning_only_recovered": self.reasoning_only_recovered,
                 "last_context": dict(self.last_context),
             }
 
@@ -829,6 +832,37 @@ def create_edge_app(
             "saved_prompt_tokens_est": saved,
         }
 
+        async def _recover_reasoning_only(reasoning_text: str) -> str | None:
+            """One bounded follow-up with reasoning_effort='none' when upstream stops in reasoning."""
+            if not reasoning_text or not isinstance(messages, list):
+                return None
+            recovery_messages = [
+                *messages,
+                {"role": "assistant", "content": reasoning_text},
+                {"role": "user", "content": "Provide only the final concise answer based on your reasoning above."},
+            ]
+            recovery_payload = {
+                k: v for k, v in payload.items()
+                if k not in ("tools", "tool_choice", "functions", "function_call", "stream", "stream_options")
+            }
+            recovery_payload["messages"] = recovery_messages
+            recovery_payload["stream"] = False
+            recovery_payload["reasoning_effort"] = "none"
+            recovery_payload["max_tokens"] = min(output, 512)
+            try:
+                rec_resp = await edge_provider.chat_completion(recovery_payload)
+                if rec_resp.status_code != 200:
+                    return None
+                rec_obj = json.loads(rec_resp.body)
+                choices = rec_obj.get("choices")
+                if not isinstance(choices, list) or not choices:
+                    return None
+                msg = choices[0].get("message")
+                text = msg.get("content") if isinstance(msg, dict) else None
+                return text if isinstance(text, str) and text.strip() else None
+            except Exception:
+                return None
+
         if not is_stream:
             try:
                 async with _watch_disconnect(request), acquire_slot(request_id) as lease:
@@ -866,14 +900,36 @@ def create_edge_app(
             if resp.status_code == 200:
                 observer.nonstream(resp.body)
             report = observer.report()
-            metrics.record({**base_event, **report, "status_code": resp.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+            recovered = False
+            out_body = resp.body
+            if (
+                resp.status_code == 200
+                and config.recover_reasoning_only_final
+                and report["reasoning_only_final"]
+            ):
+                recovered_text = await _recover_reasoning_only(observer.reasoning_text())
+                if recovered_text is not None:
+                    try:
+                        parsed = json.loads(out_body)
+                        if isinstance(parsed.get("choices"), list) and parsed["choices"]:
+                            choice0 = parsed["choices"][0]
+                            msg0 = choice0.get("message") if isinstance(choice0, dict) else None
+                            if isinstance(msg0, dict):
+                                msg0["content"] = recovered_text
+                                out_body = json.dumps(parsed, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                                recovered = True
+                    except (ValueError, TypeError):
+                        pass
+            metrics.record({**base_event, **report, "reasoning_only_recovered": recovered, "status_code": resp.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             media_type = resp.headers.get("content-type", "application/json").split(";", 1)[0].strip()
             out_headers = diagnostic_headers()
             if report["reasoning_only_final"]:
                 out_headers["x-alie-reasoning-only-final"] = "true"
+            if recovered:
+                out_headers["x-alie-reasoning-only-recovered"] = "true"
             if "x-request-id" in resp.headers:
                 out_headers["x-upstream-request-id"] = resp.headers["x-request-id"]
-            return Response(content=resp.body, status_code=resp.status_code, media_type=media_type, headers=out_headers)
+            return Response(content=out_body, status_code=resp.status_code, media_type=media_type, headers=out_headers)
 
         # Validate upstream status at headers, then send downstream SSE headers
         # immediately. Keepalive can cover slow first-token prefill after headers.
@@ -950,6 +1006,8 @@ def create_edge_app(
             ttft_ms: float | None = None
             cancelled = False
             status_code = 200
+            recovered = False
+            held_stop_chunks: list[bytes] = []
             observer = CompletionObserver()
             try:
                 if research_trace:
@@ -968,7 +1026,35 @@ def create_edge_app(
                     if ttft_ms is None and not chunk.startswith(b":"):
                         ttft_ms = round((time.perf_counter() - started) * 1000, 2)
                     observer.feed(chunk)
+                    if config.recover_reasoning_only_final and (
+                        held_stop_chunks
+                        or b'"finish_reason":"stop"' in chunk
+                        or b'"finish_reason": "stop"' in chunk
+                        or chunk.strip() == b"data: [DONE]"
+                    ):
+                        held_stop_chunks.append(chunk)
+                        continue
                     yield chunk
+                if (
+                    config.recover_reasoning_only_final
+                    and observer.report()["reasoning_only_final"]
+                ):
+                    recovered_text = await _recover_reasoning_only(observer.reasoning_text())
+                    if recovered_text is not None:
+                        recovered = True
+                        rec_chunk = {
+                            "id": f"alie-recover-{request_id}",
+                            "object": "chat.completion.chunk",
+                            "model": model or "",
+                            "choices": [{
+                                "index": 0,
+                                "delta": {"content": recovered_text},
+                                "finish_reason": None,
+                            }],
+                        }
+                        yield f"data: {json.dumps(rec_chunk, ensure_ascii=False, separators=(',', ':'))}\n\n".encode("utf-8")
+                for held in held_stop_chunks:
+                    yield held
                 _record_gov_success()
             except asyncio.CancelledError:
                 cancelled = True
@@ -985,6 +1071,7 @@ def create_edge_app(
                     {
                         **base_event,
                         **(observer.report() if status_code == 200 else {}),
+                        "reasoning_only_recovered": recovered,
                         "status_code": status_code,
                         "ttft_ms": ttft_ms,
                         "cancelled": cancelled,

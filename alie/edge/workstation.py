@@ -120,12 +120,14 @@ def prompt_breakdown(payload: dict[str, Any]) -> dict[str, Any]:
 class CompletionObserver:
     """Observe common OpenAI-compatible completion metadata; never alter output."""
     MAX_LINE = 256 * 1024
+    MAX_REASONING_BYTES = 16 * 1024
 
     def __init__(self) -> None:
         self.buffer = bytearray()
         self.disabled = False
         self.choices: dict[int, set[str]] = {}
         self.usage: dict[str, int] = {}
+        self._reasoning = bytearray()
 
     def observe(self, obj: Any) -> None:
         if not isinstance(obj, dict):
@@ -147,8 +149,12 @@ class CompletionObserver:
             flags = self.choices.setdefault(index, set())
             msg = choice.get("delta", choice.get("message"))
             if isinstance(msg, dict):
-                if msg.get("reasoning") or msg.get("reasoning_content"):
+                reasoning_piece = msg.get("reasoning") or msg.get("reasoning_content")
+                if reasoning_piece:
                     flags.add("reasoning")
+                    if index == 0 and isinstance(reasoning_piece, str) and len(self._reasoning) < self.MAX_REASONING_BYTES:
+                        remaining = self.MAX_REASONING_BYTES - len(self._reasoning)
+                        self._reasoning.extend(reasoning_piece.encode("utf-8", "ignore")[:remaining])
                 if msg.get("content") or msg.get("refusal"):
                     flags.add("content")
                 if msg.get("tool_calls") or msg.get("function_call"):
@@ -181,6 +187,9 @@ class CompletionObserver:
     def nonstream(self, body: bytes) -> None:
         if len(body) <= self.MAX_LINE:
             self._json(body)
+
+    def reasoning_text(self) -> str:
+        return self._reasoning.decode("utf-8", "ignore").strip()
 
     def report(self) -> dict[str, Any]:
         return {
