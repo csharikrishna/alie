@@ -68,6 +68,12 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
             "name": "ALIE Local", "npm": "@ai-sdk/openai-compatible",
             "options": options,
             "models": {model: {"name": model, "tool_call": True, "reasoning": True,
+                                "variants": {
+                                    "none": {"reasoningEffort": "none"},
+                                    "low": {"reasoningEffort": "low"},
+                                    "medium": {"reasoningEffort": "medium"},
+                                    "high": {"reasoningEffort": "high"},
+                                },
                                 "limit": {"context": config.context_window, "output": config.default_output_tokens}}},
         }},
         "agent": {"title": {"disable": True}, "summary": {"disable": True},

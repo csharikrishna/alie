@@ -69,6 +69,7 @@ class EdgeConfig:
     emit_research_in_reasoning: bool = True
     web_reasoning_effort: str | None = None
     auto_heal_context: bool = False
+    recover_reasoning_only_final: bool = False
     enable_memory: bool = False
     enable_knowledge: bool = False
 
@@ -159,7 +160,7 @@ class EdgeConfig:
         if not (math.isfinite(self.soft_temp_c) and math.isfinite(self.critical_temp_c)
                 and 0 < self.soft_temp_c <= self.critical_temp_c <= 100):
             raise ValueError("temperature thresholds must satisfy 0 < soft <= critical <= 100")
-        for flag in ("strict_core_tools", "emit_research_in_reasoning", "auto_heal_context"):
+        for flag in ("strict_core_tools", "emit_research_in_reasoning", "auto_heal_context", "recover_reasoning_only_final"):
             if type(getattr(self, flag)) is not bool:
                 raise ValueError(f"{flag} must be a boolean")
         if self.auto_heal_context and self.max_concurrent != 1:
@@ -254,6 +255,7 @@ class EdgeConfig:
             "auto_heal_context": self.auto_heal_context,
             "emit_research_in_reasoning": self.emit_research_in_reasoning,
             "web_reasoning_effort": self.web_reasoning_effort,
+            "recover_reasoning_only_final": self.recover_reasoning_only_final,
             "default_reasoning_effort": self.default_reasoning_effort,
             "project_scope_configured": bool(self.default_project_id),
             "lock_project_scope": self.lock_project_scope,
