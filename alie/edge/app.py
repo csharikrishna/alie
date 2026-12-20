@@ -34,6 +34,44 @@ from .activity import ResearchActivity
 from .workstation import CompletionObserver, compact_tools, prompt_breakdown
 
 _SCOPE_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_OLLAMA_CTX_RE = re.compile(r"request \((\d+) tokens\) exceeds the available context size \((\d+) tokens\)")
+
+
+def _context_mismatch_message(model: str | None, actual: int, expected: int) -> str:
+    label = model or "model"
+    return (
+        f"Ollama loaded '{label}' with context_length={actual}, "
+        f"but ALIE Edge requires {expected}. Quit Ollama Desktop and restart "
+        "with start-ollama-salieri.ps1 -Profile 16k-q8."
+    )
+
+
+def _rewrite_upstream_ctx_mismatch(
+    status_code: int,
+    body: bytes | None,
+    *,
+    model: str | None,
+    expected_window: int,
+) -> JSONResponse | None:
+    """Convert Ollama context-window drift (e.g. 8192 vs 16384) to 503.
+
+    Prevents OpenCode Web from entering an infinite auto-compaction loop when
+    Ollama Desktop silently reloads a model with a smaller default context.
+    """
+    if status_code != 400 or not body:
+        return None
+    text = body.decode("utf-8", errors="ignore")
+    match = _OLLAMA_CTX_RE.search(text)
+    if not match:
+        return None
+    actual_ctx = int(match.group(2))
+    if actual_ctx >= expected_window:
+        return None
+    return _error_response(
+        503,
+        _context_mismatch_message(model, actual_ctx, expected_window),
+        error_type="upstream_context_mismatch",
+    )
 
 
 def _extract_bearer_token(request: Request) -> str | None:
@@ -487,6 +525,17 @@ def create_edge_app(
         body: dict[str, Any] = {"ready": is_ready, "upstream": upstream}
         if gov_info:
             body["governor"] = gov_info
+        loaded_fn = getattr(edge_provider, "loaded_models", None)
+        if callable(loaded_fn):
+            loaded = await loaded_fn()
+            if loaded:
+                body["loaded_models"] = loaded
+                mismatches = {name: ctx for name, ctx in loaded.items() if ctx < config.context_window}
+                if mismatches:
+                    body["context_mismatch"] = True
+                    body["context_mismatches"] = mismatches
+                    body["ready"] = False
+                    is_ready = False
         return JSONResponse(status_code=200 if is_ready else 503, content=body)
 
     @app.get("/v1/models", dependencies=[Depends(require_auth)])
@@ -518,6 +567,7 @@ def create_edge_app(
         model = payload.get("model") if isinstance(payload.get("model"), str) else None
         messages = payload.get("messages")
         route_name: str | None = None
+        research_trace: str | None = None
 
         def context_left(candidate: dict[str, Any]) -> int:
             return remaining_context(candidate, window=config.context_window,
@@ -564,8 +614,45 @@ def create_edge_app(
             })
             return _error_response(400, "Estimated context limit exceeded. Compact the session or reduce tool/file context.", "context_length_exceeded")
 
+        # Safeguard: detect Ollama Desktop silently reloading a smaller context
+        # (e.g. 8192 instead of 16384), attempt one automatic HTTP reload at
+        # config.context_window, and fail with 503 if it still mismatches so
+        # OpenCode Web never enters an infinite auto-compaction loop on HTTP 400.
+        ctx_fn = getattr(edge_provider, "loaded_context_length", None)
+        if callable(ctx_fn) and model:
+            loaded_ctx = await ctx_fn(model)
+            if isinstance(loaded_ctx, int) and 0 < loaded_ctx < config.context_window:
+                heal_fn = getattr(edge_provider, "ensure_context_length", None)
+                if callable(heal_fn):
+                    healed_ctx = await heal_fn(model, config.context_window)
+                    if isinstance(healed_ctx, int) and healed_ctx >= config.context_window:
+                        loaded_ctx = healed_ctx
+                if loaded_ctx < config.context_window and (
+                    forwarded_estimate + output + config.context_safety_tokens > loaded_ctx
+                ):
+                    metrics.requests_rejected += 1
+                    metrics.record({
+                        "request_id": request_id,
+                        "model": model,
+                        "project_id": project_id,
+                        "stream": is_stream,
+                        "status_code": 503,
+                        "rejected": True,
+                        "reason": "upstream_context_mismatch",
+                        "loaded_context_length": loaded_ctx,
+                        "expected_context_window": config.context_window,
+                        "context": breakdown,
+                        "saved_prompt_tokens_est": saved,
+                        "total_ms": round((time.perf_counter() - started) * 1000, 2),
+                    })
+                    return _error_response(
+                        503,
+                        _context_mismatch_message(model, loaded_ctx, config.context_window),
+                        error_type="upstream_context_mismatch",
+                    )
+
         async def prepare_payload(lease: Any) -> None:
-            nonlocal messages, payload, route_name
+            nonlocal messages, payload, route_name, research_trace
             pressure = getattr(lease, "pressure", None)
             base_event["pressure_bypass"] = pressure == "soft" and (
                 config.enable_web_rag or config.enable_memory)
@@ -639,9 +726,10 @@ def create_edge_app(
                         if isinstance(edge_webrag, AdaptiveWebRAG):
                             kwargs["progress"] = lambda event: activity.record(project_id, session_id, request_id, event)
                         records = await asyncio.to_thread(edge_webrag.retrieve, user_query, **kwargs)
+                        research_ms = round((time.perf_counter() - research_started) * 1000, 1)
                         activity.record(project_id, session_id, request_id, {
                             "phase": "finished", "status": "ok" if records else "no_evidence",
-                            "count": len(records), "elapsed_ms": round((time.perf_counter()-research_started)*1000, 1),
+                            "count": len(records), "elapsed_ms": research_ms,
                             "sources": [{"url": rec.source_url, "kind": rec.evidence_kind, "provider": rec.provider} for rec in records],
                         })
                         if records:
@@ -653,6 +741,12 @@ def create_edge_app(
                                     payload = candidate
                                     messages = payload["messages"]
                                     base_event["evidence_records"] = count
+                                    lines = [f"[ALIE Web Research • {research_ms:.0f} ms • {count} sources]"]
+                                    for rec in records[:count]:
+                                        prov = getattr(rec, "provider", "web")
+                                        kind = getattr(rec, "evidence_kind", "snippet")
+                                        lines.append(f"• {prov} ({kind}): {rec.source_url}")
+                                    research_trace = "\n".join(lines) + "\n\n"
                                     break
                     if not base_event.get("evidence_records"):
                         candidate = {**payload, "messages": _inject_user_context(
@@ -746,6 +840,12 @@ def create_edge_app(
                 _record_gov_failure()
             else:
                 _record_gov_success()
+            rewritten = _rewrite_upstream_ctx_mismatch(
+                resp.status_code, resp.body, model=model, expected_window=config.context_window
+            )
+            if rewritten is not None:
+                metrics.record({**base_event, "status_code": 503, "reason": "upstream_context_mismatch", "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+                return rewritten
             observer = CompletionObserver()
             if resp.status_code == 200:
                 observer.nonstream(resp.body)
@@ -807,9 +907,15 @@ def create_edge_app(
             metrics.record({**base_event, "status_code": resp_obj.status_code, "reason": exc.reason, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             return resp_obj
         except UpstreamError as exc:
+            rewritten = _rewrite_upstream_ctx_mismatch(
+                exc.status_code, exc.body, model=model, expected_window=config.context_window
+            )
+            await _cleanup_stream()
+            if rewritten is not None:
+                metrics.record({**base_event, "status_code": 503, "reason": "upstream_context_mismatch", "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+                return rewritten
             if exc.status_code >= 500:
                 _record_gov_failure()
-            await _cleanup_stream()
             metrics.record({**base_event, "status_code": exc.status_code, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
             return _upstream_error_response(exc)
         except asyncio.CancelledError:
@@ -827,6 +933,18 @@ def create_edge_app(
             status_code = 200
             observer = CompletionObserver()
             try:
+                if research_trace:
+                    trace_event = {
+                        "id": f"alie-research-{request_id}",
+                        "object": "chat.completion.chunk",
+                        "model": model or "",
+                        "choices": [{
+                            "index": 0,
+                            "delta": {"role": "assistant", "reasoning_content": research_trace},
+                            "finish_reason": None,
+                        }],
+                    }
+                    yield f"data: {json.dumps(trace_event, ensure_ascii=False, separators=(',', ':'))}\n\n".encode("utf-8")
                 async for chunk in sse_with_keepalive(upstream_iter, config.sse_keepalive_s):
                     if ttft_ms is None and not chunk.startswith(b":"):
                         ttft_ms = round((time.perf_counter() - started) * 1000, 2)

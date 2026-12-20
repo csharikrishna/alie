@@ -213,3 +213,135 @@ def test_zero_web_budget_is_valid_and_does_not_fetch():
     with TestClient(create_edge_app(config, p, governor(), webrag=rag)) as client:
         assert client.post("/v1/chat/completions", json=ask("latest Python version")).status_code == 200
         assert calls == []
+
+
+def test_proactive_upstream_context_mismatch_returns_503_not_400():
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": [
+                {"name": "qwen3.5-4b-salieri:q4_k_m", "model": "qwen3.5-4b-salieri:q4_k_m", "context_length": 8192}
+            ]})
+        if req.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "qwen3.5-4b-salieri:q4_k_m"}]})
+        if req.url.path == "/api/generate":
+            # Simulate auto-heal failing; gateway must still refuse with 503.
+            return httpx.Response(500, json={"error": "reload failed"})
+        raise AssertionError(f"Should not forward oversized request to Ollama: {req.url}")
+
+    cfg = EdgeConfig(context_window=16384, default_output_tokens=1024, context_safety_tokens=512)
+    p = provider(cfg, handler)
+    with TestClient(create_edge_app(cfg, p, governor())) as client:
+        ready = client.get("/ready")
+        assert ready.status_code == 503
+        assert ready.json()["context_mismatch"] is True
+        assert ready.json()["context_mismatches"] == {"qwen3.5-4b-salieri:q4_k_m": 8192}
+
+        big_prompt = "x" * 34000  # ~8,500 est tokens: fits 16384, overflows 8192
+        resp = client.post("/v1/chat/completions", json={
+            "model": "qwen3.5-4b-salieri:q4_k_m",
+            "stream": True,
+            "messages": [{"role": "user", "content": big_prompt}],
+        })
+        assert resp.status_code == 503
+        assert resp.json()["error"]["type"] == "upstream_context_mismatch"
+        assert "8192" in resp.json()["error"]["message"]
+        assert "16384" in resp.json()["error"]["message"]
+
+
+def test_reactive_ollama_context_mismatch_rewritten_to_503():
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": []})
+        return httpx.Response(
+            400,
+            json={"error": {"message": "request (9169 tokens) exceeds the available context size (8192 tokens), try increasing it"}},
+        )
+
+    cfg = EdgeConfig(context_window=16384)
+    p = provider(cfg, handler)
+    with TestClient(create_edge_app(cfg, p, governor())) as client:
+        resp = client.post("/v1/chat/completions", json={
+            "model": "qwen3.5-4b-salieri:q4_k_m",
+            "stream": True,
+            "messages": [{"role": "user", "content": "hi"}],
+        })
+        assert resp.status_code == 503
+        assert resp.json()["error"]["type"] == "upstream_context_mismatch"
+        assert "8192" in resp.json()["error"]["message"]
+
+
+def test_genuine_context_overflow_at_expected_window_stays_400():
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": []})
+        return httpx.Response(
+            400,
+            json={"error": {"message": "request (17000 tokens) exceeds the available context size (16384 tokens), try increasing it"}},
+        )
+
+    cfg = EdgeConfig(context_window=16384)
+    p = provider(cfg, handler)
+    with TestClient(create_edge_app(cfg, p, governor())) as client:
+        resp = client.post("/v1/chat/completions", json={
+            "model": "qwen3.5-4b-salieri:q4_k_m",
+            "stream": False,
+            "messages": [{"role": "user", "content": "hi"}],
+        })
+        assert resp.status_code == 400
+
+
+def test_loaded_context_matching_window_stays_ready_and_passes_through():
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": [
+                {"name": "qwen3.5-4b-salieri:q4_k_m", "model": "qwen3.5-4b-salieri:q4_k_m", "context_length": 16384}
+            ]})
+        if req.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "qwen3.5-4b-salieri:q4_k_m"}]})
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "OK"}}]})
+
+    cfg = EdgeConfig(context_window=16384)
+    p = provider(cfg, handler)
+    with TestClient(create_edge_app(cfg, p, governor())) as client:
+        ready = client.get("/ready")
+        assert ready.status_code == 200
+        assert ready.json().get("context_mismatch") is None
+        resp = client.post("/v1/chat/completions", json={
+            "model": "qwen3.5-4b-salieri:q4_k_m",
+            "stream": False,
+            "messages": [{"role": "user", "content": "hi"}],
+        })
+        assert resp.status_code == 200
+
+
+def test_auto_heal_reloads_ollama_to_expected_context_and_succeeds():
+    state = {"ctx": 8192, "reloads": 0}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": [
+                {"name": "qwen3.5-4b-salieri:q4_k_m", "model": "qwen3.5-4b-salieri:q4_k_m", "context_length": state["ctx"]}
+            ]})
+        if req.url.path == "/api/generate":
+            body = json.loads(req.content.decode("utf-8"))
+            assert body["options"]["num_ctx"] == 16384
+            state["ctx"] = 16384
+            state["reloads"] += 1
+            return httpx.Response(200, json={"done": True})
+        if req.url.path == "/v1/chat/completions":
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "HEALED"}}]})
+        return httpx.Response(404)
+
+    cfg = EdgeConfig(context_window=16384, default_output_tokens=1024, context_safety_tokens=512)
+    p = provider(cfg, handler)
+    with TestClient(create_edge_app(cfg, p, governor())) as client:
+        big_prompt = "x" * 34000
+        resp = client.post("/v1/chat/completions", json={
+            "model": "qwen3.5-4b-salieri:q4_k_m",
+            "stream": False,
+            "messages": [{"role": "user", "content": big_prompt}],
+        })
+        assert resp.status_code == 200
+        assert resp.json()["choices"][0]["message"]["content"] == "HEALED"
+        assert state["reloads"] == 1
+        assert state["ctx"] == 16384
