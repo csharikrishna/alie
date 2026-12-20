@@ -18,6 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=str, default=None, help="Path to YAML config file.")
     parser.add_argument("--host", type=str, default=None, help="Bind host (default: 127.0.0.1).")
     parser.add_argument("--port", type=int, default=None, help="Bind port (default: 8000).")
+    parser.add_argument("--context-window", type=int, default=None, help="Expected upstream context window.")
     parser.add_argument("--upstream", type=str, default=None, help="Upstream OpenAI-compatible base URL.")
     parser.add_argument("--offline", action="store_true", default=None, help="Force offline mode (disables outbound web).")
     parser.add_argument("--enable-web-rag", action="store_true", default=None, help="Enable opt-in Web-RAG hook.")
@@ -33,6 +34,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     overrides = {
         "host": args.host,
         "port": args.port,
+        "context_window": args.context_window,
         "upstream_base_url": args.upstream,
         "offline_mode": True if args.offline else None,
         "enable_web_rag": True if args.enable_web_rag else None,

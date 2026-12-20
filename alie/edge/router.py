@@ -50,6 +50,12 @@ _SECRET_SCRUB_RE = re.compile(
 )
 
 
+def factual_web_turn(query: str) -> bool:
+    """Conservative guard for optional low-reasoning web responses."""
+    return bool(query and '```' not in query and not _FILE_REF_RE.search(query)
+                and not _CODING_TASK_RE.search(query))
+
+
 def _message_text(content: Any) -> str:
     if isinstance(content, str):
         return content

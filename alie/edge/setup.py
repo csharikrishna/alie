@@ -14,6 +14,7 @@ import yaml
 from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY
 from .opencode_research import render_research_tool
 from .browser_panel import write_browser_panel
+from .ollama_context import check_model_context
 
 _CORE_TOOLS = ("read", "glob", "grep", "edit", "write", "bash")
 _DISABLED = ("webfetch", "websearch", "todowrite", "todoread", "task", "skill", "patch", "apply_patch", "question", "lsp")
@@ -54,6 +55,11 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
     if visible_search:
         agent_prompt += (" For requests requiring current or online information, call alie_web_search once "
                          "with a short public query, wait for evidence, cite source URLs and admit if unavailable.")
+    permissions = {"*": "deny" if config.strict_core_tools else "ask",
+                   **dict.fromkeys(("read", "glob", "grep"), "allow"),
+                   **dict.fromkeys(("edit", "write", "bash"), "ask"),
+                   **dict.fromkeys(_DISABLED, "deny"), "search_*": "deny", "external_directory": "deny",
+                   **({"alie_web_search": "ask"} if visible_search else {})}
     return {
         "$schema": "https://opencode.ai/config.json",
         "enabled_providers": ["alie"],
@@ -65,13 +71,13 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
                                 "limit": {"context": config.context_window, "output": config.default_output_tokens}}},
         }},
         "agent": {"title": {"disable": True}, "summary": {"disable": True},
-                  **({"build": {"prompt": agent_prompt}} if lean_agent else {})},
-        "tools": {**dict.fromkeys(_CORE_TOOLS, True), **dict.fromkeys(_DISABLED, False),
-                  **({"alie_web_search": True} if visible_search else {})},
-        "permission": {"*": "ask", **dict.fromkeys(("read", "glob", "grep"), "allow"),
-                       **dict.fromkeys(_DISABLED, "deny"), "external_directory": "deny",
-                       **({"alie_web_search": "ask"} if visible_search else {})},
-        "mcp": {"search": {"enabled": False}},
+                  **({"build": {**({"prompt": agent_prompt} if lean_agent else {}),
+                                  **({"permission": permissions} if config.strict_core_tools else {})}}
+                     if lean_agent or config.strict_core_tools else {})},
+        **({"tools": {**dict.fromkeys(_CORE_TOOLS, True), **dict.fromkeys(_DISABLED, False),
+                      **({"alie_web_search": True} if visible_search else {})}} if not config.strict_core_tools else {}),
+        "permission": permissions,
+        "mcp": {"search": {"type": "local", "command": ["python", "-c", "raise SystemExit('ALIE search MCP disabled')"], "enabled": False}},
         "compaction": {"auto": True, "prune": True, "reserved": min(2048, config.context_window // 4)},
         "share": "disabled", "autoupdate": False,
     }
@@ -98,6 +104,11 @@ def main() -> int:
     parser.add_argument("--memory", action="store_true")
     parser.add_argument("--session-id", help="Only set for a dedicated single-conversation gateway; otherwise leave unset.")
     parser.add_argument("--compact-tools", action="store_true")
+    parser.add_argument("--strict-core-tools", action="store_true", help="Opt in to six core tool schemas and deny other model tool offers.")
+    parser.add_argument("--check-ollama-ctx", action="store_true", help="Verify explicit Modelfile num_ctx before setup.")
+    parser.add_argument("--fix-ollama-ctx", action="store_true", help="Create a separate local context alias if needed; never overwrite original.")
+    parser.add_argument("--web-reasoning-effort", choices=("none", "low", "medium", "high"))
+    parser.add_argument("--no-research-thinking-trace", action="store_true")
     parser.add_argument("--lean-agent", action="store_true", help="OpenCode v1: replace provider base prompt with concise local coding instructions.")
     parser.add_argument("--reasoning-effort", choices=("none", "low", "medium", "high"))
     parser.add_argument("--auth", action="store_true", help="Read gateway key from ALIE_EDGE_API_KEY (never write key).")
@@ -123,6 +134,8 @@ def main() -> int:
         "research_page_fetch": not args.snippets_only, "research_force_tool_choice": args.force_research_tool,
         "enable_memory": args.memory, "memory_db_path": str(state / "memory.sqlite") if args.memory else None,
         "compact_tool_descriptions": args.compact_tools, "default_reasoning_effort": args.reasoning_effort,
+        "strict_core_tools": args.strict_core_tools, "web_reasoning_effort": args.web_reasoning_effort,
+        "emit_research_in_reasoning": not args.no_research_thinking_trace,
     }
     try:
         config = EdgeConfig(**cfg)
@@ -138,6 +151,14 @@ def main() -> int:
     create_panel = config.enable_web_rag and not args.no_browser_panel
     if profile_path.exists() or config_path.exists() or (visible_search and tool_path.exists()) or (create_panel and panel_path.exists()):
         parser.error(f"existing profile in {state}; choose a different --state-dir or back up the files first")
+    if args.check_ollama_ctx or args.fix_ollama_ctx:
+        try:
+            selected = check_model_context(config, model, fix=args.fix_ollama_ctx)
+            if selected != model:
+                print(f"Using explicitly requested context alias: {selected} (original {model} unchanged)")
+            model = selected
+        except (ValueError, httpx.HTTPError) as exc:
+            parser.error(str(exc))
     # Exclusive creation; never overwrite an existing config or project file.
     with config_path.open("x", encoding="utf-8") as handle:
         yaml.safe_dump(cfg, handle, sort_keys=False)
@@ -165,6 +186,7 @@ def main() -> int:
     if create_panel:
         print(f"4. Optional live panel: Chrome/Edge Extensions > Developer mode > Load unpacked: {panel_path}")
     print("Existing OpenCode settings/plugins may merge; check the effective tool list. Start a fresh chat.")
+    print("Other global MCP servers/plugins may still initialize; disable unwanted entries in their owning configuration.")
     return 0
 
 

@@ -224,8 +224,7 @@ def test_proactive_upstream_context_mismatch_returns_503_not_400():
         if req.url.path == "/api/tags":
             return httpx.Response(200, json={"models": [{"name": "qwen3.5-4b-salieri:q4_k_m"}]})
         if req.url.path == "/api/generate":
-            # Simulate auto-heal failing; gateway must still refuse with 503.
-            return httpx.Response(500, json={"error": "reload failed"})
+            pytest.fail("Default context check must never reload the model")
         raise AssertionError(f"Should not forward oversized request to Ollama: {req.url}")
 
     cfg = EdgeConfig(context_window=16384, default_output_tokens=1024, context_safety_tokens=512)
@@ -332,7 +331,7 @@ def test_auto_heal_reloads_ollama_to_expected_context_and_succeeds():
             return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "HEALED"}}]})
         return httpx.Response(404)
 
-    cfg = EdgeConfig(context_window=16384, default_output_tokens=1024, context_safety_tokens=512)
+    cfg = EdgeConfig(context_window=16384, default_output_tokens=1024, context_safety_tokens=512, auto_heal_context=True)
     p = provider(cfg, handler)
     with TestClient(create_edge_app(cfg, p, governor())) as client:
         big_prompt = "x" * 34000

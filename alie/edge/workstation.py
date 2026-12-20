@@ -62,7 +62,36 @@ def compact_tools(payload: dict[str, Any]) -> tuple[dict[str, Any], int]:
     return ({**payload, "tools": compacted}, changed) if changed else (payload, 0)
 
 
-def prompt_breakdown(payload: dict[str, Any]) -> dict[str, int]:
+CORE_TOOL_NAMES = frozenset(_TOOLS)
+
+
+def restrict_core_tools(payload: dict[str, Any], *, visible_search: bool = False) -> tuple[dict[str, Any], int]:
+    """Narrow the offered tool list only; client approvals remain authoritative."""
+    allowed = CORE_TOOL_NAMES | ({"alie_web_search"} if visible_search else set())
+    if payload.get("functions") or payload.get("function_call") is not None:
+        raise ValueError("Legacy function schemas are not supported in strict core tool mode")
+    tools = payload.get("tools", [])
+    if not isinstance(tools, list):
+        raise ValueError("tools must be a list")
+    kept = []
+    for entry in tools:
+        fn = entry.get("function") if isinstance(entry, dict) and entry.get("type") == "function" else None
+        name = fn.get("name") if isinstance(fn, dict) else None
+        if isinstance(name, str) and name in allowed:
+            kept.append(entry)
+    choice = payload.get("tool_choice")
+    if isinstance(choice, dict):
+        fn = choice.get("function")
+        name = fn.get("name") if isinstance(fn, dict) else None
+        if not any(t["function"]["name"] == name for t in kept):
+            raise ValueError("Named tool_choice is not available in strict core tool mode")
+    elif choice == "required" and not kept:
+        raise ValueError("Required tool_choice has no enabled tools")
+    count = len(tools) - len(kept)
+    return ({**payload, "tools": kept}, count) if count else (payload, 0)
+
+
+def prompt_breakdown(payload: dict[str, Any]) -> dict[str, Any]:
     """Estimated component costs, not exact additive tokenizer accounting."""
     def tokens(value: Any) -> int:
         return (len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) + 3) // 4
@@ -70,7 +99,17 @@ def prompt_breakdown(payload: dict[str, Any]) -> dict[str, int]:
     messages = payload.get("messages")
     messages = messages if isinstance(messages, list) else []
     system = [m for m in messages if isinstance(m, dict) and m.get("role") in ("system", "developer")]
+    tools = payload.get("tools", [])
+    tool_costs = []
+    for entry in (tools[:64] if isinstance(tools, list) else []):
+        fn = entry.get("function") if isinstance(entry, dict) else None
+        name = fn.get("name") if isinstance(fn, dict) else None
+        # Names are protocol identifiers, never descriptions or argument values.
+        name = name if isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name) else "[unknown]"
+        tool_costs.append({"name": name, "tokens_est": tokens(entry)})
     return {
+        "tool_costs": tool_costs,
+        "system_message_costs": [tokens(m) for m in system[:64]],
         "system_tokens_est": tokens(system),
         "history_tokens_est": tokens([m for m in messages if not (isinstance(m, dict) and m.get("role") in ("system", "developer"))]),
         "tool_tokens_est": tokens(payload.get("tools", [])) + tokens(payload.get("functions", [])),

@@ -18,6 +18,10 @@ from alie.edge.router import StateGateRouter
 from alie.edge.webrag import AdaptiveWebRAG
 
 
+def _governor():
+    return ResourceGovernor(probe_fn=lambda: {"ram_free_mib": 6000, "vram_free_mib": 900, "gpu_temp_c": 65})
+
+
 def _provider_with_transport(config: EdgeConfig, handler) -> OllamaProvider:
     prov = OllamaProvider(config)
     asyncio.run(prov.aclose())
@@ -58,7 +62,7 @@ def test_health_ready_models_and_bearer_auth():
 
     cfg = EdgeConfig(gateway_api_key='edge-test-token')
     prov = _provider_with_transport(cfg, handler)
-    app = create_edge_app(cfg, provider=prov)
+    app = create_edge_app(cfg, provider=prov, governor=_governor())
 
     with TestClient(app) as client:
         assert client.get('/health').status_code == 200
@@ -102,7 +106,7 @@ def test_non_streaming_passthrough_preserves_tools_reasoning_usage_and_unknown_f
 
     cfg = EdgeConfig()
     prov = _provider_with_transport(cfg, handler)
-    app = create_edge_app(cfg, provider=prov)
+    app = create_edge_app(cfg, provider=prov, governor=_governor())
 
     req_body = {
         'model': 'qwen3.5-4b-salieri:q4_k_m',
@@ -150,7 +154,7 @@ def test_streaming_sse_preserves_fragmented_tool_calls_finish_reason_and_done():
 
     cfg = EdgeConfig(sse_keepalive_s=0.0)
     prov = _provider_with_transport(cfg, handler)
-    app = create_edge_app(cfg, provider=prov)
+    app = create_edge_app(cfg, provider=prov, governor=_governor())
 
     with TestClient(app) as client:
         resp = client.post(
@@ -178,7 +182,7 @@ def test_upstream_4xx_and_5xx_passthrough():
 
     cfg = EdgeConfig()
     prov = _provider_with_transport(cfg, handler)
-    app = create_edge_app(cfg, provider=prov)
+    app = create_edge_app(cfg, provider=prov, governor=_governor())
 
     with TestClient(app) as client:
         r404 = client.post('/v1/chat/completions', json={'model': 'missing', 'messages': [{'role': 'user', 'content': 'hi'}]})
@@ -218,7 +222,7 @@ def test_stream_cancellation_closes_upstream_and_releases_slot():
 
     async def _run():
         cfg = EdgeConfig(max_concurrent=1, sse_keepalive_s=0.0)
-        app = create_edge_app(cfg, provider=HangingProvider())
+        app = create_edge_app(cfg, provider=HangingProvider(), governor=_governor())
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
             async with client.stream(
                 'POST',

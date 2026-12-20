@@ -13,7 +13,7 @@ import httpx
 
 from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY
 from .context import estimate_prompt_tokens
-from .workstation import compact_tools
+from .workstation import compact_tools, restrict_core_tools
 
 
 def fixture() -> dict:
@@ -60,6 +60,28 @@ def synthetic(runs: int) -> dict:
             "before_tokens_est": before, "after_tokens_est": after,
             "saved_tokens_est": before - after,
             "median_compaction_and_estimate_us": round(statistics.median(samples), 2)}
+
+
+def strict_synthetic(runs: int) -> dict:
+    """Eleven synthetic tools, not a captured OpenCode request."""
+    payload = fixture()
+    for name in ("task", "skill", "question", "custom_mcp", "webfetch"):
+        payload["tools"].append({"type": "function", "function": {
+            "name": name, "description": "unused description " * 80,
+            "parameters": {"type": "object"}}})
+    before = estimate_prompt_tokens(payload)
+    compact_only = estimate_prompt_tokens(compact_tools(payload)[0])
+    samples = []
+    for _ in range(runs):
+        start = time.perf_counter_ns()
+        filtered, removed = restrict_core_tools(payload)
+        compacted, changed = compact_tools(filtered)
+        after = estimate_prompt_tokens(compacted)
+        samples.append((time.perf_counter_ns() - start) / 1000)
+    return {"kind": "synthetic_eleven_tools", "runs": runs, "before_tokens_est": before,
+            "compact_only_tokens_est": compact_only, "strict_and_compact_tokens_est": after,
+            "tools_removed": removed, "tools_compacted": changed,
+            "median_filter_compact_estimate_us": round(statistics.median(samples), 2)}
 
 
 def source_components(checkout: Path) -> dict:
@@ -129,6 +151,7 @@ async def mock_pairs(runs: int) -> dict:
 def measure(client: httpx.Client, base: str, payload: dict, key: str | None) -> dict:
     start = time.perf_counter()
     first = None
+    first_research_trace = None
     chunks = []
     usage = {}
     finished = False
@@ -144,6 +167,10 @@ def measure(client: httpx.Client, base: str, payload: dict, key: str | None) -> 
                 finished = True
                 break
             obj = json.loads(data)
+            if str(obj.get("id", "")).startswith("alie-research-"):
+                if first_research_trace is None:
+                    first_research_trace = time.perf_counter()
+                continue
             if obj.get("usage"):
                 usage = {k: v for k, v in obj["usage"].items() if k in ("prompt_tokens", "completion_tokens", "total_tokens")}
             for choice in obj.get("choices", []):
@@ -156,6 +183,7 @@ def measure(client: httpx.Client, base: str, payload: dict, key: str | None) -> 
                     chunks.append(delta["content"])
         saved = response.headers.get("x-alie-prompt-saved-est")
     return {"ttft_ms": round((first - start) * 1000, 2) if first else None,
+            "research_trace_ms": round((first_research_trace-start)*1000, 2) if first_research_trace else None,
             "total_ms": round((time.perf_counter() - start) * 1000, 2),
             "usage": usage, "done": finished,
             "expected_answer": "".join(chunks).strip() == "READY" and not tool_called,
@@ -165,6 +193,7 @@ def measure(client: httpx.Client, base: str, payload: dict, key: str | None) -> 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--synthetic", action="store_true", help="CPU-only; no inference or network.")
+    parser.add_argument("--strict-synthetic", action="store_true", help="Eleven synthetic tool schemas; strict filtering plus compaction.")
     parser.add_argument("--mock", action="store_true", help="CPU-only mock provider and ASGI comparison (no TCP/GPU).")
     parser.add_argument("--opencode-source", type=Path, help="Estimate static components from an existing OpenCode v1 source checkout (no network).")
     parser.add_argument("--model")
@@ -180,6 +209,9 @@ def main() -> int:
         return 0
     if args.opencode_source:
         print(json.dumps(source_components(args.opencode_source), indent=2))
+        return 0
+    if args.strict_synthetic:
+        print(json.dumps(strict_synthetic(args.runs), indent=2))
         return 0
     if args.synthetic:
         print(json.dumps(synthetic(args.runs), indent=2))

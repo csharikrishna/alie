@@ -66,6 +66,9 @@ class EdgeConfig:
     searxng_url: str | None = None
     parallel_search: bool = False
     research_force_tool_choice: bool = False
+    emit_research_in_reasoning: bool = True
+    web_reasoning_effort: str | None = None
+    auto_heal_context: bool = False
     enable_memory: bool = False
     enable_knowledge: bool = False
 
@@ -93,6 +96,7 @@ class EdgeConfig:
 
     # Explicit, workstation-only prompt optimization.
     compact_tool_descriptions: bool = False
+    strict_core_tools: bool = False
     default_reasoning_effort: str | None = None
 
     # Context / evidence budgets
@@ -155,6 +159,13 @@ class EdgeConfig:
         if not (math.isfinite(self.soft_temp_c) and math.isfinite(self.critical_temp_c)
                 and 0 < self.soft_temp_c <= self.critical_temp_c <= 100):
             raise ValueError("temperature thresholds must satisfy 0 < soft <= critical <= 100")
+        for flag in ("strict_core_tools", "emit_research_in_reasoning", "auto_heal_context"):
+            if type(getattr(self, flag)) is not bool:
+                raise ValueError(f"{flag} must be a boolean")
+        if self.auto_heal_context and self.max_concurrent != 1:
+            raise ValueError("auto_heal_context requires max_concurrent=1")
+        if self.web_reasoning_effort not in (None, "none", "low", "medium", "high"):
+            raise ValueError("invalid web_reasoning_effort")
         if self.default_reasoning_effort not in (None, "none", "low", "medium", "high"):
             raise ValueError("invalid default_reasoning_effort")
         if self.trust_opencode_session_header and not self.lock_project_scope:
@@ -239,6 +250,10 @@ class EdgeConfig:
             "soft_temp_c": self.soft_temp_c,
             "critical_temp_c": self.critical_temp_c,
             "compact_tool_descriptions": self.compact_tool_descriptions,
+            "strict_core_tools": self.strict_core_tools,
+            "auto_heal_context": self.auto_heal_context,
+            "emit_research_in_reasoning": self.emit_research_in_reasoning,
+            "web_reasoning_effort": self.web_reasoning_effort,
             "default_reasoning_effort": self.default_reasoning_effort,
             "project_scope_configured": bool(self.default_project_id),
             "lock_project_scope": self.lock_project_scope,
