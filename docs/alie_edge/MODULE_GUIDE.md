@@ -50,6 +50,7 @@ Concise map of every module in `alie/edge/`, `scripts/edge/`, `config/opencode_p
 | `research.py` | `ParallelResearch`, pinned-HTTPS collectors, HTML paragraph extraction, Wikipedia extracts, history pruning |
 | `parallel_mcp.py` | Optional anonymous hosted MCP research client (explicit opt-in) |
 | `opencode_research.py` | Generates optional OpenCode native `alie_web_search` tool wrapper |
+| `opencode_models.py` | Generates optional OpenCode native `alie_models` tool wrapper (HF inspect, VRAM fit, slot list, gated pull) |
 | `browser_panel.py` | Optional local browser activity panel generator |
 | `memory.py` | `ProjectMemoryStore`: workspace/project-scoped SQLite FTS5 store with secret rejection |
 
