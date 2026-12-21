@@ -1034,6 +1034,75 @@ def cmd_model(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_bench(args: argparse.Namespace) -> int:
+    """Compare Direct Ollama vs ALIE Edge side-by-side on this machine."""
+    import statistics
+    import httpx
+    from .benchmark import measure
+
+    direct_url = (args.direct or DEFAULT_UPSTREAM).rstrip("/")
+    edge_url = (args.edge or f"http://127.0.0.1:{DEFAULT_PORT}/v1").rstrip("/")
+    key = os.environ.get("ALIE_EDGE_API_KEY")
+    if args.key_file:
+        try:
+            key = _read_dpapi_key(Path(args.key_file))
+        except Exception as exc:
+            print(f"[ERROR] Could not read key file: {exc}")
+            return 1
+    payload = {
+        "model": args.model,
+        "messages": [{"role": "user", "content": "Return exactly READY. No other text."}],
+        "max_tokens": 64,
+        "temperature": 0,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+        "reasoning_effort": "none",
+    }
+    direct_samples: list[dict[str, Any]] = []
+    edge_samples: list[dict[str, Any]] = []
+    with httpx.Client(timeout=120.0, trust_env=False, follow_redirects=False) as client:
+        # Warm both paths once so comparison reflects steady-state residency.
+        for target_url, tok in ((direct_url, None), (edge_url, key)):
+            try:
+                measure(client, target_url, payload, tok)
+            except Exception as exc:
+                print(f"[ERROR] Warm-up failed for {target_url}: {exc}")
+                return 1
+        for i in range(args.runs):
+            order = [("direct", direct_url, None, direct_samples), ("edge", edge_url, key, edge_samples)]
+            if i % 2 == 1:
+                order.reverse()
+            for name, url, tok, bucket in order:
+                try:
+                    sample = measure(client, url, payload, tok)
+                    bucket.append(sample)
+                except Exception as exc:
+                    print(f"[ERROR] {name} run {i+1} failed: {exc}")
+                    return 1
+
+    def _stats(rows: list[dict[str, Any]]) -> tuple[float, float, int, int]:
+        ttfts = [r["ttft_ms"] for r in rows if r.get("ttft_ms") is not None]
+        totals = [r["total_ms"] for r in rows if r.get("total_ms") is not None]
+        cached = sum(int((r.get("usage") or {}).get("cached_tokens") or 0) for r in rows)
+        prompts = sum(int((r.get("usage") or {}).get("prompt_tokens") or 0) for r in rows)
+        return (
+            round(statistics.median(ttfts), 2) if ttfts else 0.0,
+            round(statistics.median(totals), 2) if totals else 0.0,
+            cached,
+            prompts,
+        )
+
+    d_ttft, d_tot, d_c, d_p = _stats(direct_samples)
+    e_ttft, e_tot, e_c, e_p = _stats(edge_samples)
+    print(f"ALIE Edge vs Direct Ollama ({args.model}, {args.runs} alternating warm pairs)")
+    print(f"{'Path':<10} {'Median TTFT':>14} {'Median Total':>14} {'Cached/Prompt':>16}")
+    print("-" * 58)
+    print(f"{'Direct':<10} {d_ttft:>11.2f} ms {d_tot:>11.2f} ms {f'{d_c}/{d_p}':>16}")
+    print(f"{'ALIE Edge':<10} {e_ttft:>11.2f} ms {e_tot:>11.2f} ms {f'{e_c}/{e_p}':>16}")
+    print(f"Delta TTFT: {e_ttft - d_ttft:+.2f} ms | Delta Total: {e_tot - d_tot:+.2f} ms")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="alie-edge",
@@ -1189,6 +1258,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_m_pull.add_argument("--quant", default=None, help="Optional quantization tag (e.g. Q4_K_M)")
     p_m_pull.add_argument("--upstream", default=DEFAULT_UPSTREAM)
     p_m_pull.set_defaults(func=cmd_model)
+
+    # bench
+    p_bench = sub.add_parser("bench", help="Compare Direct Ollama vs ALIE Edge side-by-side.")
+    p_bench.add_argument("--compare", action="store_true", default=True)
+    p_bench.add_argument("--model", required=True, help="Exact installed model ID.")
+    p_bench.add_argument("--direct", default=DEFAULT_UPSTREAM)
+    p_bench.add_argument("--edge", default=f"http://127.0.0.1:{DEFAULT_PORT}/v1")
+    p_bench.add_argument("--key-file", default=None)
+    p_bench.add_argument("--runs", type=int, default=3)
+    p_bench.set_defaults(func=cmd_bench)
 
     return parser
 

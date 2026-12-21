@@ -14,6 +14,7 @@ import yaml
 from .config import EdgeConfig, ENV_GATEWAY_API_KEY, ENV_UPSTREAM_API_KEY, private_remote_ipv4, valid_remote_key, split_workstation_settings
 from .opencode_research import render_research_tool
 from .opencode_models import render_models_tool
+from .opencode_memory import render_memory_tool
 from .browser_panel import write_browser_panel
 from .ollama_context import check_model_context
 from .proxy import check_runtime_context
@@ -54,6 +55,7 @@ def build_profile(
     lean_agent: bool = False,
     remote_host: str | None = None,
     model_tool: bool = False,
+    memory_tool: bool = False,
 ) -> dict[str, Any]:
     options: dict[str, Any] = {"baseURL": f"http://127.0.0.1:{config.port}/v1"}
     if remote_host is not None:
@@ -77,12 +79,15 @@ def build_profile(
     if model_tool:
         agent_prompt += (" When asked to list local models or inspect/pull a Hugging Face GGUF URL, call alie_models; "
                          "always inspect sizes and VRAM fit before pulling.")
+    if memory_tool:
+        agent_prompt += (" When the user asks to remember, recall, or delete a project decision, call alie_memory.")
     permissions = {"*": "deny" if config.strict_core_tools else "ask",
                    **dict.fromkeys(("read", "glob", "grep"), "allow"),
                    **dict.fromkeys(("edit", "write", "bash"), "ask"),
                    **dict.fromkeys(_DISABLED, "deny"), "search_*": "deny", "external_directory": "deny",
                    **({"alie_web_search": "ask"} if visible_search else {}),
-                   **({"alie_models": "ask"} if model_tool else {})}
+                   **({"alie_models": "ask"} if model_tool else {}),
+                   **({"alie_memory": "ask"} if memory_tool else {})}
     return {
         "$schema": "https://opencode.ai/config.json",
         "enabled_providers": ["alie"],
@@ -101,7 +106,8 @@ def build_profile(
                      if lean_agent or config.strict_core_tools else {})},
         **({"tools": {**dict.fromkeys(_CORE_TOOLS, True), **dict.fromkeys(_DISABLED, False),
                       **({"alie_web_search": True} if visible_search else {}),
-                      **({"alie_models": True} if model_tool else {})}} if not config.strict_core_tools else {}),
+                      **({"alie_models": True} if model_tool else {}),
+                      **({"alie_memory": True} if memory_tool else {})}} if not config.strict_core_tools else {}),
         "permission": permissions,
         "mcp": {"search": {"type": "local", "command": (["cmd.exe", "/d", "/c", "exit", "1"] if remote_host else ["python", "-c", "raise SystemExit('ALIE search MCP disabled')"]), "enabled": False}},
         "compaction": {"auto": True, "prune": True, "reserved": min(2048, config.context_window // 4)},
@@ -134,6 +140,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--force-research-tool", action="store_true", help="Force named tool_choice on routed WEB turns; enable only after verifying backend support.")
     parser.add_argument("--memory", action="store_true")
     parser.add_argument("--model-tool", action="store_true", help="Install optional native OpenCode alie_models tool (HF GGUF inspect, VRAM fit, gated pull).")
+    parser.add_argument("--memory-tool", action="store_true", help="Install optional native OpenCode alie_memory tool (scoped SQLite FTS5 save/search/delete).")
     parser.add_argument("--session-id", help="Only set for a dedicated single-conversation gateway; otherwise leave unset.")
     parser.add_argument("--compact-tools", action="store_true")
     parser.add_argument("--strict-core-tools", action="store_true", help="Opt in to six core tool schemas and deny other model tool offers.")
@@ -242,6 +249,8 @@ def main() -> int:
     tool_path = state / "tools" / "alie_web_search.js"
     model_tool_enabled = bool(args.model_tool) and args.backend == "ollama"
     model_tool_path = state / "tools" / "alie_models.js"
+    memory_tool_enabled = bool(args.memory_tool) and config.enable_memory
+    memory_tool_path = state / "tools" / "alie_memory.js"
     panel_path = state / "browser-panel"
     create_panel = config.enable_web_rag and not args.no_browser_panel and not remote
     if (
@@ -249,6 +258,7 @@ def main() -> int:
         or config_path.exists()
         or (visible_search and tool_path.exists())
         or (model_tool_enabled and model_tool_path.exists())
+        or (memory_tool_enabled and memory_tool_path.exists())
         or (create_panel and panel_path.exists())
     ):
         parser.error(f"existing profile in {state}; choose a different --state-dir or back up the files first")
@@ -268,7 +278,7 @@ def main() -> int:
         yaml.safe_dump(cfg, handle, sort_keys=False)
     try:
         with profile_path.open("x", encoding="utf-8") as handle:
-            json.dump(build_profile(config, model, auth=args.auth, lean_agent=args.lean_agent or remote, remote_host=advertised, model_tool=model_tool_enabled), handle, indent=2)
+            json.dump(build_profile(config, model, auth=args.auth, lean_agent=args.lean_agent or remote, remote_host=advertised, model_tool=model_tool_enabled, memory_tool=memory_tool_enabled), handle, indent=2)
             handle.write("\n")
         if visible_search:
             tool_path.parent.mkdir(parents=True, exist_ok=True)
@@ -279,6 +289,11 @@ def main() -> int:
             target_url = f"http://{advertised or '127.0.0.1'}:{config.port}"
             with model_tool_path.open("x", encoding="utf-8") as handle:
                 handle.write(render_models_tool(target_url, project))
+        if memory_tool_enabled:
+            memory_tool_path.parent.mkdir(parents=True, exist_ok=True)
+            target_url = f"http://{advertised or '127.0.0.1'}:{config.port}"
+            with memory_tool_path.open("x", encoding="utf-8") as handle:
+                handle.write(render_memory_tool(target_url, project))
         if create_panel:
             write_browser_panel(panel_path, gateway_port=config.port, web_port=args.opencode_port, project=project)
     except OSError:
@@ -294,12 +309,14 @@ def main() -> int:
         return 0
     print(f'1. python -m alie.edge --config "{config_path}"')
     print(f'2. PowerShell: $env:OPENCODE_CONFIG_CONTENT = Get-Content -Raw -LiteralPath \'{str(profile_path).replace(chr(39), chr(39)*2)}\'')
-    if visible_search or model_tool_enabled:
+    if visible_search or model_tool_enabled or memory_tool_enabled:
         print(f'   $env:OPENCODE_CONFIG_DIR = \'{str(state).replace(chr(39), chr(39)*2)}\'')
         if visible_search:
             print("   Native alie_web_search tool is installed in the generated configuration directory.")
         if model_tool_enabled:
             print("   Native alie_models tool is installed in the generated configuration directory.")
+        if memory_tool_enabled:
+            print("   Native alie_memory tool is installed in the generated configuration directory.")
     print(f'   Set-Location -LiteralPath \'{str(workspace).replace(chr(39), chr(39)*2)}\'; opencode web --port {args.opencode_port}')
     print(f"3. Status: http://127.0.0.1:{config.port}/dashboard")
     if create_panel:

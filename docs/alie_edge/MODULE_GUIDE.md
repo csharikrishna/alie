@@ -11,7 +11,7 @@ Concise map of every module in `alie/edge/`, `scripts/edge/`, `config/opencode_p
 |---|---|
 | `__init__.py` | Package exports and version marker |
 | `__main__.py` | Uvicorn gateway runner (`python -m alie.edge --config ...`) |
-| `cli.py` | Unified `alie-edge` CLI (`install`, `doctor`, `setup`, `start`, `stop`, `restart`, `status`/`health`, `logs`, `test`, `update`, `model`) |
+| `cli.py` | Unified `alie-edge` CLI (`install`, `doctor`, `setup`, `start`, `stop`, `restart`, `status`/`health`, `logs`, `test`, `update`, `model`, `bench`) |
 | `setup.py` | Isolated workstation & OpenCode v1 profile generator (no overwrites) |
 | `remote.py` | Paired remote host/profile validation (`load_remote_pair`) and foreground runner |
 | `rehearsal.py` | Same-machine split-workstation lab runner (Edge `8001` + OpenCode Web `4097` + temp XDG/key) |
@@ -27,7 +27,10 @@ Concise map of every module in `alie/edge/`, `scripts/edge/`, `config/opencode_p
 | `routes_research.py` | `/v1/research` (including NDJSON streaming) and `/v1/research/activity` endpoints |
 | `routes_memory.py` | `/v1/memory` CRUD endpoints (scoped SQLite FTS5) |
 | `routes_models.py` | `/v1/models/local`, `/v1/models/hf/inspect`, and streamed `/v1/models/hf/pull` |
-| `hf_models.py` | Safe HF URL parser (`huggingface.co`/`hf.co`), GGUF listing, VRAM fit badges, passive Ollama slot & streaming pull helpers |
+| `hf_models.py` | Safe HF URL parser (`huggingface.co`/`hf.co`), live Hub search, follow-up resolver, GGUF listing, VRAM fit badges, passive Ollama slot & streaming pull helpers |
+| `github_search.py` | Safe read-only GitHub repository search plus latest release & README fetcher |
+| `registry_search.py` | Safe read-only PyPI & npm latest-version lookup helper |
+| `arxiv_search.py` | Safe read-only arXiv Atom API paper search helper |
 | `dashboard.py` | Same-origin HTML workstation dashboard + HF model-slot importer (`/dashboard`) |
 | `activity.py` | Session-scoped research activity ring buffer / event model |
 
@@ -51,6 +54,7 @@ Concise map of every module in `alie/edge/`, `scripts/edge/`, `config/opencode_p
 | `parallel_mcp.py` | Optional anonymous hosted MCP research client (explicit opt-in) |
 | `opencode_research.py` | Generates optional OpenCode native `alie_web_search` tool wrapper |
 | `opencode_models.py` | Generates optional OpenCode native `alie_models` tool wrapper (HF inspect, VRAM fit, slot list, gated pull) |
+| `opencode_memory.py` | Generates optional OpenCode native `alie_memory` tool wrapper (scoped SQLite FTS5 save/search/list/delete) |
 | `browser_panel.py` | Optional local browser activity panel generator |
 | `memory.py` | `ProjectMemoryStore`: workspace/project-scoped SQLite FTS5 store with secret rejection |
 

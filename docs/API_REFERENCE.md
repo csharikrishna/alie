@@ -51,7 +51,8 @@ Default state directory: `~/.alie/edge` (override with `--state-dir`).
 | `logs [--lines 100] [--follow] [--stderr]` | Tails `edge.stdout.log` / `edge.stderr.log` |
 | `test [--mode unit\|smoke\|rehearsal] [--model ...]` | Runs Edge unit pytest, rehearsal `--smoke-only`, or full rehearsal |
 | `update` | Verifies clean git tree, runs editable reinstall with constraints, then runs `doctor` |
-| `model list\|inspect\|pull` | Passive Ollama slot listing, Hugging Face GGUF inspection w/ VRAM fit, and streamed `hf.co/...` pull |
+| `model list\|search\|inspect\|pull` | Passive Ollama slot listing, live HF Hub search, GGUF inspection w/ VRAM fit, and streamed `hf.co/...` pull |
+| `bench --compare --model <id> [--runs 3]` | Alternating warm benchmark table comparing Direct Ollama vs ALIE Edge on this GPU |
 
 ### Direct Module CLIs (Still Supported)
 - `python -m alie.edge --config <edge.yaml>` — run Uvicorn gateway directly

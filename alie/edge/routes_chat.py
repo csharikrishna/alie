@@ -17,8 +17,18 @@ from ..zcode_compat import _extract_clean_user_query
 from .activity import ResearchActivity
 from .config import EdgeConfig
 from .context import estimate_prompt_tokens, remaining_context
-from .github_search import format_github_search_evidence, is_github_query, search_github_repos
+from .arxiv_search import format_arxiv_evidence, is_arxiv_query, search_arxiv_papers
+from .github_search import (
+    extract_github_repo_slug,
+    fetch_github_release_and_readme,
+    format_github_detail_evidence,
+    format_github_search_evidence,
+    is_github_query,
+    search_github_repos,
+    wants_github_detail,
+)
 from .hf_models import format_hf_search_evidence, is_hf_query, resolve_followup_query, search_hf_models
+from .registry_search import format_registry_evidence, is_registry_query, lookup_package_from_query
 from .governor import AdmissionRejected
 from .http_helpers import (
     _SCOPE_RE,
@@ -363,28 +373,53 @@ def register_chat_routes(
                                 project_id, session_id, request_id, event
                             )
                         records = await asyncio.to_thread(edge_webrag.retrieve, user_query, **kwargs)
-                        hf_evidence_text = ""
-                        hf_trace_lines: list[str] = []
+                        extra_evidence: list[tuple[str, str, list[str]]] = []
                         if not cache_only and is_hf_query(user_query):
                             try:
                                 hf_res = await search_hf_models(user_query, limit=6, timeout_s=4.0)
-                                hf_evidence_text = format_hf_search_evidence(hf_res)
-                                for row in (hf_res.get("results") or [])[:5]:
-                                    hf_trace_lines.append(f"• huggingface_hub (live_api): {row['url']}")
+                                hf_text = format_hf_search_evidence(hf_res)
+                                hf_lines = [f"• huggingface_hub (live_api): {row['url']}" for row in (hf_res.get("results") or [])[:5]]
+                                if hf_text:
+                                    extra_evidence.append(("ALIE Hugging Face Hub", hf_text, hf_lines))
                             except Exception:
-                                hf_evidence_text = ""
-                                hf_trace_lines = []
-                        gh_evidence_text = ""
-                        gh_trace_lines: list[str] = []
+                                pass
                         if not cache_only and is_github_query(user_query):
                             try:
                                 gh_res = await search_github_repos(user_query, limit=5, timeout_s=4.0)
-                                gh_evidence_text = format_github_search_evidence(gh_res)
-                                for row in (gh_res.get("results") or [])[:5]:
-                                    gh_trace_lines.append(f"• github (live_api): {row['url']}")
+                                gh_text = format_github_search_evidence(gh_res)
+                                gh_lines = [f"• github (live_api): {row['url']}" for row in (gh_res.get("results") or [])[:5]]
+                                if gh_text:
+                                    extra_evidence.append(("ALIE GitHub", gh_text, gh_lines))
                             except Exception:
-                                gh_evidence_text = ""
-                                gh_trace_lines = []
+                                pass
+                        if not cache_only and wants_github_detail(user_query):
+                            slug = extract_github_repo_slug(user_query)
+                            if slug:
+                                try:
+                                    detail = await fetch_github_release_and_readme(slug[0], slug[1], timeout_s=4.0)
+                                    detail_text = format_github_detail_evidence(detail)
+                                    if detail_text:
+                                        rel_url = (detail.get("release") or {}).get("url") or detail["url"]
+                                        extra_evidence.append(("ALIE GitHub Release/README", detail_text, [f"• github_detail (live_api): {rel_url}"]))
+                                except Exception:
+                                    pass
+                        if not cache_only and is_registry_query(user_query):
+                            try:
+                                reg_info = await lookup_package_from_query(user_query, timeout_s=4.0)
+                                reg_text = format_registry_evidence(reg_info)
+                                if reg_text and reg_info:
+                                    extra_evidence.append((f"ALIE {reg_info['registry'].upper()}", reg_text, [f"• {reg_info['registry']} (live_api): {reg_info['url']}"]))
+                            except Exception:
+                                pass
+                        if not cache_only and is_arxiv_query(user_query):
+                            try:
+                                ax_res = await search_arxiv_papers(user_query, limit=4, timeout_s=4.0)
+                                ax_text = format_arxiv_evidence(ax_res)
+                                ax_lines = [f"• arxiv (live_api): {row['url']}" for row in (ax_res.get("results") or [])[:4]]
+                                if ax_text:
+                                    extra_evidence.append(("ALIE arXiv", ax_text, ax_lines))
+                            except Exception:
+                                pass
                         research_ms = round((time.perf_counter() - research_started) * 1000, 1)
                         base_event["research_ms"] = research_ms
                         base_event["research_cache_only"] = cache_only
@@ -429,31 +464,18 @@ def register_chat_routes(
                                     if config.emit_research_in_reasoning:
                                         research_trace = "\n".join(lines) + "\n\n"
                                     break
-                        if hf_evidence_text:
+                        for label_title, text_block, trace_lines in extra_evidence:
                             candidate = {
                                 **payload,
-                                "messages": inject_user_context(messages, hf_evidence_text),
+                                "messages": inject_user_context(messages, text_block),
                             }
                             if _context_left(config, candidate) >= 0:
                                 payload = candidate
                                 messages = payload["messages"]
-                                base_event["evidence_records"] = int(base_event.get("evidence_records", 0)) + len(hf_trace_lines)
+                                base_event["evidence_records"] = int(base_event.get("evidence_records", 0)) + max(1, len(trace_lines))
                                 if config.emit_research_in_reasoning:
-                                    header = f"[ALIE Hugging Face Hub • {research_ms:.0f} ms • {len(hf_trace_lines)} repos]"
-                                    block = "\n".join([header, *hf_trace_lines]) + "\n\n"
-                                    research_trace = (research_trace or "") + block
-                        if gh_evidence_text:
-                            candidate = {
-                                **payload,
-                                "messages": inject_user_context(messages, gh_evidence_text),
-                            }
-                            if _context_left(config, candidate) >= 0:
-                                payload = candidate
-                                messages = payload["messages"]
-                                base_event["evidence_records"] = int(base_event.get("evidence_records", 0)) + len(gh_trace_lines)
-                                if config.emit_research_in_reasoning:
-                                    header = f"[ALIE GitHub • {research_ms:.0f} ms • {len(gh_trace_lines)} repos]"
-                                    block = "\n".join([header, *gh_trace_lines]) + "\n\n"
+                                    header = f"[{label_title} • {research_ms:.0f} ms • {len(trace_lines)} items]"
+                                    block = "\n".join([header, *trace_lines]) + "\n\n"
                                     research_trace = (research_trace or "") + block
                     if not base_event.get("evidence_records"):
                         candidate = {
