@@ -31,6 +31,7 @@ from .research import ParallelResearch
 from .router import StateGateRouter
 from .routes_chat import register_chat_routes
 from .routes_memory import register_memory_routes
+from .routes_models import register_model_routes
 from .routes_research import register_research_routes
 from .webrag import AdaptiveWebRAG
 
@@ -298,6 +299,12 @@ def create_edge_app(
         app,
         config=config,
         edge_memory=edge_memory,
+        require_auth=require_auth,
+        read_bounded_body=read_bounded_body,
+    )
+    register_model_routes(
+        app,
+        config=config,
         require_auth=require_auth,
         read_bounded_body=read_bounded_body,
     )

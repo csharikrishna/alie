@@ -938,6 +938,90 @@ def cmd_update(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 
 
+def cmd_model(args: argparse.Namespace) -> int:
+    """List local Ollama models, inspect HF GGUF variants, or pull a quant."""
+    import asyncio
+    from .hf_models import (
+        detect_total_vram_mib,
+        inspect_hf_ggufs,
+        list_local_ollama_models,
+        parse_hf_ref,
+        stream_ollama_pull,
+    )
+
+    upstream = (args.upstream or DEFAULT_UPSTREAM).rstrip("/")
+    root = upstream[:-3] if upstream.endswith("/v1") else upstream
+    sub = args.model_cmd
+
+    if sub == "list":
+        try:
+            data = asyncio.run(list_local_ollama_models(root))
+        except Exception as exc:
+            print(f"[ERROR] Could not query Ollama at {root}: {exc}")
+            return 1
+        loaded = data.get("loaded") or []
+        if loaded:
+            for row in loaded:
+                pct = f"{round((row['vram_fraction'] or 0) * 100)}%" if row.get("vram_fraction") is not None else "—"
+                print(f"Loaded slot : {row.get('name')} | ctx={row.get('context_length')} | VRAM={row.get('vram_gib')} GiB ({pct})")
+        else:
+            print("Loaded slot : idle")
+        print("Installed   :")
+        for row in data.get("installed") or []:
+            print(f"  - {row.get('name')} ({row.get('size_gib')} GiB)")
+        return 0
+
+    if sub == "inspect":
+        vram = detect_total_vram_mib()
+        try:
+            res = asyncio.run(inspect_hf_ggufs(args.url, total_vram_mib=vram))
+        except Exception as exc:
+            print(f"[ERROR] Inspect failed: {exc}")
+            return 1
+        print(f"Repo: {res['repo_id']} ({res['count']} GGUF files)" + (f" | GPU VRAM: {round(res['total_vram_mib'])} MiB" if res.get("total_vram_mib") else ""))
+        rec = res.get("recommended")
+        for v in res.get("variants") or []:
+            mark = " [recommended]" if rec and v["filename"] == rec["filename"] else ""
+            print(f"  - {v['filename']} | quant={v['quant'] or '—'} | {v['size_gib']} GiB | {v['vram_fit']}{mark}")
+            print(f"      ollama tag: {v['ollama_tag']}")
+        return 0
+
+    if sub == "pull":
+        try:
+            ref = parse_hf_ref(args.url)
+            tag = ref.ollama_tag(args.quant)
+        except ValueError as exc:
+            print(f"[ERROR] {exc}")
+            return 1
+        print(f"Pulling {tag} into Ollama at {root} ...")
+
+        async def _run_pull() -> int:
+            last_pct = -1.0
+            async for ev in stream_ollama_pull(root, tag):
+                if ev.get("status") == "error":
+                    print(f"[ERROR] {ev.get('error')}")
+                    return 1
+                pct = ev.get("percent")
+                if pct is not None:
+                    if pct - last_pct >= 5.0 or pct >= 100.0:
+                        last_pct = pct
+                        print(f"  {ev['status']}: {pct}%")
+                else:
+                    print(f"  {ev['status']}")
+            return 0
+
+        try:
+            rc = asyncio.run(_run_pull())
+        except Exception as exc:
+            print(f"[ERROR] Pull failed: {exc}")
+            return 1
+        if rc == 0:
+            print(f"[OK] Ready in Ollama: {tag}")
+        return rc
+
+    return 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="alie-edge",
@@ -1068,6 +1152,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_update.add_argument("--extras", default="test,windows")
     p_update.add_argument("--skip-doctor", action="store_true")
     p_update.set_defaults(func=cmd_update)
+
+    # model (local slot + HF GGUF inspect/pull)
+    p_model = sub.add_parser("model", help="List Ollama slot, inspect Hugging Face GGUFs, or pull a model.")
+    model_sub = p_model.add_subparsers(dest="model_cmd", required=True)
+
+    p_m_list = model_sub.add_parser("list", help="Passively list installed Ollama models and loaded slot.")
+    p_m_list.add_argument("--upstream", default=DEFAULT_UPSTREAM)
+    p_m_list.set_defaults(func=cmd_model)
+
+    p_m_insp = model_sub.add_parser("inspect", help="Inspect GGUF files and VRAM fit for a Hugging Face repo URL.")
+    p_m_insp.add_argument("url", help="https://huggingface.co/<org>/<repo> or hf.co/<org>/<repo>")
+    p_m_insp.add_argument("--upstream", default=DEFAULT_UPSTREAM)
+    p_m_insp.set_defaults(func=cmd_model)
+
+    p_m_pull = model_sub.add_parser("pull", help="Stream a Hugging Face GGUF pull into local Ollama.")
+    p_m_pull.add_argument("url", help="https://huggingface.co/<org>/<repo> or hf.co/<org>/<repo>[:quant]")
+    p_m_pull.add_argument("--quant", default=None, help="Optional quantization tag (e.g. Q4_K_M)")
+    p_m_pull.add_argument("--upstream", default=DEFAULT_UPSTREAM)
+    p_m_pull.set_defaults(func=cmd_model)
 
     return parser
 

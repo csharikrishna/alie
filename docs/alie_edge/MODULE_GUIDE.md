@@ -11,7 +11,7 @@ Concise map of every module in `alie/edge/`, `scripts/edge/`, `config/opencode_p
 |---|---|
 | `__init__.py` | Package exports and version marker |
 | `__main__.py` | Uvicorn gateway runner (`python -m alie.edge --config ...`) |
-| `cli.py` | Unified `alie-edge` CLI (`install`, `doctor`, `setup`, `start`, `stop`, `restart`, `status`/`health`, `logs`, `test`, `update`) |
+| `cli.py` | Unified `alie-edge` CLI (`install`, `doctor`, `setup`, `start`, `stop`, `restart`, `status`/`health`, `logs`, `test`, `update`, `model`) |
 | `setup.py` | Isolated workstation & OpenCode v1 profile generator (no overwrites) |
 | `remote.py` | Paired remote host/profile validation (`load_remote_pair`) and foreground runner |
 | `rehearsal.py` | Same-machine split-workstation lab runner (Edge `8001` + OpenCode Web `4097` + temp XDG/key) |
@@ -26,7 +26,9 @@ Concise map of every module in `alie/edge/`, `scripts/edge/`, `config/opencode_p
 | `routes_chat.py` | `/v1/chat/completions` (payload prep, reasoning-only recovery, non-stream & SSE streaming) |
 | `routes_research.py` | `/v1/research` (including NDJSON streaming) and `/v1/research/activity` endpoints |
 | `routes_memory.py` | `/v1/memory` CRUD endpoints (scoped SQLite FTS5) |
-| `dashboard.py` | Read-only HTML workstation dashboard (`/dashboard`) |
+| `routes_models.py` | `/v1/models/local`, `/v1/models/hf/inspect`, and streamed `/v1/models/hf/pull` |
+| `hf_models.py` | Safe HF URL parser (`huggingface.co`/`hf.co`), GGUF listing, VRAM fit badges, passive Ollama slot & streaming pull helpers |
+| `dashboard.py` | Same-origin HTML workstation dashboard + HF model-slot importer (`/dashboard`) |
 | `activity.py` | Session-scoped research activity ring buffer / event model |
 
 ### Runtime, Admission & Configuration

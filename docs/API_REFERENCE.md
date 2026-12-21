@@ -13,13 +13,16 @@ When `gateway_api_key` (`ALIE_EDGE_API_KEY`) is configured, protected endpoints 
 | `GET` | `/health` | Basic liveness check (never loads a model) |
 | `GET` | `/ready` | Readiness check including passive upstream reachability |
 | `GET` | `/v1/models` | Proxied model catalog from upstream |
+| `GET` | `/v1/models/local` | Passive local Ollama inventory (`/api/tags`) and loaded VRAM slot (`/api/ps`) |
+| `POST` | `/v1/models/hf/inspect` | Read-only Hugging Face GGUF listing with file sizes and VRAM fit badges (blocked offline) |
+| `POST` | `/v1/models/hf/pull` | Opt-in NDJSON streaming pull into loopback Ollama (`hf.co/<org>/<repo>:<quant>`, blocked offline) |
 | `POST` | `/v1/chat/completions` | OpenAI-compatible chat/tool/reasoning proxy (non-stream & SSE with keepalive) |
 | `POST` | `/v1/research` | Explicit research endpoint (supports NDJSON streaming) |
 | `GET` | `/v1/research/activity` | Session-scoped research activity feed (requires `x-alie-project-id` & `x-alie-session-id`) |
 | `GET` / `POST` / `DELETE` | `/v1/memory` | Scoped project memory CRUD (SQLite FTS5, when `enable_memory: true`) |
 | `GET` | `/status` | Live lease, upstream, governor pressure, and `last_context` summary |
 | `GET` | `/metrics` | Structured JSON metrics counters and latency snapshots |
-| `GET` | `/dashboard` | Read-only HTML workstation dashboard |
+| `GET` | `/dashboard` | Same-origin HTML workstation dashboard + HF model-slot importer (no CDN, no polling) |
 
 ### Scoping Headers
 - `x-alie-project-id`: Project scope identifier (`[A-Za-z0-9._-]{1,64}`).
@@ -48,6 +51,7 @@ Default state directory: `~/.alie/edge` (override with `--state-dir`).
 | `logs [--lines 100] [--follow] [--stderr]` | Tails `edge.stdout.log` / `edge.stderr.log` |
 | `test [--mode unit\|smoke\|rehearsal] [--model ...]` | Runs Edge unit pytest, rehearsal `--smoke-only`, or full rehearsal |
 | `update` | Verifies clean git tree, runs editable reinstall with constraints, then runs `doctor` |
+| `model list\|inspect\|pull` | Passive Ollama slot listing, Hugging Face GGUF inspection w/ VRAM fit, and streamed `hf.co/...` pull |
 
 ### Direct Module CLIs (Still Supported)
 - `python -m alie.edge --config <edge.yaml>` — run Uvicorn gateway directly
