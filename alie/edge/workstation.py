@@ -174,7 +174,7 @@ class CompletionObserver:
                     flags.add("tool")
             if flags & {"reasoning", "content", "tool"}:
                 self.first_token_seen = True
-            if choice.get("finish_reason") == "stop":
+            if choice.get("finish_reason") in ("stop", "length"):
                 flags.add("stop")
 
     def feed(self, chunk: bytes) -> None:

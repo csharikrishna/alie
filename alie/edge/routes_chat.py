@@ -755,6 +755,8 @@ def register_chat_routes(
                         held_stop_chunks
                         or b'"finish_reason":"stop"' in chunk
                         or b'"finish_reason": "stop"' in chunk
+                        or b'"finish_reason":"length"' in chunk
+                        or b'"finish_reason": "length"' in chunk
                         or chunk.strip() == b"data: [DONE]"
                     ):
                         held_stop_chunks.append(chunk)
