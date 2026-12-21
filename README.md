@@ -53,6 +53,7 @@ For direct manual launcher scripts, see [scripts/edge/README.md](scripts/edge/RE
 
 | Guide | Purpose |
 |---|---|
+| [Agent One-Shot Setup](docs/AGENT_SETUP.md) | Tell `agy` / any agent *"install ALIE"* with an HF model link (single-system, client-server, & mode switching) |
 | [Documentation Index](docs/INDEX.md) | Central navigation (Active Edge, Core Guides, Historical Archives) |
 | [Module Guide](docs/alie_edge/MODULE_GUIDE.md) | Map of `alie/edge/`, `scripts/edge/`, `config/opencode_profiles/`, and `tests/test_edge_*.py` |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Cold load, VRAM/RAM pressure, `num_ctx`, `OPENCODE_CONFIG_DIR`, thermal, ports, auth, scoping |

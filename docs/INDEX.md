@@ -10,6 +10,7 @@ Central navigation for active **ALIE Edge** operations, core topic guides, and h
 
 ### Onboarding & Operations
 - [README](../README.md) — Edge-first quickstart (`Clone -> Install -> Setup -> Start`)
+- [Agent One-Shot Setup](./AGENT_SETUP.md) — Agent prompts for single-system, server + HF model, thin client, & switching modes
 - [ALIE Edge Architecture](./alie_edge/ARCHITECTURE.md) — Gateway design, leasing, and safety boundaries
 - [Module Guide](./alie_edge/MODULE_GUIDE.md) — Map of `alie/edge/`, `scripts/edge/`, `config/opencode_profiles/`, and `tests/test_edge_*.py`
 - [Deployment & Rollback](./alie_edge/DEPLOYMENT.md) — Windows deployment and safe rollback procedures
