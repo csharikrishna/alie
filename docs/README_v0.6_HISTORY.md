@@ -13,13 +13,13 @@ Windows RTX 3060-first adaptive inference platform. Reuses llama-swap as sole mo
 
 ## Documentation
 
-- [M4 wiring, Windows runbook, ZCode setup and acceptance gates](docs/M4_MULTI_AGENT.md)
-- [M1–M3 live lab and preparation instructions](docs/M1_M2_M3_LIVE_LAB.md)
-- [M3 model qualification](docs/M3_ARCHITECT_QUALIFICATION.md)
-- [v1.2 wiring specification](docs/ALIE_Master_Wiring_Blueprint_v1.2.md)
-- [v1.3 interface and dataflow specification](docs/ALIE_Interface_and_Dataflow_Audit_v1.3.md)
-- [M4 engineering audit](audit/M4_REVIEW.md)
-- [Historical v0.5 README](docs/README_v0.5_HISTORY.md) (historical only)
+- [M4 wiring, Windows runbook, ZCode setup and acceptance gates](./M4_MULTI_AGENT.md)
+- [M1–M3 live lab and preparation instructions](./M1_M2_M3_LIVE_LAB.md)
+- [M3 model qualification](./M3_ARCHITECT_QUALIFICATION.md)
+- [v1.2 wiring specification](./ALIE_Master_Wiring_Blueprint_v1.2.md)
+- [v1.3 interface and dataflow specification](./ALIE_Interface_and_Dataflow_Audit_v1.3.md)
+- [M4 engineering audit](../audit/M4_REVIEW.md)
+- [Historical v0.5 README](./README_v0.5_HISTORY.md) (historical only)
 
 ## Test and inspect locally
 

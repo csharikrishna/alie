@@ -1,5 +1,7 @@
 # Private RTX host + thin OpenCode laptop
 
+**First qualify this dataflow on one machine:** follow [SAME_MACHINE_REHEARSAL.md](SAME_MACHINE_REHEARSAL.md) on the GTX 1650 before exposing even a private-network listener. Both modes share the same strict workstation settings and pin the exact model/output budget.
+
 Run inference and retrieval on a Windows desktop with an NVIDIA GPU; keep the editor, files, Git, approvals and shell tools on the laptop. No Python, Ollama, ALIE, Docker or GPU model is needed on the laptop.
 
 ```text
@@ -117,7 +119,7 @@ Stop Edge and other inference clients during the sweep; it calls Ollama directly
 ```powershell
 .\.venv\Scripts\python.exe scripts/edge/sweep_context.py --model $model `
   --matrix '16384:4096:512,16384:12288:1024,32768:8192:1024,32768:24576:2048,65536:16384:1024,65536:49152:2048' `
-  --restore-ctx 16384 --out-dir benchmarks/rtx3060_sweep
+  --restore-ctx 16384 --out-dir benchmarks/rtx3060_sweep   # created on run; not pre-checked-in
 ```
 
 The checked-in [GTX 1650 sweep](../../benchmarks/gtx1650_sweep/sweep_results.md) revealed ~28 tokens per repeated filler line and ~63 header/template tokens; the new defaults use 28 and 65 respectively. Actual native `prompt_eval_count` is authoritative. Calibrate any different tokenizer/template using two short safe rows: estimate per-line cost from the difference in measured prompt counts divided by the difference in generated line counts, then estimate overhead as measured count minus line count times that cost. Pass `--tokens-per-line` and `--prompt-overhead-tokens`. Rows deviating by more than max(64 tokens, 5%) or reporting an unexpected loaded context are marked `target_mismatch` and must not be treated as matched benchmarks. Requested output is a cap, not a guarantee of generated length. Cache reuse affects measured prefill. Compare cold and warm runs separately and pick the smallest context that fits real OpenCode payloads and output, ideally 100% GPU, with stable VRAM/RAM and temperature. Re-generate in a fresh state directory and verify the selected model's explicit `num_ctx` before launch.

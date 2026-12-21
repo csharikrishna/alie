@@ -1168,6 +1168,9 @@ def _extract_clean_user_query(text: str) -> str:
     return ' '.join(cleaned.split()).strip()
 
 
+extract_clean_user_query = _extract_clean_user_query
+
+
 def route_query(query: str) -> dict[str, Any]:
     """Deterministic pre-generation RAG vs DIRECT meta-router (inspired by StateGate)."""
     if not isinstance(query, str):

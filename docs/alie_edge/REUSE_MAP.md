@@ -51,11 +51,11 @@ Small, focused, zero new pip dependencies (`fastapi`, `uvicorn`, `httpx`, `pydan
 | `alie/edge/governor.py` | `EdgeGovernor`: single-flight `asyncio.Semaphore(1)` lease + resident-model-aware VRAM/RAM/commit/thermal admission (uses `hardware.snapshot()` + `windows_commit()` + cached Ollama `/api/ps`) |
 | `alie/edge/router.py` | `RoutingDecision` dataclass + wrapper around `zcode_compat.route_query` / `strip_stale_web_rag_evidence` / opt-in `maybe_enrich_messages_with_web_rag` |
 | `alie/edge/proxy.py` | `OllamaUpstream`: async `httpx.AsyncClient(trust_env=False)`, passive `GET /api/tags` & `/api/ps` health check, `/v1/models` & `/v1/chat/completions` streaming SSE passthrough with keepalive and client-disconnect cancellation |
-| `alie/edge/telemetry.py` | Append-only JSONL structured event log (request id, scope, route, latency, TTFT, status, redacted headers — never prompts/keys by default) |
+| `alie/edge/metrics.py` *(originally planned as `telemetry.py`)* | Structured metrics/telemetry collector (request id, scope, route, latency, TTFT, status, redacted headers — never prompts/keys by default) |
 | `alie/edge/app.py` | FastAPI `create_edge_app(config)` exposing `GET /health`, `GET /v1/models`, `POST /v1/chat/completions`, `GET /edge/status` |
 | `alie/edge/__main__.py` | CLI runner: `python -m alie.edge --config ...` (plus optional subcommand in `alie/cli.py` later) |
 
 ## 5. Planned Companion Files (Later Phases)
 - `tests/test_edge_*.py`: unit & mocked-upstream integration tests (no live GPU required).
-- `scripts/Start-AlieEdge.ps1`: safe Windows launcher (checks passive `/api/tags`, never runs `ollama list`, binds `127.0.0.1:8000`).
+- `scripts/edge/Start-ALIE-Edge.ps1`: safe Windows launcher (checks passive `/api/tags`, never runs `ollama list`, binds `127.0.0.1:8000`). *(Originally sketched as `scripts/Start-AlieEdge.ps1`.)*
 - `config/alie_edge.example.yaml`: example Profile B/C/D configurations.

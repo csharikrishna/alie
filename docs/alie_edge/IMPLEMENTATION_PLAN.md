@@ -1,6 +1,6 @@
 # ALIE Edge — Implementation Plan (Phases 1–9)
 
-> **Current Phase:** Phase 0 complete (docs only; no Python source modified).  
+> **Historical planning document** — created in Phase 0 before implementation completed. Actual module/script names evolved during implementation; see [MODULE_GUIDE.md](./MODULE_GUIDE.md) for the current layout (e.g., `metrics.py` instead of `telemetry.py`, `webrag.py` / `research.py` instead of `web_search.py`, `scripts/edge/Start-ALIE-Edge.ps1` instead of `scripts/Start-AlieEdge.ps1`, and `knowledge.py` remains deferred).  
 > **Guiding rule:** Every phase leaves existing `C:\ALIE-035-light`, `C:\ALIE-035-evidence`, `C:\ALIE-042-light`, and `alie/` managed-lab behavior intact. Verify each phase with focused `pytest` before starting the next.
 
 | Phase | Goal | Key Files (Create / Edit) | Test Plan & Acceptance Gate |

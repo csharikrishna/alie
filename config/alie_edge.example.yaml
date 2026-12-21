@@ -11,9 +11,13 @@
 host: "127.0.0.1"
 port: 8000
 allow_non_loopback: false
+protect_diagnostics: false  # enable with env key for local authenticated rehearsal
 
 # External Ollama OpenAI-compatible endpoint (passive GET /api/tags health probe)
 upstream_base_url: "http://127.0.0.1:11434/v1"
+upstream_kind: ollama  # llamacpp requires exact runtime_model and native single-slot context
+runtime_model: null
+reasoning_profile: legacy  # qwen4 maps none -> off and exposes off/low/high/xhigh
 # upstream_api_key: null
 # gateway_api_key: null
 
@@ -28,6 +32,11 @@ offline_mode: false
 enable_web_rag: false
 web_research_mode: auto  # visible = native alie_web_search tool via setup CLI
 research_deadline_s: 4.0
+research_early_exit: false  # opt-in: relevant distinct URLs across multiple hosts
+research_cache_ttl_s: 300
+research_fresh_ttl_s: 60  # current/latest queries
+research_cache_entries: 64
+research_cache_under_pressure: false  # no network under soft pressure
 research_page_fetch: true
 research_prune_history: true  # prior ALIE tool excerpts only, visible mode
 parallel_search: false  # explicit anonymous hosted MCP opt-in, no API keys

@@ -150,6 +150,7 @@ class AdaptiveWebRAG:
         hard_max_tokens: int = 1000,
         fetch_deadline_s: float = 5.0,
         ttl_s: float = 300.0,
+        fresh_ttl_s: float | None = None,
         offline_mode: bool = False,
         max_cache_entries: int = 64,
         breaker_failure_threshold: int = 3,
@@ -166,6 +167,7 @@ class AdaptiveWebRAG:
         self.hard_max_tokens = int(hard_max_tokens)
         self.fetch_deadline_s = float(fetch_deadline_s)
         self.ttl_s = float(ttl_s)
+        self.fresh_ttl_s = min(self.ttl_s, float(fresh_ttl_s)) if fresh_ttl_s is not None else self.ttl_s
         self.offline_mode = bool(offline_mode)
         self.max_cache_entries = max(1, int(max_cache_entries))
         self.breaker_failure_threshold = max(1, int(breaker_failure_threshold))
@@ -179,6 +181,9 @@ class AdaptiveWebRAG:
 
         self._queries = 0
         self._cache_hits = 0
+        self._cache_only_hits = 0
+        self._cache_only_misses = 0
+        self._ttl_expired = 0
         self._blocked_offline = 0
         self._blocked_secrets = 0
         self._breaker_skips = 0
@@ -238,6 +243,7 @@ class AdaptiveWebRAG:
         project_id: str | None = None,
         session_id: str | None = None,
         progress: Callable | None = None,
+        cache_only: bool = False,
     ) -> list[EvidenceRecord]:
         """Fetch, validate, deduplicate, budget, and optionally cache web evidence."""
         with self._lock:
@@ -268,11 +274,18 @@ class AdaptiveWebRAG:
                 if cached is not None and cached[0] > now_mono:
                     self._cache.move_to_end(cache_key)
                     self._cache_hits += 1
+                    self._cache_only_hits += int(cache_only)
                     if progress:
                         progress({"phase": "cache", "count": len(cached[1])})
                     return list(cached[1])
                 if cached is not None:
                     self._cache.pop(cache_key, None)
+                    self._ttl_expired += 1
+
+        if cache_only:
+            with self._lock:
+                self._cache_only_misses += 1
+            return []
 
         if self.is_circuit_open():
             with self._lock:
@@ -292,7 +305,8 @@ class AdaptiveWebRAG:
 
         self._record_success()
         now_unix = time.time()
-        expires_unix = now_unix + self.ttl_s
+        ttl = self.fresh_ttl_s if re.search(r"\b(latest|current|today|now|news|weather|price|breaking)\b", norm_q, re.I) else self.ttl_s
+        expires_unix = now_unix + ttl
 
         records: list[EvidenceRecord] = []
         seen_urls: set[str] = set()
@@ -369,7 +383,7 @@ class AdaptiveWebRAG:
 
         if can_cache and records:
             with self._lock:
-                self._cache[cache_key] = (time.monotonic() + self.ttl_s, list(records))
+                self._cache[cache_key] = (time.monotonic() + ttl, list(records))
                 self._cache.move_to_end(cache_key)
                 while len(self._cache) > self.max_cache_entries:
                     self._cache.popitem(last=False)
@@ -432,6 +446,9 @@ class AdaptiveWebRAG:
             return {
                 'queries': self._queries,
                 'cache_hits': self._cache_hits,
+                'cache_only_hits': self._cache_only_hits,
+                'cache_only_misses': self._cache_only_misses,
+                'ttl_expired': self._ttl_expired,
                 'cache_entries': len(self._cache),
                 'blocked_offline': self._blocked_offline,
                 'blocked_secrets': self._blocked_secrets,

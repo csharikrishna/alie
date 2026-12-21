@@ -1,10 +1,16 @@
+[CmdletBinding()]
 param(
-    [string]$StateDir = 'C:\ALIE-042-evidence',
+    [string]$StateDir = '',
 
     [int]$TimeoutSeconds = 10
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '_Common.ps1')
+
+if (-not $StateDir) {
+    $StateDir = Get-AlieDefaultStateDir
+}
 
 $PidFile = Join-Path $StateDir 'edge.pid'
 $MetaFile = Join-Path $StateDir 'edge.meta.json'

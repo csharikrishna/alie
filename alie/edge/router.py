@@ -13,7 +13,7 @@ from typing import Any
 
 from ..common import ContractError
 from ..knowledge_repository import reject_credentials
-from ..zcode_compat import _extract_clean_user_query, route_query
+from ..zcode_compat import extract_clean_user_query, route_query
 
 VALID_ROUTES = frozenset(('DIRECT', 'WEB', 'MEMORY', 'KNOWLEDGE'))
 
@@ -178,7 +178,7 @@ class StateGateRouter:
                 last_user_text = _message_text(msg.get('content'))
                 break
 
-        cleaned = _extract_clean_user_query(last_user_text)
+        cleaned = extract_clean_user_query(last_user_text)
         preview = _redact_preview(cleaned)
         if not cleaned:
             return self._direct(started_ns, 'empty_query', bypass_reason='empty_query')
