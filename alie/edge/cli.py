@@ -946,6 +946,7 @@ def cmd_model(args: argparse.Namespace) -> int:
         inspect_hf_ggufs,
         list_local_ollama_models,
         parse_hf_ref,
+        search_hf_models,
         stream_ollama_pull,
     )
 
@@ -969,6 +970,17 @@ def cmd_model(args: argparse.Namespace) -> int:
         print("Installed   :")
         for row in data.get("installed") or []:
             print(f"  - {row.get('name')} ({row.get('size_gib')} GiB)")
+        return 0
+
+    if sub == "search":
+        try:
+            res = asyncio.run(search_hf_models(args.query, limit=args.limit))
+        except Exception as exc:
+            print(f"[ERROR] Search failed: {exc}")
+            return 1
+        print(f"Hugging Face Hub results for '{res['query']}' ({res['count']}):")
+        for row in res.get("results") or []:
+            print(f"  - {row['id']} ({row['downloads']} downloads, {row['likes']} likes) — {row['url']}")
         return 0
 
     if sub == "inspect":
@@ -1160,6 +1172,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_m_list = model_sub.add_parser("list", help="Passively list installed Ollama models and loaded slot.")
     p_m_list.add_argument("--upstream", default=DEFAULT_UPSTREAM)
     p_m_list.set_defaults(func=cmd_model)
+
+    p_m_search = model_sub.add_parser("search", help="Search live Hugging Face Hub models by keyword.")
+    p_m_search.add_argument("query", help="Search keywords (e.g. 'muse glimmer').")
+    p_m_search.add_argument("--limit", type=int, default=6)
+    p_m_search.add_argument("--upstream", default=DEFAULT_UPSTREAM)
+    p_m_search.set_defaults(func=cmd_model)
 
     p_m_insp = model_sub.add_parser("inspect", help="Inspect GGUF files and VRAM fit for a Hugging Face repo URL.")
     p_m_insp.add_argument("url", help="https://huggingface.co/<org>/<repo> or hf.co/<org>/<repo>")

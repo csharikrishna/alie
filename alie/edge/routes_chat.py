@@ -17,6 +17,7 @@ from ..zcode_compat import _extract_clean_user_query
 from .activity import ResearchActivity
 from .config import EdgeConfig
 from .context import estimate_prompt_tokens, remaining_context
+from .hf_models import format_hf_search_evidence, is_hf_query, resolve_followup_query, search_hf_models
 from .governor import AdmissionRejected
 from .http_helpers import (
     _SCOPE_RE,
@@ -349,6 +350,7 @@ def register_chat_routes(
                     and callable(getattr(edge_webrag, "inject_evidence", None))
                 ):
                     user_query = _extract_clean_user_query(extract_last_user_text(messages))
+                    user_query = resolve_followup_query(user_query, messages)
                     if user_query:
                         factual_web = factual_web_turn(user_query)
                         research_started = time.perf_counter()
@@ -360,6 +362,17 @@ def register_chat_routes(
                                 project_id, session_id, request_id, event
                             )
                         records = await asyncio.to_thread(edge_webrag.retrieve, user_query, **kwargs)
+                        hf_evidence_text = ""
+                        hf_trace_lines: list[str] = []
+                        if not cache_only and is_hf_query(user_query):
+                            try:
+                                hf_res = await search_hf_models(user_query, limit=6, timeout_s=4.0)
+                                hf_evidence_text = format_hf_search_evidence(hf_res)
+                                for row in (hf_res.get("results") or [])[:5]:
+                                    hf_trace_lines.append(f"• huggingface_hub (live_api): {row['url']}")
+                            except Exception:
+                                hf_evidence_text = ""
+                                hf_trace_lines = []
                         research_ms = round((time.perf_counter() - research_started) * 1000, 1)
                         base_event["research_ms"] = research_ms
                         base_event["research_cache_only"] = cache_only
@@ -404,6 +417,19 @@ def register_chat_routes(
                                     if config.emit_research_in_reasoning:
                                         research_trace = "\n".join(lines) + "\n\n"
                                     break
+                        if hf_evidence_text:
+                            candidate = {
+                                **payload,
+                                "messages": inject_user_context(messages, hf_evidence_text),
+                            }
+                            if _context_left(config, candidate) >= 0:
+                                payload = candidate
+                                messages = payload["messages"]
+                                base_event["evidence_records"] = int(base_event.get("evidence_records", 0)) + len(hf_trace_lines)
+                                if config.emit_research_in_reasoning:
+                                    header = f"[ALIE Hugging Face Hub • {research_ms:.0f} ms • {len(hf_trace_lines)} repos]"
+                                    block = "\n".join([header, *hf_trace_lines]) + "\n\n"
+                                    research_trace = (research_trace or "") + block
                     if not base_event.get("evidence_records"):
                         candidate = {
                             **payload,

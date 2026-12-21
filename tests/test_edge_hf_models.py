@@ -10,7 +10,17 @@ import pytest
 
 from alie.edge.app import create_edge_app
 from alie.edge.config import EdgeConfig
-from alie.edge.hf_models import classify_vram_fit, extract_quant, inspect_hf_ggufs, parse_hf_ref
+from alie.edge.hf_models import (
+    classify_vram_fit,
+    clean_hf_search_query,
+    extract_quant,
+    format_hf_search_evidence,
+    inspect_hf_ggufs,
+    is_hf_query,
+    parse_hf_ref,
+    resolve_followup_query,
+    search_hf_models,
+)
 
 
 def test_parse_hf_ref_accepts_urls_and_short_refs() -> None:
@@ -103,3 +113,39 @@ def test_model_routes_block_offline_and_stream_pull(monkeypatch: pytest.MonkeyPa
         assert len(events) == 3
         assert events[-1]["status"] == "success"
         assert events[0]["model"] == "hf.co/test/demo-gguf:Q4_K_M"
+
+
+def test_followup_resolution_and_hf_query_detection() -> None:
+    assert is_hf_query("how many hf version do we have of that model ?") is True
+    assert is_hf_query("fix the bug in calculator.py") is False
+    assert clean_hf_search_query("muse 30B how many hf version do we have of that model ?") == "muse 30B"
+
+    msgs = [
+        {"role": "user", "content": "what is that new muse 30B model ?"},
+        {"role": "assistant", "content": "Muse Glimmer 1.5 is a 30B model."},
+        {"role": "user", "content": "how many hf version do we have of that model ?"},
+    ]
+    resolved = resolve_followup_query("how many hf version do we have of that model ?", msgs)
+    assert "muse" in resolved.lower()
+    assert "30b" in resolved.lower()
+
+
+def test_search_hf_models_formats_verified_evidence() -> None:
+    fake_rows = [
+        {"id": "facebook/Muse-Glimmer-1.5-30B", "downloads": 12500, "likes": 420, "library_name": "transformers"},
+        {"id": "bartowski/Muse-Glimmer-1.5-30B-GGUF", "downloads": 8900, "likes": 190, "library_name": "gguf"},
+    ]
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=fake_rows)
+
+    async def _run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await search_hf_models("muse 30B how many hf versions", limit=5, client=client)
+
+    res = asyncio.run(_run())
+    assert res["count"] == 2
+    assert res["results"][0]["url"] == "https://huggingface.co/facebook/Muse-Glimmer-1.5-30B"
+    formatted = format_hf_search_evidence(res)
+    assert "facebook/Muse-Glimmer-1.5-30B" in formatted
+    assert "bartowski/Muse-Glimmer-1.5-30B-GGUF" in formatted

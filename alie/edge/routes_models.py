@@ -14,6 +14,7 @@ from .hf_models import (
     inspect_hf_ggufs,
     list_local_ollama_models,
     parse_hf_ref,
+    search_hf_models,
     stream_ollama_pull,
 )
 from .http_helpers import error_response
@@ -37,6 +38,19 @@ def register_model_routes(
         except (httpx.HTTPError, ValueError) as exc:
             return error_response(503, f"Could not inspect local Ollama models: {type(exc).__name__}", "upstream_unavailable")
         return JSONResponse(content=data)
+
+    @app.get("/v1/models/hf/search", dependencies=[Depends(require_auth)])
+    async def models_hf_search(q: str = "", limit: int = 6) -> Response:
+        if config.offline_mode:
+            return error_response(403, "Hugging Face search is disabled in offline mode.", "offline_mode")
+        query = q.strip()
+        if not query or len(query) > 256:
+            return error_response(400, "Query parameter 'q' must be 1..256 characters.", "invalid_request")
+        try:
+            result = await search_hf_models(query, limit=limit)
+        except (httpx.HTTPError, ValueError) as exc:
+            return error_response(503, f"Hugging Face search failed: {type(exc).__name__}", "upstream_unavailable")
+        return JSONResponse(content=result)
 
     @app.post("/v1/models/hf/inspect", dependencies=[Depends(require_auth)])
     async def models_hf_inspect(request: Request) -> Response:

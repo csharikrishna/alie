@@ -227,6 +227,118 @@ async def inspect_hf_ggufs(
     }
 
 
+_HF_QUERY_CUE_RE = re.compile(r"\b(hf|hugging\s*face|gguf|quant(?:ized|ization|s)?)\b", re.IGNORECASE)
+_FOLLOWUP_REF_RE = re.compile(r"\b(that|this|those|these)\s+(?:model|repo|version|one|release)\b|\bof\s+it\b", re.IGNORECASE)
+_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "that", "this", "what", "how", "many", "have", "does", "from",
+    "are", "you", "can", "about", "there", "model", "models", "version", "versions", "new",
+    "hf", "huggingface", "hugging", "face", "gguf", "quant", "quants", "check", "find", "search",
+    "do", "we", "of", "on", "in", "is", "to", "by", "me", "my", "it", "or", "an", "as", "at",
+})
+
+
+def is_hf_query(query: str) -> bool:
+    """Return True when a user query asks about Hugging Face repos, GGUFs, or quants."""
+    return bool(query and _HF_QUERY_CUE_RE.search(query))
+
+
+def clean_hf_search_query(query: str) -> str:
+    """Strip conversational filler so the HF Hub search API hits real repos."""
+    tokens = re.findall(r"[A-Za-z0-9._-]+", query or "")
+    kept = [t for t in tokens if t.lower() not in _STOPWORDS and len(t) > 1]
+    return " ".join(kept[:6]).strip()
+
+
+def resolve_followup_query(query: str, messages: list[dict[str, Any]] | None) -> str:
+    """Enrich anaphoric follow-ups like 'that model' using the prior turn topic."""
+    if not query or not messages or not _FOLLOWUP_REF_RE.search(query):
+        return query
+    # Walk backwards looking for the most recent user message before the current one.
+    user_texts: list[str] = []
+    for msg in messages:
+        if isinstance(msg, dict) and msg.get("role") == "user":
+            content = msg.get("content")
+            if isinstance(content, str) and content.strip():
+                user_texts.append(content.strip())
+    if len(user_texts) < 2:
+        return query
+    prev = user_texts[-2]
+    prev_tokens = [t for t in re.findall(r"[A-Za-z0-9._-]+", prev) if t.lower() not in _STOPWORDS and len(t) > 1]
+    if not prev_tokens:
+        return query
+    prefix = " ".join(prev_tokens[:4])
+    if prefix.lower() in query.lower():
+        return query
+    return f"{prefix} {query}".strip()
+
+
+async def search_hf_models(
+    query: str,
+    *,
+    limit: int = 6,
+    client: httpx.AsyncClient | None = None,
+    timeout_s: float = 5.0,
+) -> dict[str, Any]:
+    """Search the public Hugging Face Hub models API (read-only, bounded)."""
+    cleaned = clean_hf_search_query(query)
+    if not cleaned:
+        return {"query": "", "count": 0, "results": []}
+    bounded = max(1, min(int(limit), 12))
+    owns_client = client is None
+    http = client or httpx.AsyncClient(timeout=timeout_s, follow_redirects=False, trust_env=False)
+    try:
+        resp = await http.get(
+            "https://huggingface.co/api/models",
+            params={"search": cleaned, "sort": "downloads", "direction": "-1", "limit": str(bounded)},
+            headers={"Accept": "application/json", "User-Agent": "ALIE-Edge/1.0"},
+        )
+        if resp.status_code != 200:
+            raise ValueError(f"Hugging Face search returned HTTP {resp.status_code}.")
+        if len(resp.content) > _MAX_API_BYTES:
+            raise ValueError("Hugging Face search response exceeded safety limit.")
+        rows = resp.json()
+        if not isinstance(rows, list):
+            return {"query": cleaned, "count": 0, "results": []}
+    finally:
+        if owns_client:
+            await http.aclose()
+
+    results: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        repo_id = row.get("id") or row.get("modelId")
+        if not isinstance(repo_id, str) or "/" not in repo_id:
+            continue
+        results.append(
+            {
+                "id": repo_id,
+                "url": f"https://huggingface.co/{repo_id}",
+                "downloads": int(row.get("downloads") or 0),
+                "likes": int(row.get("likes") or 0),
+                "pipeline_tag": row.get("pipeline_tag"),
+                "library_name": row.get("library_name"),
+            }
+        )
+    return {"query": cleaned, "count": len(results), "results": results}
+
+
+def format_hf_search_evidence(search_result: dict[str, Any]) -> str:
+    """Format verified HF Hub search hits as compact, grounded context."""
+    rows = search_result.get("results") or []
+    if not rows:
+        return ""
+    lines = [
+        f"Verified Hugging Face Hub search results for '{search_result.get('query', '')}' (live API, not guesses):"
+    ]
+    for row in rows[:6]:
+        lib = f", {row['library_name']}" if row.get("library_name") else ""
+        lines.append(
+            f"- {row['id']} ({row['downloads']} downloads, {row['likes']} likes{lib}) — {row['url']}"
+        )
+    return "\n".join(lines)
+
+
 def detect_total_vram_mib() -> float | None:
     """Best-effort total VRAM probe using NVML if available; never loads a model."""
     try:
