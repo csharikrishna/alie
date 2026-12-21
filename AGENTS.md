@@ -1,3 +1,27 @@
+# ALIE Agent Contract & Quickstart
+
+## If the user just says *"install this repo"* (or *"set up ALIE"*)
+
+Do **not** ask them to copy-paste long prompts or read docs. Read `docs/AGENT_SETUP.md` and guide them step-by-step in plain English by asking these 3 short questions first:
+
+1. **Which role is this machine?**
+   - **Single-system** — Ollama + ALIE Edge + OpenCode Web all on this PC.
+   - **Server (GPU host)** — runs Ollama (`127.0.0.1:11434`, never exposed) + ALIE Edge (`<private-ip>:8000`, Bearer auth) for a remote laptop.
+   - **Client (thin laptop)** — runs **only** OpenCode Web (`127.0.0.1:4096`); no Python, Ollama, or GPU needed.
+2. **Model (skip for Client):** Ask for their Hugging Face GGUF link or Ollama tag (suggest a small verified default like `qwen3.5-4b-salieri:q4_k_m` on 4 GB VRAM GPUs if unsure).
+3. **Workspace folder:** Where should OpenCode open their coding project?
+
+Then execute the matching section in `docs/AGENT_SETUP.md`:
+- Explain each step briefly as you go (check prerequisites, install, configure, verify `/ready`).
+- Never bind Ollama beyond `127.0.0.1`, never commit secrets/keys/weights, never weaken safety reserves, and never overwrite existing configs silently.
+- On **Server/Single-system**, finish by printing a clean **Connection Card** (Mode, Server URL, Model ID, Project ID, and secure API key handoff). On **Client**, ask for the Connection Card values, store the key with Windows DPAPI, verify `/ready`, and launch OpenCode Web on `http://127.0.0.1:4096`.
+
+## If the user asks you to *review or explain* this repo
+
+Read `README.md`, `docs/INDEX.md`, `docs/ARCHITECTURE.md`, and `docs/alie_edge/MODULE_GUIDE.md` first — those map every active module, CLI command, API route, security boundary, and benchmark accurately.
+
+---
+
 # ALIE engineering contract (v0.13.1)
 
 Read `README.md`, `docs/OPERATIONS_V0131.md`, `docs/DEPLOYMENT_V013.md`, `docs/SIX_PILLARS.md` and `audit/MASTER_ENGINEERING_AUDIT.md` before changes. Historical architecture and audits are evidence of earlier states, not current approval.

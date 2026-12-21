@@ -1,29 +1,33 @@
 # Agent-Assisted One-Shot Setup (Single-System & Client-Server)
 
-Use this playbook when asking **agy** (or any coding agent) to install and configure **ALIE Edge** on a fresh machine. Both modes use the same codebase and can be switched cleanly at any time.
+**Built for 2027 workflows:** users shouldn't have to memorize flags or read ten docs. They can simply give this repo to any coding agent (**agy**, Claude Code, Codex, Cursor, etc.) and say:
+
+> *"Install this repo"*
+
+The agent reads `AGENTS.md` + this guide, asks **3 short questions**, installs and verifies everything automatically, explains each step in plain English, and leaves you with a working OpenCode Web chat.
 
 ---
 
-## Mode Decision (Ask First)
+## Step 0 — Ask the User (3 Questions, Plain English)
 
-When the user says *"install ALIE on this system"* (with or without a Hugging Face model link), **ask this first**:
+Before running commands, ask:
 
-1. **Single-system mode** — Ollama + ALIE Edge + OpenCode Web all run on **this PC** (`127.0.0.1`).
-2. **Client-server mode** —
-   - **Server (GPU host):** runs Ollama (`127.0.0.1:11434`, never exposed) + ALIE Edge (`<private-ip>:8000`, Bearer auth).
-   - **Client (thin laptop):** runs **only** OpenCode Web (`127.0.0.1:4096`) streaming over Tailscale or private LAN to the server. No Python, Ollama, or GPU required on the client.
+1. **What role is this machine?**
+   - **Single-system** — Ollama + ALIE Edge + OpenCode Web all run on **this PC** (`127.0.0.1`).
+   - **Server (GPU host)** — this PC hosts the GPU model (Ollama on `127.0.0.1:11434`, never exposed) and ALIE Edge (`<private-ip>:8000`, Bearer auth).
+   - **Client (thin laptop)** — runs **only** OpenCode Web (`127.0.0.1:4096`) streaming over Tailscale or private LAN to your server. No Python, Ollama, or GPU needed.
+2. **Which model do you want? *(Skip for Client)***
+   - Paste a **Hugging Face GGUF link** or an **Ollama tag** (e.g., `qwen3.5-4b-salieri:q4_k_m` for 4 GB VRAM GPUs).
+3. **Which workspace folder should OpenCode open?**
+   - e.g. `C:\Users\<you>\Projects\my-app` (or current folder).
+
+> **Explain switching clearly:** Single-system and Server use separate state directories (`$HOME\.alie\single` vs `$HOME\.alie\server`), so switching later is just one `stop` + one `start` — no reinstall needed.
 
 ---
 
 ## 1. Server or Single-System Setup
 
-### Copy-paste prompt for your agent (GPU PC)
-> Install ALIE from `https://github.com/csharikrishna/alie` on this machine.
-> Follow `docs/AGENT_SETUP.md`. Ask me whether this is **single-system** or **client-server** mode.
-> Model: `<paste Hugging Face GGUF link or Ollama tag here>`.
-> Set everything up, start it, verify `/ready`, and give me the connection details I need to get started.
-
-### Steps the agent performs
+### Steps the agent performs (explaining each briefly)
 
 1. **Clone & install ALIE Edge**
    ```powershell
