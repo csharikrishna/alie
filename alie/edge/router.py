@@ -42,7 +42,7 @@ _KNOWLEDGE_CUE_RE = re.compile(
     re.IGNORECASE,
 )
 _EXPLICIT_WEB_CUE_RE = re.compile(
-    r'\b(search the web|web search|look up online|check online|external docs?|official docs?|upstream docs?|changelog|release notes|latest (?:[\w.-]+ ){0,3}(?:version|release)|current (?:[\w.-]+ ){0,3}(?:version|release)|documentation for)\b',
+    r'\b(search the web|web search|look up online|check online|external docs?|official docs?|upstream docs?|changelog|release notes|latest (?:[\w.-]+ ){0,3}(?:version|release|model)|current (?:[\w.-]+ ){0,3}(?:version|release|model)|newest\b|what(?:\x27s| is| are) (?:the|that|this) new\b|new (?:[\w.-]+ ){0,3}(?:model|release|version|announcement)\b|documentation for)\b',
     re.IGNORECASE,
 )
 _SECRET_SCRUB_RE = re.compile(
