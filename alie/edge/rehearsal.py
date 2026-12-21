@@ -98,10 +98,12 @@ def client_env(config: EdgeConfig, profile: dict, run: Path, ui_password: str) -
         directory = run / "client" / kind.lower()
         directory.mkdir(parents=True, exist_ok=True)
         env[f"XDG_{kind}_HOME"] = str(directory)
+    config_dir = run / "client" / "config" / "opencode"
+    config_dir.mkdir(parents=True, exist_ok=True)
     env.update({
         ENV_GATEWAY_API_KEY: config.gateway_api_key,
         "OPENCODE_CONFIG_CONTENT": json.dumps(profile),
-        "OPENCODE_CONFIG_DIR": env["XDG_CONFIG_HOME"],
+        "OPENCODE_CONFIG_DIR": str(config_dir),
         "OPENCODE_DISABLE_PROJECT_CONFIG": "true",
         "OPENCODE_DISABLE_AUTOUPDATE": "true",
         "OPENCODE_DISABLE_MODELS_FETCH": "true",

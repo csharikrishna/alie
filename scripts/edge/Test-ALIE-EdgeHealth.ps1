@@ -1,51 +1,87 @@
+[CmdletBinding()]
 param(
+    [string]$EdgeHost = '127.0.0.1',
+
     [int]$Port = 8000,
 
     [string]$Upstream = 'http://127.0.0.1:11434/v1',
+
+    [string]$KeyFile = '',
+
+    [string]$ProjectId = '',
 
     [int]$TimeoutSec = 5
 )
 
 $ErrorActionPreference = 'Continue'
+. (Join-Path $PSScriptRoot '_Common.ps1')
 
-$EdgeBase = "http://127.0.0.1:$Port"
-$UpstreamBase = $Upstream.TrimEnd('/')
-if ($UpstreamBase.EndsWith('/v1')) {
-    $OllamaTagsUrl = $UpstreamBase.Substring(0, $UpstreamBase.Length - 3) + '/api/tags'
-} else {
-    $OllamaTagsUrl = $UpstreamBase + '/api/tags'
+$EdgeBase = "http://${EdgeHost}:$Port"
+$OllamaTagsUrl = Get-AlieTagsUrl -Upstream $Upstream
+
+$ApiKey = $env:ALIE_EDGE_API_KEY
+if (-not $ApiKey -and $KeyFile) {
+    try {
+        $ApiKey = Read-AlieDpapiKey -KeyFile $KeyFile
+    } catch {
+        Write-Error "Failed to load -KeyFile: $($_.Exception.Message)"
+        exit 1
+    }
 }
 
 $Results = New-Object System.Collections.Generic.List[object]
+$HasFailure = $false
 
 function Test-HttpEndpoint {
     param(
         [string]$Name,
-        [string]$Url
+        [string]$Url,
+        [bool]$UseAuth = $false
     )
+    Add-Type -AssemblyName System.Net.Http
+    $handler = [System.Net.Http.HttpClientHandler]::new()
+    $handler.UseProxy = $false
+    $handler.AllowAutoRedirect = $false
+    $http = [System.Net.Http.HttpClient]::new($handler)
     try {
-        $resp = Invoke-WebRequest -Uri $Url -Method GET -TimeoutSec $TimeoutSec -UseBasicParsing -ErrorAction Stop
-        $detail = "HTTP $($resp.StatusCode)"
-        if ($resp.Content -and $resp.Content.Length -gt 0) {
-            $snippet = ($resp.Content -replace '\s+', ' ').Trim()
-            if ($snippet.Length -gt 70) { $snippet = $snippet.Substring(0, 70) + '...' }
-            $detail = "$detail | $snippet"
+        $http.Timeout = [TimeSpan]::FromSeconds($TimeoutSec)
+        if ($UseAuth -and $ApiKey) {
+            $http.DefaultRequestHeaders.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer', $ApiKey)
         }
-        $Results.Add([PSCustomObject]@{ Check = $Name; Status = 'OK'; Detail = $detail })
+        if ($UseAuth -and $ProjectId) {
+            [void]$http.DefaultRequestHeaders.TryAddWithoutValidation('x-alie-project-id', $ProjectId)
+        }
+        $resp = $http.GetAsync($Url).GetAwaiter().GetResult()
+        try {
+            $code = [int]$resp.StatusCode
+            $body = $resp.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+            $detail = "HTTP $code"
+            if ($body -and $body.Length -gt 0) {
+                $snippet = ($body -replace '\s+', ' ').Trim()
+                if ($snippet.Length -gt 70) { $snippet = $snippet.Substring(0, 70) + '...' }
+                $detail = "$detail | $snippet"
+            }
+            if ($resp.IsSuccessStatusCode) {
+                $Results.Add([PSCustomObject]@{ Check = $Name; Status = 'OK'; Detail = $detail })
+            } else {
+                $script:HasFailure = $true
+                $Results.Add([PSCustomObject]@{ Check = $Name; Status = 'FAIL'; Detail = $detail })
+            }
+        } finally {
+            $resp.Dispose()
+        }
     } catch {
-        $msg = $_.Exception.Message
-        if ($_.Exception.Response) {
-            $code = [int]$_.Exception.Response.StatusCode
-            $msg = "HTTP $code"
-        }
-        $Results.Add([PSCustomObject]@{ Check = $Name; Status = 'FAIL'; Detail = $msg })
+        $script:HasFailure = $true
+        $Results.Add([PSCustomObject]@{ Check = $Name; Status = 'FAIL'; Detail = $_.Exception.Message })
+    } finally {
+        $http.Dispose()
     }
 }
 
-Test-HttpEndpoint -Name 'Edge /health' -Url "$EdgeBase/health"
-Test-HttpEndpoint -Name 'Edge /ready' -Url "$EdgeBase/ready"
-Test-HttpEndpoint -Name 'Edge /v1/models' -Url "$EdgeBase/v1/models"
-Test-HttpEndpoint -Name 'Ollama /api/tags (passive)' -Url $OllamaTagsUrl
+Test-HttpEndpoint -Name 'Edge /health' -Url "$EdgeBase/health" -UseAuth $true
+Test-HttpEndpoint -Name 'Edge /ready' -Url "$EdgeBase/ready" -UseAuth $true
+Test-HttpEndpoint -Name 'Edge /v1/models' -Url "$EdgeBase/v1/models" -UseAuth $true
+Test-HttpEndpoint -Name 'Ollama /api/tags (passive)' -Url $OllamaTagsUrl -UseAuth $false
 
 # GPU check (nvidia-smi)
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
@@ -76,3 +112,7 @@ try {
 }
 
 $Results | Format-Table -AutoSize
+if ($HasFailure) {
+    exit 1
+}
+exit 0

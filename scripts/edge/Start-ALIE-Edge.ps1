@@ -1,3 +1,4 @@
+[CmdletBinding()]
 param(
     [ValidateSet('online', 'offline')]
     [string]$Profile = 'offline',
@@ -8,9 +9,9 @@ param(
 
     [string]$Config = '',
 
-    [string]$StateDir = 'C:\ALIE-042-evidence',
+    [string]$StateDir = '',
 
-    [string]$PythonExe = 'C:\ALIE-042-light\venv\Scripts\python.exe',
+    [string]$PythonExe = '',
 
     [switch]$EnableMemory,
 
@@ -26,26 +27,16 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '_Common.ps1')
 
-# Derive repo root from script location (scripts\edge\Start-ALIE-Edge.ps1)
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-
-if (-not (Test-Path $PythonExe)) {
-    $fallback = Get-Command python -ErrorAction SilentlyContinue
-    if ($fallback) {
-        $PythonExe = $fallback.Source
-    } else {
-        throw "Python executable not found at '$PythonExe' and 'python' is not in PATH."
-    }
+$RepoRoot = Get-AlieRepoRoot -ScriptRoot $PSScriptRoot
+if (-not $StateDir) {
+    $StateDir = Get-AlieDefaultStateDir
 }
+$PythonExe = Resolve-AliePython -RepoRoot $RepoRoot -PythonExe $PythonExe
 
 # Passive Ollama reachability check via HTTP (NEVER invoke `ollama` CLI, which auto-starts Ollama on Windows)
-$UpstreamBase = $Upstream.TrimEnd('/')
-if ($UpstreamBase.EndsWith('/v1')) {
-    $TagsUrl = $UpstreamBase.Substring(0, $UpstreamBase.Length - 3) + '/api/tags'
-} else {
-    $TagsUrl = $UpstreamBase + '/api/tags'
-}
+$TagsUrl = Get-AlieTagsUrl -Upstream $Upstream
 
 Write-Host "Checking upstream Ollama passively at $TagsUrl ..."
 try {
@@ -100,9 +91,11 @@ if ($Model) {
 }
 
 # Build CLI arguments for python -m alie.edge
-$EdgeArgs = @('-m', 'alie.edge', '--host', '127.0.0.1', '--port', "$Port", '--upstream', $Upstream)
+$EdgeArgs = @('-m', 'alie.edge', '--port', "$Port", '--upstream', $Upstream)
 if ($Config -and $Config.Trim().Length -gt 0) {
-    $EdgeArgs += @('--config', $Config)
+    $EdgeArgs += @('--config', (Resolve-Path $Config).Path)
+} else {
+    $EdgeArgs += @('--host', '127.0.0.1')
 }
 if ($ContextWindow -gt 0) { $EdgeArgs += @('--context-window', "$ContextWindow") }
 if ($Profile -eq 'offline') {
@@ -122,24 +115,34 @@ Write-Host "Starting ALIE Edge (profile=$Profile, port=$Port, upstream=$Upstream
 Write-Host "Command: $PythonExe $($EdgeArgs -join ' ')"
 
 if ($Foreground) {
-    Push-Location $RepoRoot
+    # Track Python's actual PID (not PowerShell's $PID) so Stop-ALIE-Edge.ps1 can verify identity.
+    $proc = $null
     try {
-        $PID | Out-File -FilePath $PidFile -Encoding ascii -Force
+        $proc = Start-Process -FilePath $PythonExe `
+            -ArgumentList $EdgeArgs `
+            -WorkingDirectory $RepoRoot `
+            -NoNewWindow `
+            -PassThru
+        $proc.Id | Out-File -FilePath $PidFile -Encoding ascii -Force
         $meta = @{
-            pid        = $PID
-            mode       = 'foreground'
-            profile    = $Profile
-            port       = $Port
-            upstream   = $Upstream
-            python     = $PythonExe
-            started_at = (Get-Date).ToString('o')
+            pid          = $proc.Id
+            process_name = $proc.ProcessName
+            mode         = 'foreground'
+            profile      = $Profile
+            port         = $Port
+            upstream     = $Upstream
+            python       = $PythonExe
+            repo_root    = $RepoRoot
+            started_at   = (Get-Date).ToUniversalTime().ToString('o')
         }
         $meta | ConvertTo-Json | Set-Content -Path $MetaFile -Encoding utf8
-        & $PythonExe @EdgeArgs
+        $proc.WaitForExit()
+        if ($proc.ExitCode -ne 0) {
+            exit $proc.ExitCode
+        }
     } finally {
         Remove-Item -Path $PidFile -Force -ErrorAction SilentlyContinue
         Remove-Item -Path $MetaFile -Force -ErrorAction SilentlyContinue
-        Pop-Location
     }
 } else {
     $OutLog = Join-Path $StateDir 'edge.stdout.log'
@@ -164,7 +167,7 @@ if ($Foreground) {
         repo_root    = $RepoRoot
         stdout_log   = $OutLog
         stderr_log   = $ErrLog
-        started_at   = (Get-Date).ToString('o')
+        started_at   = (Get-Date).ToUniversalTime().ToString('o')
     }
     $meta | ConvertTo-Json | Set-Content -Path $MetaFile -Encoding utf8
     Write-Host "ALIE Edge started in background (PID $($proc.Id)). PID saved to $PidFile"

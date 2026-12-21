@@ -1,6 +1,6 @@
 # ALIE v0.5 — M1–M3 live integration lab
 
-**New:** runnable supervised lab API, native token count and completion wiring, authenticated loopback boundary, independent NVML/global-memory watchdog, Windows job wrapper, revision-pinned artifact downloads, pinned build workflow and real protocol benchmark collection. No upstream inference binary or model weights are included. This is not a production release. See [complete v0.5 runbook and remaining gates](docs/M1_M2_M3_LIVE_LAB.md) before any execution. Prior README below is retained as historical context; statements about the absence of a listening lab path apply to v0.4 only.
+**New:** runnable supervised lab API, native token count and completion wiring, authenticated loopback boundary, independent NVML/global-memory watchdog, Windows job wrapper, revision-pinned artifact downloads, pinned build workflow and real protocol benchmark collection. No upstream inference binary or model weights are included. This is not a production release. See [complete v0.5 runbook and remaining gates](./M1_M2_M3_LIVE_LAB.md) before any execution. Prior README below is retained as historical context; statements about the absence of a listening lab path apply to v0.4 only.
 
 ---
 
@@ -12,7 +12,7 @@ Third implementation tranche of the v1.2/v1.3 contracts. The original M1 lab wor
 
 - M2: atomic `PREPARING` claim before runtime work, cancellation/restart coverage during preparation, consistent profile identity at every policy boundary, finite clock validation, and noncritical busy-pressure drain behavior. All existing tests rerun; the stricter ledger transition is reflected in updated tests.
 - M3: three reviewed candidate artifact sets with full byte sizes and SHA-256 values; staged one-axis tuning plans; resource trace validation, paired architect-vs-worker challenge evaluation, controlled runtime/quantization ranking, and evidence-bundle content verification. No executable inference path has been enabled.
-- See [M3 lab runbook](docs/M3_ARCHITECT_QUALIFICATION.md) and [M2/M3 audit](audit/M2_M3_REVIEW.md). M0 and physical M1/M2 gates remain mandatory.
+- See [M3 lab runbook](./M3_ARCHITECT_QUALIFICATION.md) and [M2/M3 audit](../audit/M2_M3_REVIEW.md). M0 and physical M1/M2 gates remain mandatory.
 
 ## M3 commands (offline only)
 

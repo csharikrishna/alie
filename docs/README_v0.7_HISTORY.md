@@ -11,12 +11,12 @@ Upstream-first Windows RTX 3060 adaptive inference lab. llama-swap remains sole 
 
 ## Documentation and usage
 
-- [M5 release, security, soak and acceptance runbook](docs/M5_RELEASE_ACCEPTANCE.md)
-- [M4 multi-agent lab and ZCode integration](docs/M4_MULTI_AGENT.md)
-- [M1–M3 live lab and upstream build](docs/M1_M2_M3_LIVE_LAB.md)
-- [M3 architect qualification](docs/M3_ARCHITECT_QUALIFICATION.md)
-- [v1.2 wiring](docs/ALIE_Master_Wiring_Blueprint_v1.2.md) and [v1.3 interface audit](docs/ALIE_Interface_and_Dataflow_Audit_v1.3.md)
-- [M5 engineering audit](audit/M5_REVIEW.md) and [test results](audit/test-result-v0.7.txt)
+- [M5 release, security, soak and acceptance runbook](./M5_RELEASE_ACCEPTANCE.md)
+- [M4 multi-agent lab and ZCode integration](./M4_MULTI_AGENT.md)
+- [M1–M3 live lab and upstream build](./M1_M2_M3_LIVE_LAB.md)
+- [M3 architect qualification](./M3_ARCHITECT_QUALIFICATION.md)
+- [v1.2 wiring](./ALIE_Master_Wiring_Blueprint_v1.2.md) and [v1.3 interface audit](./ALIE_Interface_and_Dataflow_Audit_v1.3.md)
+- [M5 engineering audit](../audit/M5_REVIEW.md) and [test results](../audit/test-result-v0.7.txt)
 
 ```sh
 python -m pip install -e '.[test]'

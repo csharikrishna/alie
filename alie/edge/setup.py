@@ -95,7 +95,7 @@ def build_profile(config: EdgeConfig, model: str, *, auth: bool = False, lean_ag
     }
 
 
-def main() -> int:
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--model", help="Exact installed model ID; omit only for single-model discovery.")
@@ -130,7 +130,13 @@ def main() -> int:
     parser.add_argument("--reasoning-effort", choices=("none", "off", "low", "medium", "high", "xhigh"))
     parser.add_argument("--auth", action="store_true", help="Read gateway key from ALIE_EDGE_API_KEY (never write key).")
     parser.add_argument("--state-dir", type=Path, default=Path.home() / ".alie" / "workstations")
-    args = parser.parse_args()
+    return parser
+
+
+def _validate_args(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+) -> tuple[Path, str | None, bool, str | None]:
     workspace = args.workspace.resolve()
     if not 1 <= args.opencode_port <= 65535:
         parser.error("invalid OpenCode port")
@@ -164,10 +170,18 @@ def main() -> int:
             parser.error("remote research workstation requires explicit --online opt-in")
     elif args.advertise_host:
         parser.error("--advertise-host is only for a non-loopback bind")
-    web_mode = args.web_mode or ("auto" if remote else "visible")
-    project = "ws-" + hashlib.sha256(os.path.normcase(str(workspace)).encode()).hexdigest()[:24]
-    state = args.state_dir.resolve() / project
-    cfg = {
+    return workspace, key, remote, advertised
+
+
+def _build_config_dict(
+    args: argparse.Namespace,
+    *,
+    project: str,
+    state: Path,
+    remote: bool,
+    web_mode: str,
+) -> dict[str, Any]:
+    cfg: dict[str, Any] = {
         "host": args.bind_host, "allow_non_loopback": remote,
         "upstream_kind": args.backend, "runtime_model": args.model if args.backend == "llamacpp" else None,
         "reasoning_profile": args.reasoning_profile,
@@ -190,6 +204,17 @@ def main() -> int:
         cfg.update(split_workstation_settings(project, str(state / "memory.sqlite"), fast_research=args.fast_research))
         if args.web_reasoning_effort is not None:
             cfg["web_reasoning_effort"] = args.web_reasoning_effort
+    return cfg
+
+
+def main() -> int:
+    parser = _build_parser()
+    args = parser.parse_args()
+    workspace, key, remote, advertised = _validate_args(parser, args)
+    web_mode = args.web_mode or ("auto" if remote else "visible")
+    project = "ws-" + hashlib.sha256(os.path.normcase(str(workspace)).encode()).hexdigest()[:24]
+    state = args.state_dir.resolve() / project
+    cfg = _build_config_dict(args, project=project, state=state, remote=remote, web_mode=web_mode)
     try:
         config = EdgeConfig(**cfg, gateway_api_key=key if args.auth else None)
         model = args.model or discover_model(config)

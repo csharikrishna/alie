@@ -1,9 +1,10 @@
+[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('A', 'B', 'C', 'D')]
     [string]$Profile,
 
-    [string]$Workspace = 'C:\Users\cshar\Documents\Test_ALIE',
+    [string]$Workspace = (Get-Location).Path,
 
     [switch]$DryRun = $false
 )
