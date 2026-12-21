@@ -17,6 +17,7 @@ Central navigation for active **ALIE Edge** operations, core topic guides, and h
 - [Workstation Setup](./alie_edge/WORKSTATION.md) — Adaptive setup, benchmarks, and `/dashboard`
 - [Same-Machine Rehearsal](./alie_edge/SAME_MACHINE_REHEARSAL.md) — Isolated authenticated split-workstation lab on one GPU
 - [Remote Workstation](./alie_edge/REMOTE_WORKSTATION.md) — Private RTX host + thin laptop setup (DPAPI key auth)
+- [Windows Sandbox Setup](./alie_edge/SANDBOX.md) — Zero-RAM restricted Windows user (`alie-sandbox`), Docker & VM options
 - [Troubleshooting](./TROUBLESHOOTING.md) — Failure & recovery playbook (cold load, VRAM, `num_ctx`, auth, ports, scoping)
 
 ### Research, Runtime & Tuning
