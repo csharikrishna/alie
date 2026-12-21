@@ -17,6 +17,7 @@ from ..zcode_compat import _extract_clean_user_query
 from .activity import ResearchActivity
 from .config import EdgeConfig
 from .context import estimate_prompt_tokens, remaining_context
+from .github_search import format_github_search_evidence, is_github_query, search_github_repos
 from .hf_models import format_hf_search_evidence, is_hf_query, resolve_followup_query, search_hf_models
 from .governor import AdmissionRejected
 from .http_helpers import (
@@ -373,6 +374,17 @@ def register_chat_routes(
                             except Exception:
                                 hf_evidence_text = ""
                                 hf_trace_lines = []
+                        gh_evidence_text = ""
+                        gh_trace_lines: list[str] = []
+                        if not cache_only and is_github_query(user_query):
+                            try:
+                                gh_res = await search_github_repos(user_query, limit=5, timeout_s=4.0)
+                                gh_evidence_text = format_github_search_evidence(gh_res)
+                                for row in (gh_res.get("results") or [])[:5]:
+                                    gh_trace_lines.append(f"• github (live_api): {row['url']}")
+                            except Exception:
+                                gh_evidence_text = ""
+                                gh_trace_lines = []
                         research_ms = round((time.perf_counter() - research_started) * 1000, 1)
                         base_event["research_ms"] = research_ms
                         base_event["research_cache_only"] = cache_only
@@ -429,6 +441,19 @@ def register_chat_routes(
                                 if config.emit_research_in_reasoning:
                                     header = f"[ALIE Hugging Face Hub • {research_ms:.0f} ms • {len(hf_trace_lines)} repos]"
                                     block = "\n".join([header, *hf_trace_lines]) + "\n\n"
+                                    research_trace = (research_trace or "") + block
+                        if gh_evidence_text:
+                            candidate = {
+                                **payload,
+                                "messages": inject_user_context(messages, gh_evidence_text),
+                            }
+                            if _context_left(config, candidate) >= 0:
+                                payload = candidate
+                                messages = payload["messages"]
+                                base_event["evidence_records"] = int(base_event.get("evidence_records", 0)) + len(gh_trace_lines)
+                                if config.emit_research_in_reasoning:
+                                    header = f"[ALIE GitHub • {research_ms:.0f} ms • {len(gh_trace_lines)} repos]"
+                                    block = "\n".join([header, *gh_trace_lines]) + "\n\n"
                                     research_trace = (research_trace or "") + block
                     if not base_event.get("evidence_records"):
                         candidate = {
