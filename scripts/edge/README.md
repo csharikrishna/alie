@@ -25,6 +25,7 @@ Use the unified wrapper [`alie.ps1`](./alie.ps1), which dispatches to `.venv\Scr
 | `Switch-OpenCodeProfile.ps1` | Copies static legacy Profiles A/B/C/D into a workspace's `opencode.json` |
 | `Start-ALIE-Host.ps1` | Foreground private-network RTX host launcher (DPAPI `-KeyFile`, loopback-only Ollama check) |
 | `Start-OpenCode-Laptop.ps1` | Pure-PowerShell thin-laptop launcher (no Python required) |
+| `Start-Aider-ALIE.ps1` | Launch Aider's browser GUI (`--browser`) wired to ALIE Edge (`--edit-format diff`, `--map-tokens 512`, `--no-auto-commits`) |
 | `Start-ALIE-Rehearsal.ps1` | Wrapper for `python -m alie.edge.rehearsal` |
 | `sweep_context.py` | Direct Ollama context/input/output benchmark sweep (stop Edge first) |
 
