@@ -4,6 +4,7 @@ import json
 import time
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from alie.edge.app import create_edge_app
@@ -137,9 +138,13 @@ def test_retrieval_sends_clean_query_and_does_not_repeat_on_tool_continuation():
         assert captured[-1] == payload
 
 
-def test_stream_heartbeat_before_first_token_and_disconnect_cleanup():
+@pytest.mark.parametrize("remote", [False, True])
+def test_stream_heartbeat_before_first_token_and_disconnect_cleanup(remote):
     async def run():
-        cfg = EdgeConfig(sse_keepalive_s=0.01)
+        cfg = EdgeConfig(sse_keepalive_s=0.01, **({
+            "host": "100.101.102.103", "allow_non_loopback": True,
+            "gateway_api_key": "test-remote-key",
+        } if remote else {}))
         closed = asyncio.Event()
 
         class Delayed(httpx.AsyncByteStream):
@@ -180,6 +185,10 @@ def test_stream_heartbeat_before_first_token_and_disconnect_cleanup():
                  "path": "/v1/chat/completions", "raw_path": b"/v1/chat/completions",
                  "query_string": b"", "headers": [(b"content-type", b"application/json")],
                  "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 8000)}
+        if remote:
+            scope["headers"].extend([(b"host", b"100.101.102.103:8000"), (b"authorization", b"Bearer test-remote-key")])
+            scope["client"] = ("100.101.102.104", 1)
+            scope["server"] = ("100.101.102.103", 8000)
         await asyncio.wait_for(app(scope, receive, send), timeout=1)
         assert any(b": keepalive" in c for c in chunks)
         assert closed.is_set()

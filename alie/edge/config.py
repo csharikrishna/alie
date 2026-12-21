@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 import hmac
+import ipaddress
 import math
 import re
 import os
@@ -16,6 +17,25 @@ from ..zcode_compat import is_loopback_host
 
 ENV_GATEWAY_API_KEY = "ALIE_EDGE_API_KEY"
 ENV_UPSTREAM_API_KEY = "ALIE_EDGE_UPSTREAM_API_KEY"
+
+_PRIVATE_REMOTE_NETWORKS = tuple(ipaddress.ip_network(n) for n in (
+    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
+))
+
+
+def private_remote_ipv4(host: str) -> str:
+    """No public addresses, DNS, wildcard advertisements or implicit IPv6."""
+    try:
+        ip = ipaddress.IPv4Address(host)
+    except (ValueError, TypeError) as exc:
+        raise ValueError("Remote endpoint must be a literal private LAN or Tailscale IPv4 address") from exc
+    if not any(ip in network for network in _PRIVATE_REMOTE_NETWORKS):
+        raise ValueError("Remote endpoint must be a literal private LAN or Tailscale IPv4 address")
+    return str(ip)
+
+
+def valid_remote_key(value: str | None) -> bool:
+    return isinstance(value, str) and bool(value) and all(33 <= ord(c) <= 126 for c in value)
 
 
 def _extract_url_host(url: str) -> str:
@@ -129,10 +149,19 @@ class EdgeConfig:
             raise ValueError(
                 f"Refusing non-loopback upstream host {upstream_host!r}; set allow_non_loopback=True explicitly to override."
             )
-        if self.allow_non_loopback and not self.gateway_api_key:
+        if type(self.allow_non_loopback) is not bool:
+            raise ValueError("allow_non_loopback must be a boolean")
+        if self.allow_non_loopback and not valid_remote_key(self.gateway_api_key):
             raise ValueError(
-                "allow_non_loopback=True requires gateway_api_key to be configured (fail-closed)."
+                "allow_non_loopback=True requires a nonblank printable ASCII gateway_api_key (fail-closed)."
             )
+        if self.remote_bind:
+            if self.host != "0.0.0.0":
+                private_remote_ipv4(self.host)
+            if not is_loopback_host(upstream_host):
+                raise ValueError("A remote Edge listener requires a loopback upstream")
+            if self.max_concurrent != 1:
+                raise ValueError("Remote Edge requires single-flight max_concurrent=1")
         if not (1 <= int(self.port) <= 65535):
             raise ValueError(f"port must be in 1..65535, got {self.port}")
         if self.max_concurrent < 1:
@@ -197,6 +226,10 @@ class EdgeConfig:
             raise ValueError(f"metrics_max_bytes must be >= 1024, got {self.metrics_max_bytes}")
         if self.metrics_backup_count < 0:
             raise ValueError(f"metrics_backup_count must be >= 0, got {self.metrics_backup_count}")
+
+    @property
+    def remote_bind(self) -> bool:
+        return not is_loopback_host(self.host)
 
     @property
     def upstream_v1_url(self) -> str:

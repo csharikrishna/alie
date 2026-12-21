@@ -7,7 +7,7 @@ from collections.abc import Sequence
 import uvicorn
 
 from .app import create_edge_app
-from .config import load_config
+from .config import EdgeConfig, load_config
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -27,6 +27,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def run_edge(config: EdgeConfig) -> None:
+    app = create_edge_app(config)
+    uvicorn.run(app, host=config.host, port=config.port,
+                **({"proxy_headers": False, "limit_concurrency": 32} if config.remote_bind else {}))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -42,8 +48,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "memory_db_path": args.memory_db,
     }
     config = load_config(path=args.config, overrides=overrides)
-    app = create_edge_app(config)
-    uvicorn.run(app, host=config.host, port=config.port)
+    run_edge(config)
     return 0
 
 

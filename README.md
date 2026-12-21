@@ -12,7 +12,7 @@ Local-only, resource-aware agentic AI infrastructure for consumer GPUs.
 
 **ALIE Edge** (`alie/edge/`) is a lightweight, zero-extra-VRAM OpenAI-compatible gateway designed to sit between **OpenCode Web** (`127.0.0.1:4096`) and **Ollama** (`127.0.0.1:11434/v1`, `qwen3.5-4b-salieri:q4_k_m`, `16k-q8` profile) on Windows 11 GTX 1650 (4 GB VRAM).
 
-- **Start here:** [Architecture](docs/alie_edge/ARCHITECTURE.md) | [Deployment & Rollback](docs/alie_edge/DEPLOYMENT.md) | [ADRs](docs/alie_edge/ARCHITECTURE_DECISIONS.md) | [Reuse Map](docs/alie_edge/REUSE_MAP.md) | [Test Report](docs/alie_edge/TEST_REPORT.md) | [Known Limitations](docs/alie_edge/KNOWN_LIMITATIONS.md)
+- **Start here:** [Architecture](docs/alie_edge/ARCHITECTURE.md) | [Deployment & Rollback](docs/alie_edge/DEPLOYMENT.md) | [Private RTX Host + Thin Laptop](docs/alie_edge/REMOTE_WORKSTATION.md) | [ADRs](docs/alie_edge/ARCHITECTURE_DECISIONS.md) | [Reuse Map](docs/alie_edge/REUSE_MAP.md) | [Test Report](docs/alie_edge/TEST_REPORT.md) | [Known Limitations](docs/alie_edge/KNOWN_LIMITATIONS.md)
 - **Key components:**
   - `alie/edge/` — external-Ollama gateway (`config.py`, `proxy.py`, `app.py`, `governor.py`, `router.py`, `webrag.py`, `memory.py`, `__main__.py`).
   - `config/alie_edge.example.yaml` & `config/opencode_profiles/` — OpenCode V1 Profiles A/B/C/D (direct online/offline, Edge online/offline).
