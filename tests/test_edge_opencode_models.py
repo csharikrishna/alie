@@ -21,3 +21,17 @@ def test_render_models_tool_strips_trailing_slash_and_v1() -> None:
     js = render_models_tool("http://100.64.0.10:8000/v1/", "proj-remote")
     assert '"http://100.64.0.10:8000"' in js
     assert '"proj-remote"' in js
+
+
+def test_build_profile_enables_model_tool_only_when_opted_in() -> None:
+    from alie.edge.config import EdgeConfig
+    from alie.edge.setup import build_profile
+
+    cfg = EdgeConfig(offline_mode=False, strict_core_tools=True)
+    off_profile = build_profile(cfg, "demo-model", lean_agent=True, model_tool=False)
+    assert "alie_models" not in off_profile["permission"]
+    assert "alie_models" not in off_profile["agent"]["build"]["prompt"]
+
+    on_profile = build_profile(cfg, "demo-model", lean_agent=True, model_tool=True)
+    assert on_profile["permission"]["alie_models"] == "ask"
+    assert "alie_models" in on_profile["agent"]["build"]["prompt"]
